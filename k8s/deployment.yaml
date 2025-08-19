@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podium
+spec:
+    replicas: 3 # Number of replicas for high availability
+    selector:
+        matchLabels:
+        app: podium
+    strategy:
+        type: RollingUpdate
+    template:
+        metadata:
+            labels:
+                app: podium
+        spec:
+            imagePullSecrets:
+            - name: ghcr-secret # Ensure this secret is created in your cluster
+            containers:
+            - name: podium
+              image: ghcr.io/${{ github.repository }}/podium:pr-${{ github.event.pull_request.number }}
+              ports:
+              - containerPort: 80
+              env:
+              - name: NODE_ENV
+                value: production
