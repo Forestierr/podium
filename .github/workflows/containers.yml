@@ -31,11 +31,11 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ghcr.io/${{ github.repository }}/podium:pr-${{ github.event.pull_request.number }} .
+          docker build -t ghcr.io/Forestierr/podium:pr-${{ github.event.pull_request.number }} .
 
       - name: Push Docker image
         run: |
-          docker push ghcr.io/${{ github.repository }}/podium:pr-${{ github.event.pull_request.number }}
+          docker push ghcr.io/Forestierr/podium:pr-${{ github.event.pull_request.number }}
   
 
   deploy:

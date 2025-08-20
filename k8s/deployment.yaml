@@ -18,7 +18,7 @@ spec:
             - name: ghcr-secret # Ensure this secret is created in your cluster
             containers:
             - name: podium
-              image: ghcr.io/${{ github.repository }}/podium:pr-${{ github.event.pull_request.number }}
+              image: ghcr.io/Forestierr/podium:latest
               ports:
               - containerPort: 80
               env:
