@@ -1,5 +1,5 @@
 # Utilise une image Node.js officielle comme base
-FROM node:20
+FROM node:22.18.0
 
 # Définit le répertoire de travail dans le conteneur
 WORKDIR /app
