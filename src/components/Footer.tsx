@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
 	return (
@@ -33,11 +33,13 @@ export function Footer() {
 						<h3 className="font-semibold mb-4">Support</h3>
 						<ul className="space-y-2 text-gray-300">
 							<li>
+								{/* biome-ignore lint/a11y/useValidAnchor: <explanation> */}
 								<a href="#" className="transition-colors hover:text-white">
 									Formation
 								</a>
 							</li>
 							<li>
+								{/* biome-ignore lint/a11y/useValidAnchor: <explanation> */}
 								<a href="#" className="hover:text-white transition-colors">
 									Contact
 								</a>

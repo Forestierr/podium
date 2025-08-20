@@ -9,9 +9,7 @@ export function Header() {
 						<div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mr-3">
 							<span className="text-white font-bold">P</span>
 						</div>
-						<span className="text-xl font-semibold text-gray-900">
-							Podium
-						</span>
+						<span className="text-xl font-semibold text-gray-900">Podium</span>
 					</div>
 
 					<nav className="hidden md:flex items-center space-x-8">
