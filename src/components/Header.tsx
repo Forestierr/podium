@@ -7,10 +7,10 @@ export function Header() {
 				<div className="flex justify-between items-center py-4">
 					<div className="flex items-center">
 						<div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mr-3">
-							<span className="text-white font-bold">G</span>
+							<span className="text-white font-bold">P</span>
 						</div>
 						<span className="text-xl font-semibold text-gray-900">
-							GymnScore
+							Podium
 						</span>
 					</div>
 
@@ -20,18 +20,6 @@ export function Header() {
 							className="text-gray-600 hover:text-gray-900 transition-colors"
 						>
 							Fonctionnalités
-						</a>
-						<a
-							href="#demo"
-							className="text-gray-600 hover:text-gray-900 transition-colors"
-						>
-							Démo
-						</a>
-						<a
-							href="#prix"
-							className="text-gray-600 hover:text-gray-900 transition-colors"
-						>
-							Tarifs
 						</a>
 						<a
 							href="#contact"
