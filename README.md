@@ -1,29 +1,39 @@
-# Create T3 App
+# Podium
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Ce projet s’inscrit dans le cadre de notre formation à [l'HEIG-VD](https://heig-vd.ch) et consiste à concevoir un système moderne de gestion de la notation pour [GymVaud](https://gymvaud.ch). Aujourd’hui, la notation lors des concours repose encore sur des méthodes papier, ce qui entraîne des limites en termes de rapidité, de fiabilité et d’accessibilité des résultats. Notre objectif est donc de proposer une solution numérique intuitive qui simplifie le travail des juges, améliore la transparence pour les spectateurs et facilite l’organisation des compétitions.
 
-## What's next? How do I make an app with this?
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+La documentation du projet se trouve sur le [wiki](https://github.com/Forestierr/podium/wiki/Podium)
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+## Développement
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+## Installation des logiciels/dépendances
 
-## Learn More
+Installez [nodejs](https://nodejs.org/), puis les dépandances avec `npm install`
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+# Setup de Convex
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+Créez un compte sur [convex](https://www.convex.dev/) ou utiliser votre propre instance.
+Puis modifier le fichier .env.local (créez le si besoin) pour ajouter  `CONVEX_AUTH_ADAPTER_SECRET` avec la valeur produite par `npx auth secret --raw`. Ensuite renseignez la même valeur pour convex `npx convex env set CONVEX_AUTH_ADAPTER_SECRET somevalue` 
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+Puis éxcutez le script de génération des clés avec 
+```
+node generateKeys.mjs
+```
 
-## How do I deploy this?
+La première variable d'environnement est la clé privée (CONVEX_AUTH_PRIVATE_KEY="-----BEGIN PRIVATE KEY--—…). Configurez votre serveur Next.js avec cette variable (collez-la dans votre fichier .env.local).
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+La seconde est la clé publique incluse dans un jeu de clés Web JSON (JWKS='{"keys”…). Configurez votre backend Convex avec cette variable (collez-la dans les paramètres de votre déploiement Convex).
+
+
+Puis vous pouvez lancer le dévelopement, convex va vous demander de vous loguer et va automatiquement set `NEXT_PUBLIC_CONVEX_URL` et `CONVEX_DEPLOYMENT`.
+
+Puis vous pouvez run
+```
+npm run dev
+```
+
+
+## Déploiement
+
+TODO
