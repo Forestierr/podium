@@ -26,32 +26,24 @@ export function DemoSection() {
 
 						<ul className="space-y-4 mb-8">
 							{benefits.map((benefit, index) => (
+								// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
 								<li key={index} className="flex items-start">
 									<CheckCircle className="w-6 h-6 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
 									<span className="text-gray-700">{benefit}</span>
 								</li>
 							))}
 						</ul>
-
-						<div className="flex flex-col sm:flex-row gap-4">
-							<Button size="lg" className="px-8 py-4">
-								Demander une démo
-							</Button>
-							<Button variant="outline" size="lg" className="px-8 py-4">
-								Télécharger la brochure
-							</Button>
-						</div>
 					</div>
 
 					<div className="order-1 lg:order-2 relative">
 						<div className="relative z-10 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl p-8 shadow-2xl">
 							<ImageWithFallback
 								src="https://images.unsplash.com/photo-1670852714979-f73d21652a83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxqdWRnZSUyMHNjb3JpbmclMjB0YWJsZXR8ZW58MXx8fHwxNzU1NTg4Mzc1fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-								alt="Interface de l'application GymnScore"
+								alt="Interface de l'application Podium"
 								className="w-full rounded-xl shadow-lg"
 							/>
 						</div>
-						<div className="absolute -top-4 -left-4 w-full h-full bg-blue-600 rounded-2xl -z-10"></div>
+						<div className="absolute -top-4 -left-4 w-full h-full bg-blue-600 rounded-2xl -z-10"/>
 					</div>
 				</div>
 			</div>

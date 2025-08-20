@@ -13,7 +13,6 @@ export default function App() {
 				<HeroSection />
 				<FeaturesSection />
 				<DemoSection />
-				<PricingSection />
 			</main>
 			<Footer />
 		</div>
