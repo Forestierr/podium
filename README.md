@@ -16,7 +16,7 @@ Installez [nodejs](https://nodejs.org/), puis les dépandances avec `npm install
 Créez un compte sur [convex](https://www.convex.dev/) ou utiliser votre propre instance.
 Puis modifier le fichier .env.local (créez le si besoin) pour ajouter  `CONVEX_AUTH_ADAPTER_SECRET` avec la valeur produite par `npx auth secret --raw`. Ensuite renseignez la même valeur pour convex `npx convex env set CONVEX_AUTH_ADAPTER_SECRET somevalue` 
 
-Puis éxcutez le script de génération des clés avec 
+Puis éxecutez le script de génération des clés avec:
 ```
 node generateKeys.mjs
 ```
@@ -25,14 +25,12 @@ La première variable d'environnement est la clé privée (CONVEX_AUTH_PRIVATE_K
 
 La seconde est la clé publique incluse dans un jeu de clés Web JSON (JWKS='{"keys”…). Configurez votre backend Convex avec cette variable (collez-la dans les paramètres de votre déploiement Convex).
 
-
 Puis vous pouvez lancer le dévelopement, convex va vous demander de vous loguer et va automatiquement set `NEXT_PUBLIC_CONVEX_URL` et `CONVEX_DEPLOYMENT`.
 
 Puis vous pouvez run
 ```
 npm run dev
 ```
-
 
 ## Déploiement
 
