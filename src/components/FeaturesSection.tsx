@@ -1,18 +1,18 @@
 import {
+	BarChart3,
+	Calculator,
+	Clock,
+	Shield,
+	Smartphone,
+	Users,
+} from "lucide-react";
+import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
 } from "~/components/ui/card";
-import {
-	Calculator,
-	Clock,
-	Shield,
-	Users,
-	BarChart3,
-	Smartphone,
-} from "lucide-react";
 
 const features = [
 	{
@@ -70,6 +70,7 @@ export function FeaturesSection() {
 				<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
 					{features.map((feature, index) => (
 						<Card
+							// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
 							key={index}
 							className="bg-white hover:shadow-lg transition-shadow duration-300"
 						>

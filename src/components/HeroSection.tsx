@@ -1,6 +1,6 @@
-import { Button } from "./ui/button";
+import { Award, Play, Star, Users } from "lucide-react";
 import { ImageWithFallback } from "~/components/ImageWithFallback";
-import { Play, Star, Users, Award } from "lucide-react";
+import { Button } from "./ui/button";
 
 export function HeroSection() {
 	return (
@@ -58,8 +58,8 @@ export function HeroSection() {
 								className="w-full rounded-2xl shadow-2xl"
 							/>
 						</div>
-						<div className="absolute -top-4 -right-4 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
-						<div className="absolute -bottom-8 -left-4 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
+						<div className="absolute -top-4 -right-4 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse" />
+						<div className="absolute -bottom-8 -left-4 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse" />
 					</div>
 				</div>
 			</div>

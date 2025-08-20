@@ -1,6 +1,6 @@
-import { Button } from "./ui/button";
-import { ImageWithFallback } from "~/components/ImageWithFallback";
 import { CheckCircle } from "lucide-react";
+import { ImageWithFallback } from "~/components/ImageWithFallback";
+import { Button } from "./ui/button";
 
 const benefits = [
 	"Interface intuitive et rapide à prendre en main",
@@ -43,7 +43,7 @@ export function DemoSection() {
 								className="w-full rounded-xl shadow-lg"
 							/>
 						</div>
-						<div className="absolute -top-4 -left-4 w-full h-full bg-blue-600 rounded-2xl -z-10"/>
+						<div className="absolute -top-4 -left-4 w-full h-full bg-blue-600 rounded-2xl -z-10" />
 					</div>
 				</div>
 			</div>
