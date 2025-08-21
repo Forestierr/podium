@@ -12,10 +12,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      - name: "Debug"
+        run: echo "${{secrets.AZURE_VM_IP}}"
+
       - name: Configure SSH
         uses: appleboy/ssh-action@v1
         with:
+          debug: true
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          host: ${{ secrets.AZURE_HOST }}
-          username: ${{ secrets.AZURE_USER }}
+          host: ${{ secrets.AZURE_VM_IP }}
+          username: ${{ secrets.AZURE_VM_USER }}
           script: echo "Hello world!"
