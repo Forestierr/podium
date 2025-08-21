@@ -23,9 +23,14 @@ export const ConvexAdapter: Adapter = {
 	async createAuthenticator(authenticator: Authenticator) {
 		const safeAuthenticator = {
 			...authenticator,
-			transports: authenticator.transports === null ? undefined : authenticator.transports
+			transports:
+				authenticator.transports === null
+					? undefined
+					: authenticator.transports,
 		};
-		await callMutation(api.authAdapter.createAuthenticator, { authenticator: safeAuthenticator });
+		await callMutation(api.authAdapter.createAuthenticator, {
+			authenticator: safeAuthenticator,
+		});
 		return safeAuthenticator;
 	},
 	async createSession(session: Session) {
@@ -152,16 +157,17 @@ function callMutation<Mutation extends FunctionReference<"mutation">>(
 	return fetchMutation(mutation, addSecret(args) as any);
 }
 
-if (env.CONVEX_AUTH_ADAPTER_SECRET === undefined) {
-	throw new Error(
-		"Missing CONVEX_AUTH_ADAPTER_SECRET Next.js environment variable",
-	);
+function getConvexAuthSecret() {
+	const secret = env.CONVEX_AUTH_ADAPTER_SECRET;
+	if (!secret) {
+		throw new Error("Missing CONVEX_AUTH_ADAPTER_SECRET at runtime");
+	}
+	return secret;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: TODO maybe find the correct type
+// biome-ignore lint/suspicious/noExplicitAny: no comment
 function addSecret(args: Record<string, any>) {
-	// biome-ignore lint/style/noNonNullAssertion: We know this is defined.
-	return { ...args, secret: env.CONVEX_AUTH_ADAPTER_SECRET! };
+	return { ...args, secret: getConvexAuthSecret() };
 }
 
 function maybeUserFromDB(user: Doc<"users"> | null) {
