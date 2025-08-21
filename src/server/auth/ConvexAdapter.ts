@@ -21,8 +21,12 @@ type Authenticator = AdapterAuthenticator & { userId: Id<"users"> };
 // 1. Simplest form, a plain object.
 export const ConvexAdapter: Adapter = {
 	async createAuthenticator(authenticator: Authenticator) {
-		await callMutation(api.authAdapter.createAuthenticator, { authenticator });
-		return authenticator;
+		const safeAuthenticator = {
+			...authenticator,
+			transports: authenticator.transports === null ? undefined : authenticator.transports
+		};
+		await callMutation(api.authAdapter.createAuthenticator, { authenticator: safeAuthenticator });
+		return safeAuthenticator;
 	},
 	async createSession(session: Session) {
 		const id = await callMutation(api.authAdapter.createSession, {

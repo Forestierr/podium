@@ -15,6 +15,7 @@ COPY . .
 
 # Définit les variables d'environnement nécessaires
 ENV NODE_ENV=production
+ENV SKIP_ENV_VALIDATION=true
 
 # Construit l'application
 RUN npm run build

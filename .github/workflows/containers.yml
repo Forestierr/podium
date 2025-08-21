@@ -19,23 +19,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      
-      #- name: Log in to GitHub Container Registry
-      #  uses: docker/login-action@v3
-      #  with:
-      #    registry: ghcr.io
-      #    username: ${{ github.actor }}
-      #    password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build Docker image
         env:
           SKIP_ENV_VALIDATION: 'true'
         run: |
-          docker build -t ghcr.io/Forestierr/podium:pr-${{ github.event.pull_request.number }} .
+          docker build -t ghcr.io/forestierr/podium:pr-${{ github.event.pull_request.number }} .
 
       - name: Push Docker image
         run: |
-          docker push ghcr.io/Forestierr/podium:pr-${{ github.event.pull_request.number }}
+          docker push ghcr.io/forestierr/podium:pr-${{ github.event.pull_request.number }}
 
       # Deploy to the server
       - name: Configure SSH
@@ -43,9 +42,10 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      - name: Pull Docker image on Azure VM
+      - name: Deploy with Docker Swarm
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.AZURE_VM_USER }}@${{ secrets.AZURE_VM_IP }} << 'EOF'
-            sudo k3s kubectl set image deployment/podium-deployment podium-container=ghcr.io/Forestierr/podium:pr-${{ github.event.pull_request.number }}
-          EOF
+          ssh -o StrictHostKeyChecking=no ${{ secrets.AZURE_USER }}@${{ secrets.AZURE_HOST }} "
+            docker pull ghcr.io/Forestierr/podium:pr-${{ github.event.pull_request.number }} &&
+            docker stack deploy -c ~/app/docker-compose.yml myapp
+          "
 
