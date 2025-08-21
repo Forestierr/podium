@@ -24,4 +24,4 @@ jobs:
           username: ${{ secrets.AZURE_VM_USER }}
           script: |
             docker pull ghcr.io/forestierr/podium:pr-
-            docker stack deploy -c ~/podium/docker-compose.yml podium"
+            docker stack deploy -c ~/podium/docker-compose.yml podium
