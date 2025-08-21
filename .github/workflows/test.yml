@@ -22,4 +22,6 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           host: ${{ secrets.AZURE_VM_IP }}
           username: ${{ secrets.AZURE_VM_USER }}
-          script: echo "Hello world!"
+          script: |
+            docker pull ghcr.io/forestierr/podium:pr-
+            docker stack deploy -c ~/podium/docker-compose.yml podium"
