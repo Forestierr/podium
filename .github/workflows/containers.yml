@@ -37,7 +37,8 @@ jobs:
       - name: Deploy with Docker Swarm
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.AZURE_USER }}@${{ secrets.AZURE_HOST }} "
-            docker pull ghcr.io/Forestierr/podium:pr-${{ github.event.pull_request.number }} &&
+            docker pull ghcr.io/forestierr/podium:pr-${{ github.event.pull_request.number }} &&
             docker stack deploy -c ~/podium/docker-compose.yml podium
           "
+
 
