@@ -16,7 +16,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GH_TOKEN }}
 
       - name: Build Docker image
         env:
@@ -40,5 +40,6 @@ jobs:
             docker pull ghcr.io/forestierr/podium:pr-${{ github.event.pull_request.number }} &&
             docker stack deploy -c ~/podium/docker-compose.yml podium
           "
+
 
 
