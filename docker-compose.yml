@@ -1,0 +1,40 @@
+services:
+  traefik:
+    image: traefik:v3.5
+    command:
+      - "--providers.swarm=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - proxy
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - "traefik.enable=false"
+
+  podium:
+    image: ghcr.io/forestierr/podium:pr-
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.podium.rule=Host(`51.137.33.61`)"
+      - "traefik.http.routers.podium.entrypoints=web"
+      - "traefik.http.services.podium.loadbalancer.server.port=3000"
+
+networks:
+  proxy:
+    external: true
