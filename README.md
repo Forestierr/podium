@@ -10,7 +10,7 @@ La documentation du projet se trouve sur le [wiki](https://github.com/Forestierr
 Installez [Node.js](https://nodejs.org/), puis :
 ```bash
 npm install
-````
+```
 
 ### 2. Configurer Convex
 
