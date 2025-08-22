@@ -25,11 +25,6 @@ const faqs = [
 			"Podium est conçu pour être intuitif. Une formation de 30 minutes suffit généralement pour maîtriser l'application. Nous proposons également des sessions de formation personnalisées et un support technique 24/7 pendant les compétitions.",
 	},
 	{
-		question: "Les données sont-elles sécurisées ?",
-		answer:
-			"Absolument. Toutes les données sont chiffrées et sauvegardées automatiquement. Nous utilisons des serveurs sécurisés et respectons les normes RGPD. Vos données de compétition restent privées et sous votre contrôle.",
-	},
-	{
 		question: "Puis-je importer des données depuis d'autres systèmes ?",
 		answer:
 			"Oui, Podium supporte l'import de données depuis les formats les plus courants (Excel, CSV, XML). Notre équipe peut également vous aider à migrer depuis d'autres systèmes de notation.",
