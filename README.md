@@ -74,4 +74,22 @@ CONVEX_AUTH_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----..."
 
 ## Déploiement
 
-TODO
+Le déploiement de notre application sur un serveur cloud repose sur Docker et Docker Compose. L’objectif est d’automatiser la mise en production afin de garantir un environnement stable et reproductible. L’application est packagée dans une image Docker, publiée sur un registre GitHub Container Registry. Sur le serveur cloud (Azure VM dans notre cas), nous utilisons Docker Compose pour définir et orchestrer les différents services. Enfin, l’intégration avec GitHub Actions permet de déclencher automatiquement un déploiement dès qu’une nouvelle version est poussée, garantissant une mise à jour fluide et continue.
+
+### Docker Compose
+
+Copiez le fichier `docker-compose.yml`.
+
+Vous pourrez ensuite le lancer avec la commande :
+`docker stack deploy -c docker-compose.yml podium_stack`
+
+Et vérifier son fonctionnement avec :
+`docker service ls`
+
+Pour l’arrêter :
+`docker stack rm podium_stack`
+
+### Accéder à l’application
+
+Allez sur :
+http://<IP_PUBLIC_DE_LA_VM>:80
