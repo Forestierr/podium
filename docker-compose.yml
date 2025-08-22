@@ -19,7 +19,7 @@ services:
         - "traefik.enable=false"
 
   podium:
-    image: ghcr.io/forestierr/podium:pr-
+    image: ghcr.io/forestierr/podium:latest
     deploy:
       replicas: 2
       update_config:
