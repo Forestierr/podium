@@ -1,4 +1,6 @@
+"use client";
 import { DemoSection } from "~/components/DemoSection";
+import { FAQSection } from "~/components/FAQSection";
 import { FeaturesSection } from "~/components/FeaturesSection";
 import { Footer } from "~/components/Footer";
 import { Header } from "~/components/Header";
@@ -13,6 +15,8 @@ export default function App() {
 				<HeroSection />
 				<FeaturesSection />
 				<DemoSection />
+				<PricingSection />
+				<FAQSection />
 			</main>
 			<Footer />
 		</div>

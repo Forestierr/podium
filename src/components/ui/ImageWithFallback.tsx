@@ -24,7 +24,7 @@ export function ImageWithFallback(props: ImgHTMLAttributes<HTMLImageElement>) {
 				<img
 					src={ERROR_IMG_SRC}
 					alt="Loading error"
-					aria-hidden={altText === "" ? "true" : undefined}
+					aria-hidden={altText === ""}
 					{...rest}
 					data-original-url={src}
 				/>
@@ -34,7 +34,7 @@ export function ImageWithFallback(props: ImgHTMLAttributes<HTMLImageElement>) {
 		<img
 			src={src}
 			alt={altText} // "" if decorative
-			aria-hidden={altText === "" ? "true" : undefined}
+			aria-hidden={altText === ""}
 			className={className}
 			style={style}
 			{...rest}
