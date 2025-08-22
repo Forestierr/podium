@@ -1,5 +1,3 @@
-"use client";
-
 import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react";
 import type { Session } from "next-auth";
 import { SessionProvider, useSession } from "next-auth/react";

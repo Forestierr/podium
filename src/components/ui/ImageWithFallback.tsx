@@ -1,5 +1,3 @@
-"use client";
-
 import { type ImgHTMLAttributes, useState } from "react";
 
 const ERROR_IMG_SRC =

@@ -1,4 +1,4 @@
-import { Button } from "~/components/ui/button";
+import { Button } from "./ui/button";
 
 export function Header() {
 	return (
@@ -20,6 +20,24 @@ export function Header() {
 							Fonctionnalités
 						</a>
 						<a
+							href="#demo"
+							className="text-gray-600 hover:text-gray-900 transition-colors"
+						>
+							Démo
+						</a>
+						<a
+							href="#prix"
+							className="text-gray-600 hover:text-gray-900 transition-colors"
+						>
+							Tarifs
+						</a>
+						<a
+							href="#faq"
+							className="text-gray-600 hover:text-gray-900 transition-colors"
+						>
+							FAQ
+						</a>
+						<a
 							href="#contact"
 							className="text-gray-600 hover:text-gray-900 transition-colors"
 						>
@@ -31,7 +49,15 @@ export function Header() {
 						<Button variant="ghost" className="hidden sm:inline-flex">
 							Connexion
 						</Button>
-						<Button>Essai gratuit</Button>
+						<Button
+							onClick={() =>
+								alert(
+									"Démarrage de l'essai gratuit - Fonctionnalité de démonstration",
+								)
+							}
+						>
+							Essai gratuit
+						</Button>
 					</div>
 				</div>
 			</div>
