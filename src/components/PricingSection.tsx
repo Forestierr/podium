@@ -26,7 +26,7 @@ const plans = [
 	},
 	{
 		name: "Pro",
-		price: "39€",
+		price: "49€",
 		period: "par mois",
 		description: "Pour les clubs et fédérations",
 		features: [
