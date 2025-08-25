@@ -2,12 +2,12 @@ name: Validation PR
 
 on:
   pull_request:
+    types: [review_requested, ready_for_review]
     branches:
       - main
 
 jobs:
   validate:
-    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -32,3 +32,4 @@ jobs:
 
       - name: Run tests
         run: npm test
+
