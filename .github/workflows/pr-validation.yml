@@ -2,6 +2,7 @@ name: Validation PR
 
 on:
   pull_request:
+    types: [review_requested, ready_for_review]
     branches:
       - main
 
@@ -31,3 +32,4 @@ jobs:
 
       - name: Run tests
         run: npm test
+
