@@ -36,7 +36,6 @@ jobs:
       - name: Configure SSH
         uses: appleboy/ssh-action@v1
         with:
-          debug: true
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           host: ${{ secrets.AZURE_VM_IP }}
           username: ${{ secrets.AZURE_VM_USER }}
