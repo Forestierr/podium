@@ -31,7 +31,7 @@ services:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.podium.rule=Host(`51.137.33.61`)"
+      - "traefik.http.routers.podium.rule=Host(${PODIUM_PUBLIC_SITE_URL})"
       - "traefik.http.routers.podium.entrypoints=web"
       - "traefik.http.services.podium.loadbalancer.server.port=3000"
 
