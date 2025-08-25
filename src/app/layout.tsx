@@ -1,5 +1,6 @@
 import "~/styles/globals.css";
 
+import { ConvexProvider, ConvexReactClient } from "convex/react";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 
@@ -14,12 +15,18 @@ const geist = Geist({
 	variable: "--font-geist-sans",
 });
 
+const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+
 export default function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
-		<html lang="en" className={`${geist.variable}`}>
-			<body>{children}</body>
+		<html lang="fr" className={`${geist.variable}`}>
+			<body>
+				<ConvexProvider client={convex}>
+					{children}
+				</ConvexProvider>
+			</body>
 		</html>
 	);
 }

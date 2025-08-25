@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { type Validator, v } from "convex/values";
+import { getSystemErrorMap } from "util";
 
 // The users, accounts, sessions and verificationTokens tables are modeled
 // from https://authjs.dev/getting-started/adapters#models
@@ -74,5 +75,98 @@ export default defineSchema({
 	...authTables,
 	numbers: defineTable({
 		value: v.number(),
+	}),
+
+	Admin: defineTable({
+		lastName: v.string(),
+		firstName: v.string(),
+		email: v.string(),
+		password: v.string(),
+	}),
+
+	Judge: defineTable({
+		lastName: v.string(),
+		firstName: v.string(),
+	}),
+
+	JudgePanel: defineTable({
+		token: v.string(),
+		judges: v.array(v.id("Judge")),
+		apparatus: v.string(),
+	}),
+
+	Score: defineTable({
+		judges: v.id("JudgePanel"),
+		score1: v.number(),
+		score2: v.number(),
+		average: v.number(),
+	}),
+
+	Competition: defineTable({
+		name: v.string(),
+		location: v.string(),
+		startTime: v.string(),
+		endTime: v.string(),
+		region: v.string(),
+		type: v.string(),
+	}),
+
+	Club: defineTable({
+		name: v.string(),
+		email: v.string(),
+		password: v.string(),
+	}),
+
+	ClubCompetition: defineTable({
+		clubId: v.id("Club"),
+		competitionId: v.id("Competition"),
+	}),
+
+	Tournus: defineTable({
+		date: v.string(),
+		startTime: v.string(),
+		endTime: v.string(),
+		side: v.string(),
+		competitionId: v.id("Competition"),
+		judgesId: v.array(v.id("Judge")),
+	}),
+
+	Group: defineTable({
+		apparatusStart: v.string(),
+		apparatusCurrent: v.string(),
+		tournusId: v.id("Tournus"),
+		gymnasts: v.array(v.id("Gymnast")),
+	}),
+
+	Category: defineTable({
+		name: v.string(),
+		sex: v.string(),
+	}),
+
+	Gymnast: defineTable({
+		lastName: v.string(),
+		firstName: v.string(),
+		birthYear: v.string(),
+		gender: v.string(),
+		clubId: v.id("Club"),
+		categoryId: v.id("Category"),
+	}),
+
+	Participant: defineTable({
+		gymnast: v.id("Gymnast"),
+		clubCompetitionId: v.id("ClubCompetition"),
+	}),
+
+	Team: defineTable({
+		clubCompetitionId: v.id("ClubCompetition"),
+		type: v.string(),
+	}),
+
+	Result: defineTable({
+		categoryId: v.id("Category"),
+		teamId: v.id("Team"),
+		competitionId: v.id("Competition"),
+		checked: v.boolean(),
+		final: v.boolean(),
 	}),
 });
