@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ENV NODE_ENV=production
+ENV SKIP_ENV_VALIDATION=true
 RUN npm run build
 
 # PRODUCTION
