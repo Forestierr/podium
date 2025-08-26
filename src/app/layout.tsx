@@ -15,7 +15,11 @@ const geist = Geist({
 	variable: "--font-geist-sans",
 });
 
-const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
+if (!convexUrl) {
+	throw new Error("NEXT_PUBLIC_CONVEX_URL is not defined");
+}
+const convex = new ConvexReactClient(convexUrl);
 
 export default function RootLayout({
 	children,
