@@ -72,9 +72,6 @@ const authTables = {
 
 export default defineSchema({
 	...authTables,
-	numbers: defineTable({
-		value: v.number(),
-	}),
 
 	admin: defineTable({
 		lastName: v.string(),
