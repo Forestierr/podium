@@ -1,6 +1,5 @@
 import { defineSchema, defineTable } from "convex/server";
 import { type Validator, v } from "convex/values";
-import { getSystemErrorMap } from "util";
 
 // The users, accounts, sessions and verificationTokens tables are modeled
 // from https://authjs.dev/getting-started/adapters#models
@@ -96,7 +95,7 @@ export default defineSchema({
 	}),
 
 	score: defineTable({
-		judges: v.id("JudgePanel"),
+		judgesId: v.id("JudgePanel"),
 		score1: v.number(),
 		score2: v.number(),
 		average: v.number(),
