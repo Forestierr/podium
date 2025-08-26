@@ -77,32 +77,32 @@ export default defineSchema({
 		value: v.number(),
 	}),
 
-	Admin: defineTable({
+	admin: defineTable({
 		lastName: v.string(),
 		firstName: v.string(),
 		email: v.string(),
 		password: v.string(),
 	}),
 
-	Judge: defineTable({
+	judge: defineTable({
 		lastName: v.string(),
 		firstName: v.string(),
 	}),
 
-	JudgePanel: defineTable({
+	judgePanel: defineTable({
 		token: v.string(),
 		judges: v.array(v.id("Judge")),
 		apparatus: v.string(),
 	}),
 
-	Score: defineTable({
+	score: defineTable({
 		judges: v.id("JudgePanel"),
 		score1: v.number(),
 		score2: v.number(),
 		average: v.number(),
 	}),
 
-	Competition: defineTable({
+	competition: defineTable({
 		name: v.string(),
 		location: v.string(),
 		startTime: v.string(),
@@ -111,18 +111,18 @@ export default defineSchema({
 		type: v.string(),
 	}),
 
-	Club: defineTable({
+	club: defineTable({
 		name: v.string(),
 		email: v.string(),
 		password: v.string(),
 	}),
 
-	ClubCompetition: defineTable({
+	clubCompetition: defineTable({
 		clubId: v.id("Club"),
 		competitionId: v.id("Competition"),
 	}),
 
-	Tournus: defineTable({
+	tournus: defineTable({
 		date: v.string(),
 		startTime: v.string(),
 		endTime: v.string(),
@@ -131,19 +131,19 @@ export default defineSchema({
 		judgesId: v.array(v.id("Judge")),
 	}),
 
-	Group: defineTable({
+	group: defineTable({
 		apparatusStart: v.string(),
 		apparatusCurrent: v.string(),
 		tournusId: v.id("Tournus"),
 		gymnasts: v.array(v.id("Gymnast")),
 	}),
 
-	Category: defineTable({
+	category: defineTable({
 		name: v.string(),
 		sex: v.string(),
 	}),
 
-	Gymnast: defineTable({
+	gymnast: defineTable({
 		lastName: v.string(),
 		firstName: v.string(),
 		birthYear: v.string(),
@@ -152,17 +152,17 @@ export default defineSchema({
 		categoryId: v.id("Category"),
 	}),
 
-	Participant: defineTable({
+	participant: defineTable({
 		gymnast: v.id("Gymnast"),
 		clubCompetitionId: v.id("ClubCompetition"),
 	}),
 
-	Team: defineTable({
+	team: defineTable({
 		clubCompetitionId: v.id("ClubCompetition"),
 		type: v.string(),
 	}),
 
-	Result: defineTable({
+	result: defineTable({
 		categoryId: v.id("Category"),
 		teamId: v.id("Team"),
 		competitionId: v.id("Competition"),
