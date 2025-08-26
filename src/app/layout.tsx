@@ -1,4 +1,4 @@
-import "~/globals.css";
+import "~/app/globals.css";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 
 import type { Metadata } from "next";
