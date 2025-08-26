@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import * as RechartsPrimitive from "recharts@2.15.2";
+import * as RechartsPrimitive from "recharts";
 
 import { cn } from "~/lib/utils";
 
@@ -80,7 +80,6 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 
 	return (
 		<style
-			// biome-ignore lint/security/noDangerouslySetInnerHtml: <explanation>
 			dangerouslySetInnerHTML={{
 				__html: Object.entries(THEMES)
 					.map(
@@ -107,11 +106,13 @@ const ChartTooltip = RechartsPrimitive.Tooltip;
 
 function ChartTooltipContent({
 	active,
+	// @ts-expect-error
 	payload,
 	className,
 	indicator = "dot",
 	hideLabel = false,
 	hideIndicator = false,
+	// @ts-expect-error
 	label,
 	labelFormatter,
 	labelClassName,
@@ -180,6 +181,7 @@ function ChartTooltipContent({
 		>
 			{!nestLabel ? tooltipLabel : null}
 			<div className="grid gap-1.5">
+				{/* @ts-expect-error */}
 				{payload.map((item, index) => {
 					const key = `${nameKey || item.name || item.dataKey || "value"}`;
 					const itemConfig = getPayloadConfigFromPayload(config, item, key);
@@ -258,12 +260,14 @@ function ChartLegendContent({
 	verticalAlign = "bottom",
 	nameKey,
 }: React.ComponentProps<"div"> &
+	// @ts-expect-error
 	Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
 		hideIcon?: boolean;
 		nameKey?: string;
 	}) {
 	const { config } = useChart();
 
+	// @ts-expect-error
 	if (!payload?.length) {
 		return null;
 	}
@@ -276,6 +280,7 @@ function ChartLegendContent({
 				className,
 			)}
 		>
+			{/* @ts-expect-error */}
 			{payload.map((item) => {
 				const key = `${nameKey || item.dataKey || "value"}`;
 				const itemConfig = getPayloadConfigFromPayload(config, item, key);

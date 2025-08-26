@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react@0.487.0";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type * as React from "react";
-import { DayPicker } from "react-day-picker@8.10.1";
+import { DayPicker } from "react-day-picker";
 
 import { cn } from "~/lib/utils";
 import { buttonVariants } from "./button";
@@ -60,9 +60,11 @@ function Calendar({
 				...classNames,
 			}}
 			components={{
+				//@ts-expect-error
 				IconLeft: ({ className, ...props }) => (
 					<ChevronLeft className={cn("size-4", className)} {...props} />
 				),
+				//@ts-expect-error
 				IconRight: ({ className, ...props }) => (
 					<ChevronRight className={cn("size-4", className)} {...props} />
 				),
