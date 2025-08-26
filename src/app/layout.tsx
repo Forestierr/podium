@@ -3,7 +3,7 @@ import "~/styles/globals.css";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { env } from "../env.js";
+import { env } from "~/env";
 
 export const metadata: Metadata = {
 	title: "Podium",

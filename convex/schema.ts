@@ -95,7 +95,7 @@ export default defineSchema({
 	}),
 
 	score: defineTable({
-		judgesId: v.id("JudgePanel"),
+		judgesId: v.id("judgePanel"),
 		score1: v.number(),
 		score2: v.number(),
 		average: v.number(),
