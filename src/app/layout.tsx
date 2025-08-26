@@ -1,11 +1,11 @@
 import "~/app/globals.css";
-import { ConvexProvider, ConvexReactClient } from "convex/react";
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type React from "react";
 
-import { env } from "~/env";
+import ConvexClientProvider from "~/components/ConvexClientProvider";
+import { auth } from "~/server/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -14,21 +14,16 @@ export const metadata: Metadata = {
 	description: "Système de gestion des compétitions de gymnastique",
 };
 
-const convexUrl = env.NEXT_PUBLIC_CONVEX_URL;
-if (!convexUrl) {
-	throw new Error("NEXT_PUBLIC_CONVEX_URL is not defined in env.js");
-}
-const convex = new ConvexReactClient(convexUrl);
-
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: { children: React.ReactNode }) {
+	const session = await auth();
 	return (
 		<html lang="fr">
 			<body
 				className={`${inter.className} bg-white min-h-screen text-gray-900`}
 			>
-				<ConvexProvider client={convex}>
+				<ConvexClientProvider session={session}>
 					{/* Header global minimaliste */}
 					<header className="bg-gradient-to-r from-blue-600 to-purple-700 text-white shadow-md p-6 flex justify-between items-center rounded-b-xl">
 						<h1 className="text-2xl font-bold">Podium</h1>
@@ -54,14 +49,14 @@ export default function RootLayout({
 						</nav>
 					</header>
 
-					{/* Contenu principal */}
+					{/* Main content */}
 					<main className="p-8 bg-white min-h-screen">{children}</main>
 
-					{/* Footer global minimaliste */}
+					{/* Footer global minimalist */}
 					<footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
 						© 2025 Podium
 					</footer>
-				</ConvexProvider>
+				</ConvexClientProvider>
 			</body>
 		</html>
 	);
