@@ -2,7 +2,8 @@
 
 Ce projet s’inscrit dans le cadre de notre formation à [l'HEIG-VD](https://heig-vd.ch) et consiste à concevoir un système moderne de gestion de la notation pour [GymVaud](https://gymvaud.ch). Aujourd’hui, la notation lors des concours repose encore sur des méthodes papier, ce qui entraîne des limites en termes de rapidité, de fiabilité et d’accessibilité des résultats. Notre objectif est donc de proposer une solution numérique intuitive qui simplifie le travail des juges, améliore la transparence pour les spectateurs et facilite l’organisation des compétitions.
 
-La documentation du projet se trouve sur le [wiki](https://github.com/Forestierr/podium/wiki/Podium)
+La documentation du projet se trouve sur le [wiki](https://github.com/Forestierr/podium/wiki/Podium). 
+Si vous souhaiter y contribuer, il est fortement recommender de lire la partie sur [l'organisation du project](https://github.com/Forestierr/podium/wiki/Sp%C3%A9cifications-et-organisation-du-projet) (process de travail, infrastructure) ainsi que le README.
 
 ## Développement
 
@@ -74,7 +75,17 @@ CONVEX_AUTH_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----..."
 
 ## Déploiement
 
-Le déploiement de notre application sur un serveur cloud repose sur Docker et Docker Compose. L’objectif est d’automatiser la mise en production afin de garantir un environnement stable et reproductible. L’application est packagée dans une image Docker, publiée sur un registre GitHub Container Registry. Sur le serveur cloud (Azure VM dans notre cas), nous utilisons Docker Compose pour définir et orchestrer les différents services. Enfin, l’intégration avec GitHub Actions permet de déclencher automatiquement un déploiement dès qu’une nouvelle version est poussée, garantissant une mise à jour fluide et continue.
+Le déploiement de notre application sur un serveur cloud repose sur Docker et Docker Compose. L’objectif est d’automatiser la mise en production afin de garantir un environnement stable et reproductible. L’application est packagée dans une image Docker, publiée sur un registre GitHub Container Registry (GHCR). Sur le serveur cloud (Azure VM dans notre cas), nous utilisons Docker Compose pour définir et orchestrer les différents services. Enfin, l’intégration avec GitHub Actions permet de déclencher automatiquement un déploiement dès qu’une nouvelle version est poussée, garantissant une mise à jour fluide et continue.
+
+Pour correctement éxecuter le workflow de déploiement, il faut configurer les secrets suivants:
+* `GH_TOKEN`: Un token GitHub qui a les permissions d'écriture/lecture sur GHCR.
+* `SSH_PRIVATE_KEY`: Générer une clé SSH, dont la clé public sera sur dans les `autorized_keys` sur la machine remote, et la clé privée dans un secret.
+* `AZURE_VM_IP`: L'hostname
+* `AZURE_VM_USER`: L'utilisateur avec lequel vous souhaiter vous connecter.
+
+> [!IMPORTANT]  
+> Avant de déployer pour la première fois l'application, il faut s'assurer que la machine remote est connectée au GitHub Container Registry. La procédure à suivre est indiquée dans la [documentation GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-with-a-personal-access-token-classic). Il est possible de réutiliser `GH_TOKEN` à cet effet.
+
 
 ### Docker Compose
 
