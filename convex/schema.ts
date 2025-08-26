@@ -90,7 +90,7 @@ export default defineSchema({
 
 	judgePanel: defineTable({
 		token: v.string(),
-		judges: v.array(v.id("Judge")),
+		judgesId: v.array(v.id("judge")),
 		apparatus: v.string(),
 	}),
 
@@ -117,8 +117,8 @@ export default defineSchema({
 	}),
 
 	clubCompetition: defineTable({
-		clubId: v.id("Club"),
-		competitionId: v.id("Competition"),
+		clubId: v.id("club"),
+		competitionId: v.id("competition"),
 	}),
 
 	tournus: defineTable({
@@ -126,15 +126,15 @@ export default defineSchema({
 		startTime: v.string(),
 		endTime: v.string(),
 		side: v.string(),
-		competitionId: v.id("Competition"),
-		judgesId: v.array(v.id("Judge")),
+		competitionId: v.id("competition"),
+		judgesId: v.array(v.id("judge")),
 	}),
 
 	group: defineTable({
 		apparatusStart: v.string(),
 		apparatusCurrent: v.string(),
-		tournusId: v.id("Tournus"),
-		gymnasts: v.array(v.id("Gymnast")),
+		tournusId: v.id("tournus"),
+		gymnastsId: v.array(v.id("gymnast")),
 	}),
 
 	category: defineTable({
@@ -147,24 +147,24 @@ export default defineSchema({
 		firstName: v.string(),
 		birthYear: v.string(),
 		gender: v.string(),
-		clubId: v.id("Club"),
-		categoryId: v.id("Category"),
+		clubId: v.id("club"),
+		categoryId: v.id("category"),
 	}),
 
 	participant: defineTable({
-		gymnast: v.id("Gymnast"),
-		clubCompetitionId: v.id("ClubCompetition"),
+		gymnastId: v.id("gymnast"),
+		clubCompetitionId: v.id("clubCompetition"),
 	}),
 
 	team: defineTable({
-		clubCompetitionId: v.id("ClubCompetition"),
+		clubCompetitionId: v.id("clubCompetition"),
 		type: v.string(),
 	}),
 
 	result: defineTable({
-		categoryId: v.id("Category"),
-		teamId: v.id("Team"),
-		competitionId: v.id("Competition"),
+		categoryId: v.id("category"),
+		teamId: v.id("team"),
+		competitionId: v.id("competition"),
 		checked: v.boolean(),
 		final: v.boolean(),
 	}),
