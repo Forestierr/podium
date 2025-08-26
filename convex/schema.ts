@@ -72,7 +72,97 @@ const authTables = {
 
 export default defineSchema({
 	...authTables,
-	numbers: defineTable({
-		value: v.number(),
+
+	admin: defineTable({
+		lastName: v.string(),
+		firstName: v.string(),
+		email: v.string(),
+		password: v.string(),
+	}),
+
+	judge: defineTable({
+		lastName: v.string(),
+		firstName: v.string(),
+	}),
+
+	judgePanel: defineTable({
+		token: v.string(),
+		judgesId: v.array(v.id("judge")),
+		apparatus: v.string(),
+	}),
+
+	score: defineTable({
+		judgesId: v.id("judgePanel"),
+		score1: v.number(),
+		score2: v.number(),
+		average: v.number(),
+	}),
+
+	competition: defineTable({
+		name: v.string(),
+		location: v.string(),
+		startTime: v.string(),
+		endTime: v.string(),
+		region: v.string(),
+		type: v.string(),
+	}),
+
+	club: defineTable({
+		name: v.string(),
+		email: v.string(),
+		password: v.string(),
+	}),
+
+	clubCompetition: defineTable({
+		clubId: v.id("club"),
+		competitionId: v.id("competition"),
+	}),
+
+	tournus: defineTable({
+		date: v.string(),
+		startTime: v.string(),
+		endTime: v.string(),
+		side: v.string(),
+		competitionId: v.id("competition"),
+		judgesId: v.array(v.id("judge")),
+	}),
+
+	group: defineTable({
+		apparatusStart: v.string(),
+		apparatusCurrent: v.string(),
+		tournusId: v.id("tournus"),
+		gymnastsId: v.array(v.id("gymnast")),
+	}),
+
+	category: defineTable({
+		name: v.string(),
+		sex: v.string(),
+	}),
+
+	gymnast: defineTable({
+		lastName: v.string(),
+		firstName: v.string(),
+		birthYear: v.string(),
+		gender: v.string(),
+		clubId: v.id("club"),
+		categoryId: v.id("category"),
+	}),
+
+	participant: defineTable({
+		gymnastId: v.id("gymnast"),
+		clubCompetitionId: v.id("clubCompetition"),
+	}),
+
+	team: defineTable({
+		clubCompetitionId: v.id("clubCompetition"),
+		type: v.string(),
+	}),
+
+	result: defineTable({
+		categoryId: v.id("category"),
+		teamId: v.id("team"),
+		competitionId: v.id("competition"),
+		checked: v.boolean(),
+		final: v.boolean(),
 	}),
 });

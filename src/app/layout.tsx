@@ -2,15 +2,22 @@ import "~/globals.css";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { Inter } from "next/font/google";
 import type React from "react";
+import type { Metadata } from "next";
 
 import { env } from "~/env";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata = {
+export const metadata: Metadata = {
 	title: "Podium",
 	description: "Système de gestion des compétitions de gymnastique",
 };
+
+const convexUrl = env.NEXT_PUBLIC_CONVEX_URL;
+if (!convexUrl) {
+	throw new Error("NEXT_PUBLIC_CONVEX_URL is not defined in env.js");
+}
+const convex = new ConvexReactClient(convexUrl);
 
 const convexUrl = env.NEXT_PUBLIC_CONVEX_URL;
 if (!convexUrl) {
