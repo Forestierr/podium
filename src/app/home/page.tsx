@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { motion } from "framer-motion";
 
 export default function HomePage() {
@@ -12,7 +12,7 @@ export default function HomePage() {
       transition={{ duration: 0.6 }}
       className="space-y-8"
     >
-      <h1 className="text-4xl font-bold mb-6 text-gray-900">Bienvenue sur Gymnastics Manager</h1>
+      <h1 className="text-4xl font-bold mb-6 text-gray-900">Bienvenue sur Podium</h1>
       <p className="text-lg text-gray-700 mb-8">
         Suivez les compétitions, les scores et les athlètes en temps réel.
       </p>

@@ -10,7 +10,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarProvider
-} from "../../components/ui/sidebar";
+} from "~/components/ui/sidebar";
 import {
   Users,
   Trophy,
@@ -22,7 +22,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
-import { Button } from "../../components/ui/button";
+import { Button } from "~/components/ui/button";
 import { motion, AnimatePresence } from "motion/react";
 
 interface AdminLayoutProps {

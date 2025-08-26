@@ -5,7 +5,7 @@ import React from "react";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Gymnastics Manager",
+	title: "Podium",
   description: "Système de gestion des compétitions de gymnastique",
 };
 
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* Footer global minimaliste */}
         <footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
-          © 2025 Gymnastics Manager
+						© 2025 Podium
         </footer>
       </body>
     </html>
