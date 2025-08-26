@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Award, Play, Star, Users } from "lucide-react";
-import { ImageWithFallback } from "./ui/ImageWithFallback";
+import { ImageWithFallback } from "./ImageWithFallback";
 import { Button } from "./ui/button";
 
 export function HeroSection() {
