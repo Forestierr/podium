@@ -92,7 +92,8 @@ export default defineSchema({
 	}),
 
 	score: defineTable({
-		judgesId: v.id("judgePanel"),
+		judgesPanelId: v.id("judgePanel"),
+		gymnastId: v.id("gymnast"),
 		score1: v.number(),
 		score2: v.number(),
 		average: v.number(),
@@ -101,8 +102,8 @@ export default defineSchema({
 	competition: defineTable({
 		name: v.string(),
 		location: v.string(),
-		startTime: v.string(),
-		endTime: v.string(),
+		startDate: v.string(),
+		endDate: v.string(),
 		region: v.string(),
 		type: v.string(),
 	}),
@@ -124,7 +125,7 @@ export default defineSchema({
 		endTime: v.string(),
 		side: v.string(),
 		competitionId: v.id("competition"),
-		judgesId: v.array(v.id("judge")),
+		judgePanelsId: v.array(v.id("judgePanel")),
 	}),
 
 	group: defineTable({
