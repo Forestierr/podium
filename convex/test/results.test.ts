@@ -5,37 +5,6 @@ import type { Id } from "../_generated/dataModel";
 const mockCompetitionId = "competition_456" as Id<"competition">;
 let ctx: any;
 
-/*
-beforeEach(() => {
-  ctx = {
-    db: {
-      query: vi.fn().mockReturnValue({
-        collect: vi.fn().mockResolvedValue([
-          {
-            _id: "tournus_1",
-            date: "2025-08-01",
-            startTime: "10:00",
-            endTime: "12:00",
-            side: "A",
-            competitionId: mockCompetitionId,
-            judgePanelsId: ["judgePanel_1", "judgePanel_2"],
-          },
-        ]),
-        take: vi.fn().mockResolvedValue([
-          {
-            _id: "score_1",
-            judgesPanelId: "judgePanel_1",
-            gymnastId: "gymnast_1",
-            score1: 9.5,
-            score2: 9.7,
-            average: 9.6,
-          },
-        ]),
-      }),
-    },
-  };
-});
-*/
 beforeEach(() => {
   ctx = {
     db: {
@@ -45,16 +14,38 @@ beforeEach(() => {
           return {
             withIndex: vi.fn().mockReturnValue({
               collect: vi.fn().mockResolvedValue([
-                { judgePanelsId: ["jp1", "jp2"] }
+                { 
+                  _id: "tournus_1",
+                  date: "2025-08-01",
+                  startTime: "10:00",
+                  endTime: "12:00",
+                  side: "D",
+                  competitionId: mockCompetitionId,
+                  judgePanelsId: ["jp1", "jp2"] 
+                }
               ])
             })
+          };
+        }
+        if (collection === "judge") {
+          return {
+            withIndex: vi.fn().mockReturnValue({
+              collect: vi.fn().mockResolvedValue([
+                { _id: "judge1", lastName: "Judge 1", firstName: "John" },
+                { _id: "judge2", lastName: "Judge 2", firstName: "Jane" },
+              ]),
+            }),
           };
         }
         if (collection === "judgePanel") {
           return {
             withIndex: vi.fn().mockReturnValue({
               collect: vi.fn().mockResolvedValue([
-                { _id: "jp1" }, { _id: "jp2" }
+                { 
+                  _id: "jp1",
+                  judgesId: ["judge1", "judge2"],
+                  apparatus: "SOL"
+                }
               ])
             })
           };
