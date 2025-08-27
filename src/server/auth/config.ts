@@ -33,8 +33,18 @@ export const authConfig = {
 	],
 	adapter: ConvexAdapter,
 	callbacks: {
-		// Attach a JWT for authenticating with Convex
-		async session({ session }) {
+		async signIn({ user }) {
+			// Only allow seeded admins to log in
+			if (user.role === "admin") {
+				return true;
+			}
+			return false;
+		},
+
+		// Attach a JWT
+		// for authenticating with Convex
+		async session({ user, session }) {
+			session.user.role = user.role;
 			const privateKey = await importPKCS8(
 				// biome-ignore lint/style/noNonNullAssertion: We know this is defined
 				env.CONVEX_AUTH_PRIVATE_KEY!,
