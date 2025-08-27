@@ -33,7 +33,8 @@ Copiez la valeur générée et ajoutez-la :
   ```bash
   npx convex env set CONVEX_AUTH_ADAPTER_SECRET valeur-générée-ici
   ```
-3. Exécutez le script de génération des clés :
+3. Faites la même chose qu'à l'étape 2, mais le nom de la variable est `AUTH_SECRET`, et **pas besoin de set cette valeur dans le backend Convex**
+4. Exécutez le script de génération des clés :
 
    ```bash
    node generateKeys.mjs
@@ -41,7 +42,7 @@ Copiez la valeur générée et ajoutez-la :
 
    * Copiez la **clé privée** dans `.env.local` (`CONVEX_AUTH_PRIVATE_KEY`).
    * Copiez la **clé publique (JWKS)** dans les paramètres de déploiement Convex.
-4. Lancez le développement :
+5. Lancez le développement :
 
    ```bash
    npm run dev
@@ -55,6 +56,7 @@ Copiez la valeur générée et ajoutez-la :
 
 | Variable                     | Emplacement (dev/prod)  | Valeur / Description    |
 | ---------------------------- | ----------------------- | ----------------------- |
+| `AUTH_SECRET` | `.env(.local)`          | `npx auth secret --raw` |
 | `NEXT_PUBLIC_CONVEX_URL`     | `.env(.local)`          | URL du backend Convex   |
 | `CONVEX_AUTH_ADAPTER_SECRET` | `.env(.local)` + Convex | `npx auth secret --raw` |
 | `CONVEX_AUTH_PRIVATE_KEY`    | `.env(.local)`          | Clé privée générée      |
