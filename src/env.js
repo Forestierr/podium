@@ -7,6 +7,12 @@ export const env = createEnv({
 	 * isn't built with invalid env vars.
 	 */
 	server: {
+		SMTP_HOST: z.string(),
+		SMTP_PORT: z.string(),
+		SMTP_USER: z.string(),
+		SMTP_PASSWORD: z.string(),
+		EMAIL_FROM: z.string().email(),
+
 		AUTH_SECRET: z.string(),
 		CONVEX_AUTH_PRIVATE_KEY: z.string(),
 		CONVEX_AUTH_ADAPTER_SECRET: z.string(),
@@ -29,6 +35,12 @@ export const env = createEnv({
 	 * middlewares) or client-side so we need to destruct manually.
 	 */
 	runtimeEnv: {
+		SMTP_HOST: process.env.SMTP_HOST,
+		SMTP_PORT: process.env.SMTP_PORT,
+		SMTP_USER: process.env.SMTP_USER,
+		SMTP_PASSWORD: process.env.SMTP_PASSWORD,
+		EMAIL_FROM: process.env.EMAIL_FROM,
+
 		AUTH_SECRET: process.env.AUTH_SECRET,
 		CONVEX_AUTH_PRIVATE_KEY: process.env.CONVEX_AUTH_PRIVATE_KEY,
 		CONVEX_AUTH_ADAPTER_SECRET: process.env.CONVEX_AUTH_ADAPTER_SECRET,

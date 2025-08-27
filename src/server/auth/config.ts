@@ -1,8 +1,7 @@
 import { SignJWT, importPKCS8 } from "jose";
-import type { DefaultSession, NextAuthConfig } from "next-auth";
-import Resend from "next-auth/providers/resend";
+import type { NextAuthConfig } from "next-auth";
+import EmailProvider from "next-auth/providers/nodemailer";
 import { env } from "~/env";
-
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
 
 declare module "next-auth" {
@@ -20,9 +19,16 @@ const CONVEX_SITE_URL = env.NEXT_PUBLIC_CONVEX_URL?.replace(/.cloud$/, ".site");
  */
 export const authConfig = {
 	providers: [
-		Resend({
-			name: "email",
-			from: "My App <onboarding@resend.dev>",
+		EmailProvider({
+			server: {
+				host: env.SMTP_HOST,
+				port: Number(env.SMTP_PORT),
+				auth: {
+					user: env.SMTP_USER,
+					pass: env.SMTP_PASSWORD,
+				},
+			},
+			from: env.EMAIL_FROM,
 		}),
 	],
 	adapter: ConvexAdapter,
