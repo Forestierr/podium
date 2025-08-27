@@ -2,6 +2,7 @@ import { SignJWT, importPKCS8 } from "jose";
 import type { DefaultSession, NextAuthConfig } from "next-auth";
 import Resend from "next-auth/providers/resend";
 import { env } from "~/env";
+
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
 
 declare module "next-auth" {

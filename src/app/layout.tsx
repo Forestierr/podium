@@ -1,34 +1,62 @@
-import "~/styles/globals.css";
+import "~/app/globals.css";
 
-import { ConvexProvider, ConvexReactClient } from "convex/react";
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import { env } from "~/env";
+import { Inter } from "next/font/google";
+import type React from "react";
+
+import ConvexClientProvider from "~/components/ConvexClientProvider";
+import { auth } from "~/server/auth";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
 	title: "Podium",
-	description: "Solution de notation pour la gymnastique",
-	icons: [{ rel: "icon", url: "/favicon.ico" }],
+	description: "Système de gestion des compétitions de gymnastique",
 };
 
-const geist = Geist({
-	subsets: ["latin"],
-	variable: "--font-geist-sans",
-});
-
-const convexUrl = env.NEXT_PUBLIC_CONVEX_URL;
-if (!convexUrl) {
-	throw new Error("NEXT_PUBLIC_CONVEX_URL is not defined in env.js");
-}
-const convex = new ConvexReactClient(convexUrl);
-
-export default function RootLayout({
+export default async function RootLayout({
 	children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: { children: React.ReactNode }) {
+	const session = await auth();
 	return (
-		<html lang="fr" className={`${geist.variable}`}>
-			<body>
-				<ConvexProvider client={convex}>{children}</ConvexProvider>
+		<html lang="fr">
+			<body
+				className={`${inter.className} bg-white min-h-screen text-gray-900`}
+			>
+				<ConvexClientProvider session={session}>
+					{/* Header global minimaliste */}
+					<header className="bg-gradient-to-r from-blue-600 to-purple-700 text-white shadow-md p-6 flex justify-between items-center rounded-b-xl">
+						<h1 className="text-2xl font-bold">Podium</h1>
+						<nav className="space-x-4">
+							<a
+								href="/"
+								className="hover:text-yellow-300 transition-colors font-semibold"
+							>
+								Accueil
+							</a>
+							<a
+								href="/competitions"
+								className="hover:text-yellow-300 transition-colors font-semibold"
+							>
+								Compétitions
+							</a>
+							<a
+								href="/athletes/1"
+								className="hover:text-yellow-300 transition-colors font-semibold"
+							>
+								Exemple Athlète
+							</a>
+						</nav>
+					</header>
+
+					{/* Main content */}
+					<main className="p-8 bg-white min-h-screen">{children}</main>
+
+					{/* Footer global minimalist */}
+					<footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
+						© 2025 Podium
+					</footer>
+				</ConvexClientProvider>
 			</body>
 		</html>
 	);

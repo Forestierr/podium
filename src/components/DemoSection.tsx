@@ -1,6 +1,6 @@
 import { CheckCircle } from "lucide-react";
 import { motion } from "motion/react";
-import { ImageWithFallback } from "./ui/ImageWithFallback";
+import { ImageWithFallback } from "./ImageWithFallback";
 import { Button } from "./ui/button";
 
 const benefits = [
