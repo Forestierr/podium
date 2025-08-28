@@ -1,0 +1,80 @@
+import { convexTest } from "convex-test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { api } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import schema from "../schema";
+
+let t: ReturnType<typeof convexTest>;
+let mockCompetitionId: Id<"competition">;
+let mockCompetition2Id: Id<"competition">;
+let ctx: any;
+
+beforeEach(async () => {
+	t = convexTest(schema);
+
+	// Competiton 1
+	mockCompetitionId = await t.mutation(api.competitions.createCompetition, {
+		name: "Compétition 1",
+		location: "Paris",
+		startDate: "2025-08-01",
+		endDate: "2025-08-02",
+		region: "IDF",
+		type: "National",
+	});
+
+	// Competiton 2
+	mockCompetition2Id = await t.mutation(api.competitions.createCompetition, {
+		name: "Compétition 2",
+		location: "Lyon",
+		startDate: "2025-08-03",
+		endDate: "2025-08-04",
+		region: "Auvergne-Rhône-Alpes",
+		type: "National",
+	});
+});
+
+describe("createCompetition", () => {
+	it("should create a competition", async () => {
+		const competition = await t.query(api.competitions.getCompetition, {
+			competitionId: mockCompetitionId,
+		});
+
+		expect(competition).toBeDefined();
+		expect(competition).toMatchObject({
+			name: "Compétition 1",
+			location: "Paris",
+			startDate: "2025-08-01",
+			endDate: "2025-08-02",
+			region: "IDF",
+			type: "National",
+		});
+	});
+});
+
+describe("deleteCompetition", () => {
+	it("should delete a competition", async () => {
+		const competition = await t.mutation(api.competitions.deleteCompetition, {
+			competitionId: mockCompetitionId,
+		});
+		expect(competition).toBe(true);
+
+		// Check that the second competition is still there
+		const listCompetitions = await t.query(
+			api.competitions.listCompetitions,
+			{},
+		);
+		expect(Array.isArray(listCompetitions)).toBe(true);
+		expect(listCompetitions.length).toBe(1);
+		expect(listCompetitions[0]?.name).toBe("Compétition 2");
+	});
+});
+
+describe("competitions", () => {
+	it("should return a list of competitions", async () => {
+		const competitions = await t.query(api.competitions.listCompetitions, {});
+		expect(Array.isArray(competitions)).toBe(true);
+		expect(competitions.length).toBe(2);
+		expect(competitions[0]?.name).toBe("Compétition 1");
+		expect(competitions[1]?.name).toBe("Compétition 2");
+	});
+});

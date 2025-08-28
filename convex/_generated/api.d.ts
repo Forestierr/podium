@@ -15,7 +15,11 @@ import type {
 } from "convex/server";
 import type * as auth from "../auth.js";
 import type * as authAdapter from "../authAdapter.js";
+import type * as competitions from "../competitions.js";
 import type * as http from "../http.js";
+import type * as results from "../results.js";
+import type * as schedule from "../schedule.js";
+import type * as turnus from "../turnus.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -28,7 +32,11 @@ import type * as http from "../http.js";
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   authAdapter: typeof authAdapter;
+  competitions: typeof competitions;
   http: typeof http;
+  results: typeof results;
+  schedule: typeof schedule;
+  turnus: typeof turnus;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,
