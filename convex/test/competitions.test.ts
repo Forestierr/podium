@@ -6,6 +6,7 @@ import schema from "../schema";
 
 let t: ReturnType<typeof convexTest>;
 let mockCompetitionId: Id<"competition">;
+let mockCompetition2Id: Id<"competition">;
 let ctx: any;
 
 beforeEach(async () => {
@@ -22,7 +23,7 @@ beforeEach(async () => {
 	});
 
 	// Competiton 2
-	await t.mutation(api.competitions.createCompetition, {
+	mockCompetition2Id = await t.mutation(api.competitions.createCompetition, {
 		name: "Compétition 2",
 		location: "Lyon",
 		startDate: "2025-08-03",
@@ -56,6 +57,12 @@ describe("deleteCompetition", () => {
 			competitionId: mockCompetitionId,
 		});
 		expect(competition).toBe(true);
+
+    // Check that the second competition is still there
+    const listCompetitions = await t.query(api.competitions.listCompetitions, {});
+		expect(Array.isArray(listCompetitions)).toBe(true);
+		expect(listCompetitions.length).toBe(1);
+		expect(listCompetitions[0]?.name).toBe("Compétition 2");
 	});
 });
 
