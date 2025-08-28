@@ -1,6 +1,7 @@
 import { SignJWT, importPKCS8 } from "jose";
 import type { NextAuthConfig } from "next-auth";
 import EmailProvider from "next-auth/providers/nodemailer";
+
 import { env } from "~/env";
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
 
@@ -38,6 +39,22 @@ export const authConfig = {
 			if (user.role === "admin") {
 				return true;
 			}
+
+			if(user.role === "judge") {
+				const now = Date.now();
+
+				// Check if the judge account is active and not expired.
+				// We assume 'active' is set to true by the admin when inviting,
+				// and 'expiresAt' defines when their access is revoked.
+				if (
+					user.active && // Account must be active
+					(!user.expiresAt || user.expiresAt >= now) && // Account must not be expired
+					(!user.allowedSignInAfter || user.allowedSignInAfter <= now) // Current time must be on or after allowedSignInAfter
+				) {
+					return true; // Judge is allowed to sign in
+				} 
+				// TODO Disable active, set time to undefined
+			}
 			return false;
 		},
 
@@ -45,6 +62,10 @@ export const authConfig = {
 		// for authenticating with Convex
 		async session({ user, session }) {
 			session.user.role = user.role;
+			session.user.active = user.active;
+			session.user.expiresAt = user.expiresAt;
+			session.user.allowedSignInAfter = user.allowedSignInAfter;
+
 			const privateKey = await importPKCS8(
 				// biome-ignore lint/style/noNonNullAssertion: We know this is defined
 				env.CONVEX_AUTH_PRIVATE_KEY!,

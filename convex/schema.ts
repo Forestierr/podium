@@ -10,9 +10,11 @@ export const userSchema = {
 	emailVerified: v.optional(v.number()),
 
 	role: v.optional(v.union(v.literal("admin"), v.literal("judge"))),
-	invitedBy: v.optional(v.id("users")),
+	invitedBy: v.optional(v.id("users")),   
 	expiresAt: v.optional(v.number()),
-	active: v.optional(v.boolean()),
+	allowedSignInAfter: v.optional(v.number()),  
+	active: v.optional(v.boolean()),        
+
 };
 
 export const sessionSchema = {
@@ -79,7 +81,7 @@ export default defineSchema({
 
 	judgePanel: defineTable({
 		// TODO make sure this user is a judge
-		judgesId: v.array(v.id("user")),
+		judgesId: v.array(v.id("users")),
 		apparatus: v.string(),
 	}),
 
@@ -119,8 +121,8 @@ export default defineSchema({
 		endTime: v.string(),
 		side: v.string(),
 		competitionId: v.id("competition"),
-		judgePanelsId: v.array(v.id("judgePanel")),
-	}).index("by_competition", ["competitionId"]),
+		judgesId: v.array(v.id("users")),
+	}),
 
 	group: defineTable({
 		apparatusStart: v.string(),

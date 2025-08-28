@@ -17,6 +17,7 @@ import type * as auth from "../auth.js";
 import type * as authAdapter from "../authAdapter.js";
 import type * as competitions from "../competitions.js";
 import type * as http from "../http.js";
+import type * as judge from "../judge.js";
 import type * as results from "../results.js";
 import type * as schedule from "../schedule.js";
 import type * as turnus from "../turnus.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   authAdapter: typeof authAdapter;
   competitions: typeof competitions;
   http: typeof http;
+  judge: typeof judge;
   results: typeof results;
   schedule: typeof schedule;
   turnus: typeof turnus;

@@ -6,6 +6,8 @@ declare module "next-auth" {
 			id: string;
 			role?: "admin" | "judge";
 			active?: boolean;
+			expiresAt?: number;
+			allowedSignInAfter?: number;
 		} & DefaultSession["user"];
 	}
 
@@ -13,6 +15,8 @@ declare module "next-auth" {
 		id: string;
 		role?: "admin" | "judge";
 		active?: boolean;
+		expiresAt?: number;
+		allowedSignInAfter?: number;
 	}
 }
 
@@ -21,5 +25,7 @@ declare module "@auth/core/adapters" {
 		id: string;
 		role?: "admin" | "judge";
 		active?: boolean;
+		expiresAt?: number;
+		allowedSignInAfter?: number;
 	}
 }
