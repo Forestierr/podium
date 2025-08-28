@@ -120,8 +120,8 @@ export default defineSchema({
 		endTime: v.string(),
 		side: v.string(),
 		competitionId: v.id("competition"),
-		judgesId: v.array(v.id("users")),
-	}),
+		judgePanelsId: v.array(v.id("judgePanel")),
+	}).index("by_competition", ["competitionId"]),
 
 	group: defineTable({
 		apparatusStart: v.string(),

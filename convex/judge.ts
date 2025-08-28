@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
-import { mutation } from "./_generated/server"; // Removed unused QueryCtx and query
+import { mutation } from "./_generated/server";
 
 import { getViewerId } from "./auth";
 
@@ -28,16 +28,28 @@ export const inviteJudge = mutation({
 		expiresAt: v.number(),
 	},
 	handler: async (ctx, args) => {
-		// Find the first turnus for this judge in the competition
-		// First, query all turnuses for the competition, then filter in memory
+		// First, find all judge panels where the current judge is a member
+		const allJudgePanels = await ctx.db.query("judgePanel").collect();
+
+		const relevantJudgePanelIds = allJudgePanels
+			.filter((panel) => panel.judgesId.includes(args.judgeId))
+			.map((panel) => panel._id);
+
+		if (relevantJudgePanelIds.length === 0) {
+			return;
+		}
+
+		// Query all turnuses for the competition
 		const allCompetitionTurnuses = await ctx.db
 			.query("turnus")
 			.filter((q) => q.eq(q.field("competitionId"), args.competitionId))
 			.collect();
 
-		// Filter the turnuses to find those where this judge is participating
+		// Filter the turnuses to find those where any of the judge's relevant panels are participating
 		const relevantTurnuses = allCompetitionTurnuses.filter((turnus) =>
-			turnus.judgesId.some((id) => id === args.judgeId),
+			turnus.judgePanelsId.some((panelId) =>
+				relevantJudgePanelIds.includes(panelId),
+			),
 		);
 
 		if (relevantTurnuses.length > 0) {
