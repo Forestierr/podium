@@ -10,7 +10,6 @@ export const createJudge = mutation({
 		name: v.string(),
 	},
 	handler: async (ctx, args) => {
-		const id = await getViewerId(ctx);
 		const judgeId = await ctx.db.insert("users", {
 			email: args.email,
 			name: args.name,
