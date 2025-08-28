@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
-// Créer un tournus
+// Create a tournus
 export const createTournus = mutation({
 	args: {
 		date: v.string(),
@@ -42,7 +42,7 @@ export const createTournus = mutation({
 	},
 });
 
-// Supprimer un tournus
+// Delete a tournus
 export const deleteTournus = mutation({
 	args: {
 		tournusId: v.id("tournus"),
@@ -52,7 +52,7 @@ export const deleteTournus = mutation({
 	},
 });
 
-// Listes des tournus pour une compétition
+// List tournus for a competition
 export const listTournus = query({
 	args: {
 		competitionId: v.id("competition"),

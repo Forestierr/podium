@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
-// Créer une compétition
+// Create competition
 export const createCompetition = mutation({
 	args: {
 		name: v.string(),
@@ -55,7 +55,7 @@ export const getCompetition = query({
 	},
 });
 
-// suppression d'une compétition
+// delete competition
 export const deleteCompetition = mutation({
 	args: {
 		competitionId: v.id("competition"),
@@ -69,7 +69,7 @@ export const deleteCompetition = mutation({
 	},
 });
 
-// Compétitions : listes des compétitons.
+// Get all competitions
 export const listCompetitions = query({
 	args: {},
 	handler: async (ctx: QueryCtx) => {

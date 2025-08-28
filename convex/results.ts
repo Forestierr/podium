@@ -1,10 +1,8 @@
 import { v } from "convex/values";
-import { api } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { type QueryCtx, action, mutation, query } from "./_generated/server";
-import { getViewerId } from "./auth";
 
-// Résultats live : "20" (ou avec un select max ~50) dernières note pour une compétitions
+// Live results : "20" (or with a select max ~50) last scores for a competition
 export const liveResults = query({
 	args: {
 		competitionId: v.id("competition"),
@@ -57,7 +55,7 @@ export const liveResults = query({
 	},
 });
 
-// Résultats : quels résultats (catégories) sont dispo (final = true) ?
+// Results : available results (final = true)
 export const availableResults = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (
@@ -76,7 +74,7 @@ export const availableResults = query({
 	},
 });
 
-// Résultats par catégorie : gymnastes d’une catégories, les notes avec total.
+// Results by category : gymnasts of a category, the scores with total.
 export const categoryResults = query({
 	args: {
 		competitionId: v.id("competition"),
@@ -89,7 +87,6 @@ export const categoryResults = query({
 			categoryId,
 		}: { competitionId: string; categoryId: string },
 	) => {
-		// tournus de la competition -> groupes de la tournus -> gymnastes du groupe -> catégorie du gymnaste & notes du gymnaste
 		const tournusList = await ctx.db
 			.query("tournus")
 			.withIndex("by_competition", (q: any) =>
@@ -133,9 +130,9 @@ export const categoryResults = query({
 	},
 });
 
-// TODO: Résultats par équipe
+// TODO: RResults by team
 
-// Vérification des notes : Affichage de la listes des gymnastes sans classement ni total.
+// Scores for verification
 export const scoresToVerify = query({
 	args: {
 		competitionId: v.id("competition"),
@@ -148,7 +145,6 @@ export const scoresToVerify = query({
 			categoryId,
 		}: { competitionId: string; categoryId: string },
 	) => {
-		// tournus de la competition -> groupes de la tournus -> gymnastes du groupe -> catégorie du gymnaste & notes du gymnaste
 		const tournusList = await ctx.db
 			.query("tournus")
 			.withIndex("by_competition", (q: any) =>
@@ -195,7 +191,7 @@ export const scoresToVerify = query({
 	},
 });
 
-// Notes d’un gymnastes: note d’un gymnastes pour une compétition.
+// Scores for a gymnast: scores of a gymnast for a competition.
 export const gymnastScores = query({
 	args: {
 		competitionId: v.id("competition"),

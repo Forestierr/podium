@@ -11,7 +11,7 @@ let ctx: any;
 beforeEach(async () => {
 	t = convexTest(schema);
 
-	// Compétition
+	// Competiton 1
 	mockCompetitionId = await t.mutation(api.competitions.createCompetition, {
 		name: "Compétition 1",
 		location: "Paris",
@@ -21,7 +21,7 @@ beforeEach(async () => {
 		type: "National",
 	});
 
-	// Compétitions 2
+	// Competiton 2
 	await t.mutation(api.competitions.createCompetition, {
 		name: "Compétition 2",
 		location: "Lyon",

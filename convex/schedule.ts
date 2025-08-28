@@ -1,12 +1,9 @@
 import { v } from "convex/values";
-import { api } from "./_generated/api";
-import type { Doc } from "./_generated/dataModel";
 import { type QueryCtx, action, mutation, query } from "./_generated/server";
-import { getViewerId } from "./auth";
 
-// TODO: Listes de départs des gymnastes pour 1 engins (pour les juges)
+// TODO: Starting order of gymnasts for 1 apparatus (for judges)
 
-// Horaire : tournus avec société
+// Schedule : tournus with society
 const schedule = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (
@@ -27,4 +24,4 @@ const schedule = query({
 	},
 });
 
-// TODO: Liste de départ : tournus, group, gymnastes, société
+// TODO: Starting order : tournus, group, gymnasts, society

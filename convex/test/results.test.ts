@@ -1,7 +1,6 @@
 import { convexTest } from "convex-test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../_generated/api";
-//import { liveResults } from "../results";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 
@@ -11,7 +10,7 @@ let mockCompetitionId: Id<"competition">;
 beforeEach(async () => {
 	t = convexTest(schema);
 
-	// Crée une compétition
+	// Competiton
 	mockCompetitionId = await t.mutation(api.competitions.createCompetition, {
 		name: "Test",
 		location: "Paris",
@@ -21,14 +20,11 @@ beforeEach(async () => {
 		type: "National",
 	});
 
-	// Juges
+	// Judge
 
-	// Juges Panel
+	// Judge Panel
 
-	// Ajoute les autres données nécessaires
-
-	// Ajoute les juges, panels, scores, etc. avec les mutations correspondantes
-	// ...
+	// Add gymnastes, scores, ...
 });
 
 describe("liveResult", () => {
