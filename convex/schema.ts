@@ -121,7 +121,7 @@ export default defineSchema({
 		competitionId: v.id("competition"),
 	}),
 
-	tournus: defineTable({
+	turnus: defineTable({
 		date: v.string(),
 		startTime: v.string(),
 		endTime: v.string(),
@@ -133,9 +133,9 @@ export default defineSchema({
 	group: defineTable({
 		apparatusStart: v.string(),
 		apparatusCurrent: v.string(),
-		tournusId: v.id("tournus"),
+		turnusId: v.id("turnus"),
 		gymnastsId: v.array(v.id("gymnast")),
-	}).index("by_tournus", ["tournusId"]),
+	}).index("by_turnus", ["turnusId"]),
 
 	category: defineTable({
 		name: v.string(),

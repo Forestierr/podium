@@ -19,7 +19,7 @@ import type * as competitions from "../competitions.js";
 import type * as http from "../http.js";
 import type * as results from "../results.js";
 import type * as schedule from "../schedule.js";
-import type * as tournus from "../tournus.js";
+import type * as turnus from "../turnus.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -36,7 +36,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   results: typeof results;
   schedule: typeof schedule;
-  tournus: typeof tournus;
+  turnus: typeof turnus;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,

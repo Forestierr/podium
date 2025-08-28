@@ -16,15 +16,15 @@ export const liveResults = query({
 			numberOfResults,
 		}: { competitionId: string; numberOfResults?: number },
 	) => {
-		const tournusList = await ctx.db
-			.query("tournus")
+		const turnusList = await ctx.db
+			.query("turnus")
 			.withIndex("by_competition", (q: any) =>
 				q.eq("competitionId", competitionId),
 			)
 			.collect();
 
-		const judgePanelIds: string[] = tournusList.flatMap(
-			(tournus: Doc<"tournus">) => tournus.judgePanelsId,
+		const judgePanelIds: string[] = turnusList.flatMap(
+			(turnus: Doc<"turnus">) => turnus.judgePanelsId,
 		);
 
 		const judgePanels = await ctx.db
@@ -87,8 +87,8 @@ export const categoryResults = query({
 			categoryId,
 		}: { competitionId: string; categoryId: string },
 	) => {
-		const tournusList = await ctx.db
-			.query("tournus")
+		const turnusList = await ctx.db
+			.query("turnus")
 			.withIndex("by_competition", (q: any) =>
 				q.eq("competitionId", competitionId),
 			)
@@ -96,10 +96,10 @@ export const categoryResults = query({
 
 		const groups = await ctx.db
 			.query("group")
-			.withIndex("by_tournus", (q: any) =>
+			.withIndex("by_turnus", (q: any) =>
 				q.in(
-					"tournusId",
-					tournusList.map((t: Doc<"tournus">) => t._id),
+					"turnusId",
+					turnusList.map((t: Doc<"turnus">) => t._id),
 				),
 			)
 			.collect();
@@ -145,8 +145,8 @@ export const scoresToVerify = query({
 			categoryId,
 		}: { competitionId: string; categoryId: string },
 	) => {
-		const tournusList = await ctx.db
-			.query("tournus")
+		const turnusList = await ctx.db
+			.query("turnus")
 			.withIndex("by_competition", (q: any) =>
 				q.eq("competitionId", competitionId),
 			)
@@ -154,10 +154,10 @@ export const scoresToVerify = query({
 
 		const groups = await ctx.db
 			.query("group")
-			.withIndex("by_tournus", (q: any) =>
+			.withIndex("by_turnus", (q: any) =>
 				q.in(
-					"tournusId",
-					tournusList.map((t: Doc<"tournus">) => t._id),
+					"turnusId",
+					turnusList.map((t: Doc<"turnus">) => t._id),
 				),
 			)
 			.collect();

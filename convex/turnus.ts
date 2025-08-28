@@ -2,8 +2,8 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
-// Create a tournus
-export const createTournus = mutation({
+// Create a turnus
+export const createTurnus = mutation({
 	args: {
 		date: v.string(),
 		startTime: v.string(),
@@ -30,7 +30,7 @@ export const createTournus = mutation({
 			judgePanelsId: Id<"judgePanel">[];
 		},
 	) => {
-		const tournus = await ctx.db.insert("tournus", {
+		const turnus = await ctx.db.insert("turnus", {
 			date,
 			startTime,
 			endTime,
@@ -38,22 +38,22 @@ export const createTournus = mutation({
 			competitionId,
 			judgePanelsId,
 		});
-		return tournus;
+		return turnus;
 	},
 });
 
-// Delete a tournus
-export const deleteTournus = mutation({
+// Delete a turnus
+export const deleteTurnus = mutation({
 	args: {
-		tournusId: v.id("tournus"),
+		turnusId: v.id("turnus"),
 	},
-	handler: async (ctx, { tournusId }: { tournusId: Id<"tournus"> }) => {
-		await ctx.db.delete(tournusId);
+	handler: async (ctx, { turnusId }: { turnusId: Id<"turnus"> }) => {
+		await ctx.db.delete(turnusId);
 	},
 });
 
-// List tournus for a competition
-export const listTournus = query({
+// List turnus for a competition
+export const listTurnus = query({
 	args: {
 		competitionId: v.id("competition"),
 	},
@@ -61,10 +61,10 @@ export const listTournus = query({
 		ctx,
 		{ competitionId }: { competitionId: Id<"competition"> },
 	) => {
-		const tournus = await ctx.db
-			.query("tournus")
+		const turnus = await ctx.db
+			.query("turnus")
 			.filter((q: any) => q.eq(q.field("competitionId"), competitionId))
 			.collect();
-		return tournus;
+		return turnus;
 	},
 });

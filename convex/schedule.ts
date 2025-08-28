@@ -3,15 +3,15 @@ import { type QueryCtx, action, mutation, query } from "./_generated/server";
 
 // TODO: Starting order of gymnasts for 1 apparatus (for judges)
 
-// Schedule : tournus with society
+// Schedule : turnus with society
 const schedule = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (
 		ctx: QueryCtx,
 		{ competitionId }: { competitionId: string },
 	) => {
-		const tournusList = await ctx.db
-			.query("tournus")
+		const turnusList = await ctx.db
+			.query("turnus")
 			.withIndex("by_competition", (q: any) =>
 				q
 					.eq("competitionId", competitionId)
@@ -20,8 +20,8 @@ const schedule = query({
 			)
 			.collect();
 
-		return tournusList;
+		return turnusList;
 	},
 });
 
-// TODO: Starting order : tournus, group, gymnasts, society
+// TODO: Starting order : turnus, group, gymnasts, society
