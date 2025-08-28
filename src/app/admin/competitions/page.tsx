@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import { Eye, Scale, Trophy, UserCheck, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
