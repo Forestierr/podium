@@ -56,7 +56,11 @@ Copiez la valeur générée et ajoutez-la :
 
 | Variable                     | Emplacement (dev/prod)  | Valeur / Description    |
 | ---------------------------- | ----------------------- | ----------------------- |
-| `AUTH_SECRET` | `.env(.local)`          | `npx auth secret --raw` |
+| `SMPTP_HOST`                 | `.env(.local)`          | Host du server SMTP     |
+| `SMTP_PORT`                  | `.env(.local)`          |                         |
+| `SMTP_USER`                  | `.env(.local)`          | Nom d'utilisateur       |
+| `SMPTP_PASSWORD`             | `.env(.local)`          | Mot de passe            |
+| `AUTH_SECRET`                | `.env(.local)`          | `npx auth secret --raw` |
 | `NEXT_PUBLIC_CONVEX_URL`     | `.env(.local)`          | URL du backend Convex   |
 | `CONVEX_AUTH_ADAPTER_SECRET` | `.env(.local)` + Convex | `npx auth secret --raw` |
 | `CONVEX_AUTH_PRIVATE_KEY`    | `.env(.local)`          | Clé privée générée      |
