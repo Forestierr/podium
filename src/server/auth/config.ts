@@ -40,7 +40,7 @@ export const authConfig = {
 				return true;
 			}
 
-			if(user.role === "judge") {
+			if (user.role === "judge") {
 				const now = Date.now();
 
 				// Check if the judge account is active and not expired.
@@ -52,7 +52,7 @@ export const authConfig = {
 					(!user.allowedSignInAfter || user.allowedSignInAfter <= now) // Current time must be on or after allowedSignInAfter
 				) {
 					return true; // Judge is allowed to sign in
-				} 
+				}
 				// TODO Disable active, set time to undefined
 			}
 			return false;

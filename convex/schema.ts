@@ -10,11 +10,10 @@ export const userSchema = {
 	emailVerified: v.optional(v.number()),
 
 	role: v.optional(v.union(v.literal("admin"), v.literal("judge"))),
-	invitedBy: v.optional(v.id("users")),   
+	invitedBy: v.optional(v.id("users")),
 	expiresAt: v.optional(v.number()),
-	allowedSignInAfter: v.optional(v.number()),  
-	active: v.optional(v.boolean()),        
-
+	allowedSignInAfter: v.optional(v.number()),
+	active: v.optional(v.boolean()),
 };
 
 export const sessionSchema = {
