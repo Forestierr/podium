@@ -1,3 +1,4 @@
+// components/PopupLogin.tsx
 "use client";
 
 import { useEffect } from "react";
@@ -24,7 +25,7 @@ export function PopupLogin({ onClose }: PopupLoginProps) {
     >
       <div
         className="bg-white rounded-xl shadow-xl w-96 p-6 relative"
-        onClick={(e) => e.stopPropagation()} // empêcher la propagation du clic à l'extérieur
+        onClick={(e) => e.stopPropagation()} // empêcher la propagation
       >
         {/* Bouton fermer */}
         <button
@@ -36,7 +37,7 @@ export function PopupLogin({ onClose }: PopupLoginProps) {
 
         <h2 className="text-2xl font-bold mb-4">Connexion Admin</h2>
 
-        {/* la logique Auth */}
+        {/* Formulaire login (colleague fera la logique) */}
         <div className="space-y-4">
           <input
             type="email"
