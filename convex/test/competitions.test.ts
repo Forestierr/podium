@@ -58,8 +58,11 @@ describe("deleteCompetition", () => {
 		});
 		expect(competition).toBe(true);
 
-    // Check that the second competition is still there
-    const listCompetitions = await t.query(api.competitions.listCompetitions, {});
+		// Check that the second competition is still there
+		const listCompetitions = await t.query(
+			api.competitions.listCompetitions,
+			{},
+		);
 		expect(Array.isArray(listCompetitions)).toBe(true);
 		expect(listCompetitions.length).toBe(1);
 		expect(listCompetitions[0]?.name).toBe("Compétition 2");
