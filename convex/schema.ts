@@ -163,6 +163,12 @@ export default defineSchema({
 
 	result: defineTable({
 		categoryId: v.id("category"),
+		competitionId: v.id("competition"),
+		checked: v.boolean(),
+		final: v.boolean(),
+	}).index("by_competition", ["competitionId"]),
+
+	teamResult: defineTable({
 		teamId: v.id("team"),
 		competitionId: v.id("competition"),
 		checked: v.boolean(),

@@ -40,15 +40,20 @@ export const liveResults = query({
 
 		const scores = await ctx.db
 			.query("score")
-            .withIndex("by_judgePanelId", (q: any) =>
-                q.in("judgePanelId", Array.from(judgePanelIdSet))
-            )
-            .take(numberOfResults ?? 20);
+			.withIndex("by_judgePanel", (q: any) =>
+				q.in("judgePanelId", Array.from(judgePanelIdSet)),
+			)
+			.take(numberOfResults ?? 20);
 
-        console.log("Scores fetched:", scores);
-        console.log("Creation times:", scores.map(s => s._creationTime));
+		console.log("Scores fetched:", scores);
+		console.log(
+			"Creation times:",
+			scores.map((s) => s._creationTime),
+		);
 
-		return scores.sort((a, b) => b._creationTime - a._creationTime).slice(0, numberOfResults ?? 20);
+		return scores
+			.sort((a, b) => b._creationTime - a._creationTime)
+			.slice(0, numberOfResults ?? 20);
 	},
 });
 
