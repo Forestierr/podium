@@ -7,6 +7,13 @@ export const env = createEnv({
 	 * isn't built with invalid env vars.
 	 */
 	server: {
+		SMTP_HOST: z.string(),
+		SMTP_PORT: z.string(),
+		SMTP_USER: z.string(),
+		SMTP_PASSWORD: z.string(),
+		EMAIL_FROM: z.string().email(),
+
+		AUTH_SECRET: z.string(),
 		CONVEX_AUTH_PRIVATE_KEY: z.string(),
 		CONVEX_AUTH_ADAPTER_SECRET: z.string(),
 		NODE_ENV: z
@@ -21,7 +28,6 @@ export const env = createEnv({
 	 */
 	client: {
 		NEXT_PUBLIC_CONVEX_URL: z.string().url(),
-		// NEXT_PUBLIC_CLIENTVAR: z.string(),
 	},
 
 	/**
@@ -29,11 +35,18 @@ export const env = createEnv({
 	 * middlewares) or client-side so we need to destruct manually.
 	 */
 	runtimeEnv: {
-		NEXT_PUBLIC_CONVEX_URL: process.env.NEXT_PUBLIC_CONVEX_URL,
+		SMTP_HOST: process.env.SMTP_HOST,
+		SMTP_PORT: process.env.SMTP_PORT,
+		SMTP_USER: process.env.SMTP_USER,
+		SMTP_PASSWORD: process.env.SMTP_PASSWORD,
+		EMAIL_FROM: process.env.EMAIL_FROM,
+
+		AUTH_SECRET: process.env.AUTH_SECRET,
 		CONVEX_AUTH_PRIVATE_KEY: process.env.CONVEX_AUTH_PRIVATE_KEY,
 		CONVEX_AUTH_ADAPTER_SECRET: process.env.CONVEX_AUTH_ADAPTER_SECRET,
 		NODE_ENV: process.env.NODE_ENV,
-		// NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
+
+		NEXT_PUBLIC_CONVEX_URL: process.env.NEXT_PUBLIC_CONVEX_URL,
 	},
 	/**
 	 * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

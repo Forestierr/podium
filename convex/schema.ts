@@ -8,7 +8,12 @@ export const userSchema = {
 	email: v.string(),
 	name: v.optional(v.string()),
 	emailVerified: v.optional(v.number()),
-	image: v.optional(v.string()),
+
+	role: v.optional(v.union(v.literal("admin"), v.literal("judge"))),
+	invitedBy: v.optional(v.id("users")),
+	expiresAt: v.optional(v.number()),
+	allowedSignInAfter: v.optional(v.number()),
+	active: v.optional(v.boolean()),
 };
 
 export const sessionSchema = {
@@ -73,21 +78,9 @@ const authTables = {
 export default defineSchema({
 	...authTables,
 
-	admin: defineTable({
-		lastName: v.string(),
-		firstName: v.string(),
-		email: v.string(),
-		password: v.string(),
-	}),
-
-	judge: defineTable({
-		lastName: v.string(),
-		firstName: v.string(),
-	}),
-
 	judgePanel: defineTable({
-		token: v.string(),
-		judgesId: v.array(v.id("judge")),
+		// TODO make sure this user is a judge
+		judgesId: v.array(v.id("users")),
 		apparatus: v.string(),
 	}),
 

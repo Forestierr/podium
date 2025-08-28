@@ -1,8 +1,8 @@
 import { SignJWT, importPKCS8 } from "jose";
-import type { DefaultSession, NextAuthConfig } from "next-auth";
-import Resend from "next-auth/providers/resend";
-import { env } from "~/env";
+import type { NextAuthConfig } from "next-auth";
+import EmailProvider from "next-auth/providers/nodemailer";
 
+import { env } from "~/env";
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
 
 declare module "next-auth" {
@@ -20,15 +20,52 @@ const CONVEX_SITE_URL = env.NEXT_PUBLIC_CONVEX_URL?.replace(/.cloud$/, ".site");
  */
 export const authConfig = {
 	providers: [
-		Resend({
-			name: "email",
-			from: "My App <onboarding@resend.dev>",
+		EmailProvider({
+			server: {
+				host: env.SMTP_HOST,
+				port: Number(env.SMTP_PORT),
+				auth: {
+					user: env.SMTP_USER,
+					pass: env.SMTP_PASSWORD,
+				},
+			},
+			from: env.EMAIL_FROM,
 		}),
 	],
 	adapter: ConvexAdapter,
 	callbacks: {
-		// Attach a JWT for authenticating with Convex
-		async session({ session }) {
+		async signIn({ user }) {
+			// Only allow seeded admins to log in
+			if (user.role === "admin") {
+				return true;
+			}
+
+			if (user.role === "judge") {
+				const now = Date.now();
+
+				// Check if the judge account is active and not expired.
+				// We assume 'active' is set to true by the admin when inviting,
+				// and 'expiresAt' defines when their access is revoked.
+				if (
+					user.active && // Account must be active
+					(!user.expiresAt || user.expiresAt >= now) && // Account must not be expired
+					(!user.allowedSignInAfter || user.allowedSignInAfter <= now) // Current time must be on or after allowedSignInAfter
+				) {
+					return true; // Judge is allowed to sign in
+				}
+				// TODO Disable active, set time to undefined
+			}
+			return false;
+		},
+
+		// Attach a JWT
+		// for authenticating with Convex
+		async session({ user, session }) {
+			session.user.role = user.role;
+			session.user.active = user.active;
+			session.user.expiresAt = user.expiresAt;
+			session.user.allowedSignInAfter = user.allowedSignInAfter;
+
 			const privateKey = await importPKCS8(
 				// biome-ignore lint/style/noNonNullAssertion: We know this is defined
 				env.CONVEX_AUTH_PRIVATE_KEY!,

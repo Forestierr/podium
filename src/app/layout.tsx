@@ -2,10 +2,12 @@ import "~/app/globals.css";
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { redirect } from "next/navigation";
 import type React from "react";
 
 import ConvexClientProvider from "~/components/ConvexClientProvider";
-import { auth } from "~/server/auth";
+import { Button } from "~/components/ui/button";
+import { auth, signIn } from "~/server/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -13,6 +15,25 @@ export const metadata: Metadata = {
 	title: "Podium",
 	description: "Système de gestion des compétitions de gymnastique",
 };
+
+export function SignIn() {
+	return (
+		<form
+			action={async () => {
+				"use server";
+				const t = await auth();
+				// Skip sign-in screen if the user is already signed in
+				if ((await auth()) !== null) {
+					redirect("/loggedin");
+				}
+
+				await signIn(undefined, { redirectTo: "/loggedin" });
+			}}
+		>
+			<Button type="submit">Sign in</Button>
+		</form>
+	);
+}
 
 export default async function RootLayout({
 	children,
@@ -24,7 +45,7 @@ export default async function RootLayout({
 				className={`${inter.className} bg-white min-h-screen text-gray-900`}
 			>
 				<ConvexClientProvider session={session}>
-					{/* Header global minimaliste */}
+					{/* Global minimalist header */}
 					<header className="bg-gradient-to-r from-blue-600 to-purple-700 text-white shadow-md p-6 flex justify-between items-center rounded-b-xl">
 						<h1 className="text-2xl font-bold">Podium</h1>
 						<nav className="space-x-4">
@@ -48,6 +69,8 @@ export default async function RootLayout({
 							</a>
 						</nav>
 					</header>
+
+					<SignIn />
 
 					{/* Main content */}
 					<main className="p-8 bg-white min-h-screen">{children}</main>
