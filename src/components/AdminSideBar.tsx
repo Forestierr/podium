@@ -17,9 +17,12 @@ import {
 import { Button } from "./ui/button";
 
 interface AdminSidebarProps {
-  currentPage: string;
-  competitionId?: string; // facultatif pour certaines pages comme la liste des compétitions
-}
+	currentPage: string;
+	competitionId?: string;
+	sidebarOpen: boolean;
+	setSidebarOpen: (open: boolean) => void;
+  }
+  
 
 export default function AdminSidebar({ currentPage, competitionId }: AdminSidebarProps) {
   const router = useRouter();
@@ -27,22 +30,16 @@ export default function AdminSidebar({ currentPage, competitionId }: AdminSideba
 
   const menuItems = [
     {
-      id: "dashboard",
-      label: "Tableau de bord",
-      icon: Trophy,
-      getPath: () => competitionId ? `/admin/competitions/${competitionId}` : "#",
-    },
+		id: "competitions",
+		label: "Compétitions",
+		icon: Medal,
+		getPath: () => `/admin/competitions`,
+	  },
     {
       id: "gymnasts",
       label: "Gymnastes",
       icon: Users,
       getPath: () => competitionId ? `/admin/competitions/${competitionId}/athletes` : "#",
-    },
-    {
-      id: "competitions",
-      label: "Compétitions",
-      icon: Medal,
-      getPath: () => `/admin/competitions`,
     },
     {
       id: "judges",
