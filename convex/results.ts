@@ -1,6 +1,8 @@
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
-import { type QueryCtx, action, mutation, query } from "./_generated/server";
+import { type QueryCtx, query } from "./_generated/server";
+import { api } from "./_generated/api";
+import { S } from "vitest/dist/chunks/config.d.D2ROskhv";
 
 // Live results : "20" (or with a select max ~50) last scores for a competition
 export const liveResults = query({
@@ -217,6 +219,35 @@ export const categoryResults = query({
 		}));
 	},
 });
+
+export const allResults = query({
+	args: { competitionId: v.id("competition") },
+	handler: async (
+		ctx: QueryCtx,
+		{ competitionId }: { competitionId: string },
+	) => {
+		// Get all available results for a competition
+		const available: unknown = await ctx.runQuery(api.results.availableResults, { competitionId: competitionId as any });
+		
+		// call categoryResults for each available result
+		const resultsByCategory = [];
+		for (const res of available as any[]) {
+			if (res.category && res.category._id) {
+				const categoryResults: any = await ctx.runQuery(api.results.categoryResults, { competitionId: competitionId as any, categoryId: res.category._id as any });
+				resultsByCategory.push({
+					category: res.category,
+					results: categoryResults,
+				});
+			}
+		}
+
+		//console.log("All results by category:", resultsByCategory);
+
+		return resultsByCategory;
+	},
+});
+
+		
 
 // TODO: RResults by team
 

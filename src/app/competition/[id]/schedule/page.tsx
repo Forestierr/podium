@@ -102,7 +102,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								</div>
 								<div className="flex items-center space-x-3">
 									<div className="text-right">
-										<p className="font-bold text-lg">{result.average}</p>
+										<p className="font-bold text-lg">{result.average.toFixed(2)}</p>
 										<p className="text-xs text-muted-foreground">
 											{new Date(result._creationTime).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}
 										</p>
