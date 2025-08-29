@@ -4,7 +4,18 @@ import { motion } from "framer-motion";
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
-export default function HomePage() {
+// Mock data par défaut
+const defaultStats = [
+	{ title: "Compétitions en cours", value: "3" },
+	{ title: "Gymnastes inscrits", value: "124" },
+	{ title: "Juges connectés", value: "8/12" },
+];
+
+interface HomePageProps {
+	stats?: { title: string; value: string }[]; // On peut passer des vraies données ici
+}
+
+export default function HomePage({ stats = defaultStats }: HomePageProps) {
 	return (
 		<motion.div
 			initial={{ opacity: 0 }}
@@ -12,20 +23,16 @@ export default function HomePage() {
 			transition={{ duration: 0.6 }}
 			className="space-y-8"
 		>
-			<h1 className="text-4xl font-bold mb-6 text-gray-900">
-				Bienvenue sur Podium
+			<h1 className="text-4xl font-bold mb-6">
+				Bienvenue sur Gymnastics Manager
 			</h1>
-			<p className="text-lg text-gray-700 mb-8">
+			<p className="text-lg text-muted-foreground mb-8">
 				Suivez les compétitions, les scores et les athlètes en temps réel.
 			</p>
 
-			{/* Exemple de cartes d’info */}
+			{/* Cards statistiques */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-				{[
-					{ title: "Compétitions en cours", value: "3" },
-					{ title: "Gymnastes inscrits", value: "124" },
-					{ title: "Juges connectés", value: "8/12" },
-				].map((stat, i) => (
+				{stats.map((stat, i) => (
 					<motion.div
 						// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
 						key={i}
@@ -33,14 +40,12 @@ export default function HomePage() {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: i * 0.2 }}
 					>
-						<Card className="rounded-xl shadow-md bg-white p-6 hover:shadow-xl transition-shadow">
+						<Card className="rounded-xl shadow-md bg-white/90 backdrop-blur-sm">
 							<CardHeader>
-								<CardTitle className="text-gray-900">{stat.title}</CardTitle>
+								<CardTitle>{stat.title}</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<div className="text-2xl font-bold text-blue-600">
-									{stat.value}
-								</div>
+								<div className="text-2xl font-bold">{stat.value}</div>
 							</CardContent>
 						</Card>
 					</motion.div>

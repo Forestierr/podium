@@ -42,40 +42,13 @@ export default async function RootLayout({
 	return (
 		<html lang="fr">
 			<body
-				className={`${inter.className} bg-white min-h-screen text-gray-900`}
+				className={`${inter.className} bg-white min-h-screen text-[#111111]`}
 			>
 				<ConvexClientProvider session={session}>
-					{/* Global minimalist header */}
-					<header className="bg-gradient-to-r from-blue-600 to-purple-700 text-white shadow-md p-6 flex justify-between items-center rounded-b-xl">
-						<h1 className="text-2xl font-bold">Podium</h1>
-						<nav className="space-x-4">
-							<a
-								href="/"
-								className="hover:text-yellow-300 transition-colors font-semibold"
-							>
-								Accueil
-							</a>
-							<a
-								href="/competitions"
-								className="hover:text-yellow-300 transition-colors font-semibold"
-							>
-								Compétitions
-							</a>
-							<a
-								href="/athletes/1"
-								className="hover:text-yellow-300 transition-colors font-semibold"
-							>
-								Exemple Athlète
-							</a>
-						</nav>
-					</header>
-
-					<SignIn />
-
 					{/* Main content */}
 					<main className="p-8 bg-white min-h-screen">{children}</main>
 
-					{/* Footer global minimalist */}
+					{/* Footer global minimaliste */}
 					<footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
 						© 2025 Podium
 					</footer>
