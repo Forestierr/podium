@@ -12,8 +12,8 @@ import { auth, signIn } from "~/server/auth";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Podium",
-  description: "Système de gestion des compétitions de gymnastique",
+	title: "Podium",
+	description: "Système de gestion des compétitions de gymnastique",
 };
 
 export function SignIn() {
@@ -36,24 +36,24 @@ export function SignIn() {
 }
 
 export default async function RootLayout({
-  children,
+	children,
 }: { children: React.ReactNode }) {
-  const session = await auth();
-  return (
-    <html lang="fr">
-      <body
-        className={`${inter.className} bg-white min-h-screen text-[#111111]`}
-      >
-        <ConvexClientProvider session={session}>
-          {/* Main content */}
-          <main className="p-8 bg-white min-h-screen">{children}</main>
+	const session = await auth();
+	return (
+		<html lang="fr">
+			<body
+				className={`${inter.className} bg-white min-h-screen text-[#111111]`}
+			>
+				<ConvexClientProvider session={session}>
+					{/* Main content */}
+					<main className="p-8 bg-white min-h-screen">{children}</main>
 
-          {/* Footer global minimaliste */}
-          <footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
-            © 2025 Podium
-          </footer>
-        </ConvexClientProvider>
-      </body>
-    </html>
-  );
+					{/* Footer global minimaliste */}
+					<footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
+						© 2025 Podium
+					</footer>
+				</ConvexClientProvider>
+			</body>
+		</html>
+	);
 }
