@@ -1,8 +1,7 @@
-// ... existing imports ...
+import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { Button } from "./ui/button";
-import { DialogClose, DialogDescription } from "./ui/dialog"; // Import DialogDescription
-import { signIn } from "next-auth/react";
+import { DialogClose, DialogDescription } from "./ui/dialog";
 
 interface PopupLoginProps {
 	onClose: () => void;

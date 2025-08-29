@@ -1,32 +1,31 @@
 "use client";
 
+import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
 import { CheckCircle, Clock, Plus, User, XCircle } from "lucide-react";
+import { signIn } from "next-auth/react";
 import { useState } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { toast } from "sonner";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Checkbox } from "~/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
 	Dialog,
+	DialogClose,
 	DialogContent,
-	DialogHeader,
-	DialogTitle,
 	DialogDescription,
 	DialogFooter,
+	DialogHeader,
+	DialogTitle,
 	DialogTrigger,
-	DialogClose,
 } from "~/components/ui/dialog";
 import { Label } from "~/components/ui/label";
 import { ScrollArea } from "~/components/ui/scroll-area";
-import { toast } from "sonner";
-
-import { signIn } from "next-auth/react";
 
 import { api } from "convex/_generated/api";
-import type { Id, Doc } from "convex/_generated/dataModel";
+import type { Doc, Id } from "convex/_generated/dataModel";
 import React from "react";
 
 interface AddJudgeDialogProps {
@@ -113,7 +112,7 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 				</DialogHeader>
 				<div className="grid gap-4 py-4">
 					{/* Explicitly check for undefined or null states */}
-					{availableJudges === undefined ? ( // Removed null check as undefined covers it from useQuery
+					{availableJudges === undefined ? (
 						<p>Chargement des juges...</p>
 					) : availableJudges.length === 0 ? (
 						<p className="text-center text-muted-foreground">
@@ -122,30 +121,23 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 					) : (
 						<ScrollArea className="h-72 w-full rounded-md border p-4">
 							<div className="grid gap-3">
-								{availableJudges.map(
-									(
-										judge: Doc<"users">, // Explicitly typed judge
-									) => (
-										<div
-											key={judge._id}
-											className="flex items-center space-x-2"
+								{availableJudges.map((judge: Doc<"users">) => (
+									<div key={judge._id} className="flex items-center space-x-2">
+										<Checkbox
+											id={`judge-${judge._id}`}
+											checked={selectedJudgeIds.includes(judge._id)}
+											onCheckedChange={(checked) =>
+												handleCheckboxChange(judge._id, checked as boolean)
+											}
+										/>
+										<Label
+											htmlFor={`judge-${judge._id}`}
+											className="text-base font-normal"
 										>
-											<Checkbox
-												id={`judge-${judge._id}`}
-												checked={selectedJudgeIds.includes(judge._id)}
-												onCheckedChange={(checked) =>
-													handleCheckboxChange(judge._id, checked as boolean)
-												}
-											/>
-											<Label
-												htmlFor={`judge-${judge._id}`}
-												className="text-base font-normal"
-											>
-												{judge.name} ({judge.email})
-											</Label>
-										</div>
-									),
-								)}
+											{judge.name} ({judge.email})
+										</Label>
+									</div>
+								))}
 							</div>
 						</ScrollArea>
 					)}
