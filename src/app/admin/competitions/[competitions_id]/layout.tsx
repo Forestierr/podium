@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type React from "react";
+import React from "react";
 import AdminSidebar from "~/components/AdminSideBar";
 
 interface CompetitionLayoutProps {
 	children: React.ReactNode;
-	params: { competitions_id: string };
+	params: Promise<{ competitions_id: string }>;
 }
 
 export default function CompetitionLayout({
@@ -14,14 +14,14 @@ export default function CompetitionLayout({
 	params,
 }: CompetitionLayoutProps) {
 	const [sidebarOpen, setSidebarOpen] = useState(true);
-	const competitionId = params.competitions_id;
+	const { competitions_id } = React.use(params);
 
 	return (
 		<div className="flex min-h-screen bg-gray-50 relative overflow-hidden">
 			{/* Sidebar */}
 			<AdminSidebar
 				currentPage="dashboard"
-				competitionId={competitionId}
+				competitionId={competitions_id}
 				sidebarOpen={sidebarOpen}
 				setSidebarOpen={setSidebarOpen}
 			/>

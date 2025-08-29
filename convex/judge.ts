@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
-import { mutation } from "./_generated/server";
+import { type QueryCtx, mutation, query } from "./_generated/server";
 
 import { getViewerId } from "./auth";
 
@@ -20,60 +20,93 @@ export const createJudge = mutation({
 	},
 });
 
-export const inviteJudge = mutation({
+export const listJudge = query({
 	args: {
-		judgeId: v.id("users"),
-		competitionId: v.id("competition"), // Corrected from "competitions" to "competition"
-		expiresAt: v.number(),
+		ignoreJudgeIds: v.array(v.id("users")), // Added argument to ignore specific judge IDs
+	},
+	handler: async (
+		ctx: QueryCtx,
+		args, // Add args to the handler
+	) => {
+		const allJudges = await ctx.db
+			.query("users")
+			.filter((u) => u.eq(u.field("role"), "judge"))
+			.collect();
+
+		const filteredResults = allJudges.filter(
+			(judge) => !args.ignoreJudgeIds.includes(judge._id),
+		);
+		return filteredResults;
+	},
+});
+
+export const getAssignedJudgesForCompetition = query({
+	args: {
+		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
-		// First, find all judge panels where the current judge is a member
-		const allJudgePanels = await ctx.db.query("judgePanel").collect();
+		const assignedJudgeIds = new Set<Id<"users">>();
 
-		const relevantJudgePanelIds = allJudgePanels
-			.filter((panel) => panel.judgesId.includes(args.judgeId))
-			.map((panel) => panel._id);
-
-		if (relevantJudgePanelIds.length === 0) {
-			return;
-		}
-
-		// Query all turnuses for the competition
-		const allCompetitionTurnuses = await ctx.db
+		// Find all turnuses for the given competition
+		const competitionTurnuses = await ctx.db
 			.query("turnus")
 			.filter((q) => q.eq(q.field("competitionId"), args.competitionId))
 			.collect();
 
-		// Filter the turnuses to find those where any of the judge's relevant panels are participating
-		const relevantTurnuses = allCompetitionTurnuses.filter((turnus) =>
-			turnus.judgePanelsId.some((panelId) =>
-				relevantJudgePanelIds.includes(panelId),
-			),
-		);
-
-		if (relevantTurnuses.length > 0) {
-			// Sort turnuses to find the earliest one
-			relevantTurnuses.sort((a, b) => {
-				const dateA = new Date(`${a.date}T${a.startTime}:00`).getTime();
-				const dateB = new Date(`${b.date}T${b.startTime}:00`).getTime();
-				return dateA - dateB;
-			});
-
-			const firstTurnus = relevantTurnuses[0];
-			if (firstTurnus) {
-				const turnusStartTimeMs = new Date(
-					`${firstTurnus.date}T${firstTurnus.startTime}:00`,
-				).getTime();
-				const fifteenMinutesBefore = 15 * 60 * 1000; // 15 minutes in milliseconds
-				const allowedSignInAfter = turnusStartTimeMs - fifteenMinutesBefore;
-
-				// Update the judge's user record with the calculated allowedSignInAfter
-				const id = await getViewerId(ctx);
-				await ctx.db.patch(args.judgeId, {
-					invitedBy: id ?? undefined,
-					allowedSignInAfter: allowedSignInAfter,
-				});
+		// Collect all judge panel IDs from these turnuses
+		const judgePanelIdsInCompetition = new Set<Id<"judgePanel">>();
+		for (const turnus of competitionTurnuses) {
+			for (const panelId of turnus.judgePanelsId) {
+				judgePanelIdsInCompetition.add(panelId);
 			}
 		}
+
+		// For each judge panel ID, fetch the panel and collect judge IDs
+		for (const panelId of judgePanelIdsInCompetition) {
+			const judgePanel = await ctx.db.get(panelId);
+			if (judgePanel) {
+				for (const judgeId of judgePanel.judgesId) {
+					assignedJudgeIds.add(judgeId);
+				}
+			}
+		}
+
+		// Fetch the full user objects for the collected judge IDs
+		const assignedJudges = [];
+		for (const judgeId of assignedJudgeIds) {
+			const judge = await ctx.db.get(judgeId);
+			if (judge) {
+				assignedJudges.push(judge);
+			}
+		}
+
+		return assignedJudges;
+	},
+});
+
+export const inviteJudge = mutation({
+	args: {
+		judgeId: v.id("users"),
+		competitionId: v.id("competition"),
+	},
+	handler: async (ctx, args) => {
+		const id = await getViewerId(ctx);
+
+		// Fetch the competition to get its endDate
+		const competition = await ctx.db.get(args.competitionId);
+		if (!competition) {
+			throw new Error("Competition not found.");
+		}
+
+		// Calculate expiresAt: midnight of the day after the competition's endDate
+		const endDate = new Date(`${competition.endDate}T00:00:00Z`);
+		endDate.setUTCHours(21, 0, 0, 0);
+		const expiresAtTimestamp = endDate.getTime();
+
+		await ctx.db.patch(args.judgeId, {
+			active: true,
+			invitedBy: id ?? undefined,
+			expiresAt: expiresAtTimestamp,
+		});
 	},
 });

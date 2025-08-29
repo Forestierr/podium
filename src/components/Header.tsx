@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useState, useEffect } from "react";
 import { PopupLogin } from "./PopUpLogin"; // notre popup auth
 import { Button } from "./ui/button";
@@ -15,7 +14,6 @@ import {
 } from "./ui/dialog"; // Import Dialog and DialogTrigger
 
 import { useSession, signOut } from "next-auth/react";
-
 
 export function Header() {
 	const [showLogin, setShowLogin] = useState(false);

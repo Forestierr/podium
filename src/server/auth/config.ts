@@ -65,9 +65,7 @@ export const authConfig = {
 				// and 'expiresAt' defines when their access is revoked.
 				if (
 					user.active && // Account must be active
-					(!user.expiresAt || user.expiresAt >= now) && // Account must not be expired
-					(!user.allowedSignInAfter || user.allowedSignInAfter <= now) // Current time must be on or after allowedSignInAfter
-				) {
+					(!user.expiresAt || user.expiresAt >= now)) {
 					return true; // Judge is allowed to sign in
 				}
 				// TODO Disable active, set time to undefined
