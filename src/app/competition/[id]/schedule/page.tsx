@@ -3,64 +3,113 @@ import React, { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
 
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Badge } from "~/components/ui/badge";
+import { RefreshCw } from "lucide-react";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "~/components/ui/select";
+import { motion } from "framer-motion";
+
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = React.use(params);
-    const [limit, setLimit] = useState(20);
+	const { id } = React.use(params);
+	const [limit, setLimit] = useState(20);
 
-    const competition = useQuery(api.competitions.getCompetition, { competitionId: id });
-    const results = useQuery(api.results.liveResults, { competitionId: id, limit });
+	const competition = useQuery(api.competitions.getCompetition, {
+		competitionId: id as any,
+	});
+	
+    const liveResults = useQuery(api.results.liveResults, { competitionId: id as any, numberOfResults: limit });
 
-    // Simule l'état de connexion (remplace par ta logique réelle si besoin)
-    const isConnected = results !== undefined;
+	// TODO: Simule l'état de connexion (remplace par ta logique réelle si besoin)
+	const isConnected = true;
 
-    return (
-        <div className="max-w-2xl mx-auto py-10">
-            <div className="mb-6 flex flex-col gap-2">
-                <h1 className="text-2xl font-bold">
-                    {competition ? competition.name : "Chargement..."}
-                </h1>
-                <span
-                    className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                        isConnected ? "bg-green-500 text-white" : "bg-red-500 text-white"
-                    }`}
-                >
-                    {isConnected ? "Connecté au live" : "Déconnecté"}
-                </span>
-                <label className="mt-2 flex items-center gap-2">
-                    Afficher&nbsp;
-                    <select
-                        className="border rounded px-2 py-1"
-                        value={limit}
-                        onChange={(e) => setLimit(Number(e.target.value))}
-                    >
-                        <option value={10}>10</option>
-                        <option value={20}>20</option>
-                        <option value={50}>50</option>
-                    </select>
-                    &nbsp;derniers résultats
-                </label>
-            </div>
-            {results === undefined ? (
-                <div>Chargement des résultats...</div>
-            ) : results.length === 0 ? (
-                <div>Aucun résultat en live pour le moment.</div>
-            ) : (
-                <ul className="space-y-4">
-                    {results.map((res: any) => (
-                        <li key={res._id} className="bg-white rounded shadow p-4 flex justify-between items-center">
-                            <div>
-                                <div className="font-semibold">{res.athleteName}</div>
-                                <div className="text-gray-600 text-sm">
-                                    {res.apparatus} — {res.score}
-                                </div>
+	if (competition === undefined) {
+		return <div className="text-black">Loading...</div>;
+	}
+    if (competition === null) {
+        return <div className="text-black">Compétition non trouvée.</div>;
+    }
+
+    console.log("Live results:", liveResults);
+
+	return (
+		<div className="space-y-6">
+            <div className="flex justify-between items-center text-black">
+				<div>
+					<h1 className="text-3xl font-bold text-gray-900">
+						Résultats en temps réel
+					</h1>
+					<p className="text-2xl">{competition.name}</p>
+				</div>
+				<div className="flex items-center space-x-2 text-sm text-muted-foreground">
+					<RefreshCw className="w-4 h-4 animate-spin" />
+					<span>Mise à jour automatique</span>
+				</div>
+			</div>
+
+			<Card className="hover:shadow-md transition-shadow text-black">
+				<CardHeader>
+					<CardTitle className="flex items-center justify-between space-x-2">
+						<div className="flex items-center space-x-2">
+							<div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+							<span>Derniers résultats</span>
+						</div>
+
+						<Select
+							value={limit.toString()}
+							onValueChange={(v) => setLimit(Number(v))}
+						>
+							<SelectTrigger className="w-24">
+								<SelectValue placeholder="Nombre" />
+							</SelectTrigger>
+							<SelectContent className="w-24 text-black bg-white">
+								<SelectItem value="5">5</SelectItem>
+								<SelectItem value="10">10</SelectItem>
+								<SelectItem value="20">20</SelectItem>
+								<SelectItem value="50">50</SelectItem>
+							</SelectContent>
+						</Select>
+					</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<div className="space-y-3">
+                        {!liveResults || liveResults.length === 0 ? (
+                            <div className="text-center text-muted-foreground">
+                                {isConnected ? "Aucun résultat disponible pour le moment." : "Connectez-vous pour voir les résultats en temps réel."}
                             </div>
-                            <div className="text-xs text-gray-500">
-                                {new Date(res.timestamp).toLocaleTimeString()}
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    );
+                        ) : null}
+						{liveResults && liveResults.map((result, index) => (
+							<motion.div
+								key={index}
+								initial={{ opacity: 0, y: 15 }}
+								animate={{ opacity: 1, y: 0 }}
+								transition={{ delay: index * 0.1 }}
+								className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+							>
+								<div>
+									<p className="font-medium">{result.gymnast?.firstName}</p>
+									<p className="text-sm text-muted-foreground">
+										{result.apparatus}
+									</p>
+								</div>
+								<div className="flex items-center space-x-3">
+									<div className="text-right">
+										<p className="font-bold text-lg">{result.average}</p>
+										<p className="text-xs text-muted-foreground">
+											{new Date(result._creationTime).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}
+										</p>
+									</div>
+								</div>
+							</motion.div>
+						))}
+					</div>
+				</CardContent>
+			</Card>
+		</div>
+	);
 }

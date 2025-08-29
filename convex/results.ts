@@ -3,6 +3,7 @@ import type { Doc } from "./_generated/dataModel";
 import { type QueryCtx, action, mutation, query } from "./_generated/server";
 
 // Live results : "20" (or with a select max ~50) last scores for a competition
+/*
 export const liveResults = query({
 	args: {
 		competitionId: v.id("competition"),
@@ -52,6 +53,71 @@ export const liveResults = query({
 		return scores
 			.sort((a, b) => b._creationTime - a._creationTime)
 			.slice(0, numberOfResults ?? 20);
+	},
+});
+*/
+
+export const liveResults = query({
+	args: {
+		competitionId: v.id("competition"),
+		numberOfResults: v.optional(v.number()),
+	},
+
+	handler: async (
+		ctx: QueryCtx,
+		{
+			competitionId,
+			numberOfResults,
+		}: { competitionId: string; numberOfResults?: number },
+	) => {
+		const turnusList = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q: any) =>
+				q.eq("competitionId", competitionId),
+			)
+			.collect();
+
+		const judgePanelIds = turnusList.flatMap(t => t.judgePanelsId);
+
+		const judgePanels = await Promise.all(
+			judgePanelIds.map(id => ctx.db.get(id))
+		);
+
+		console.log("Judge panels fetched:", judgePanels);
+
+		const panelIds = [...new Set(judgePanels.filter(jp => jp !== null).map(jp => jp._id))];
+
+		let fetchScores: Doc<"score">[] = [];
+
+		for (const panelId of panelIds) {
+			const scoresForPanel = await ctx.db
+				.query("score")
+				.withIndex("by_judgePanel", q => q.eq("judgesPanelId", panelId))
+				.collect();
+
+			fetchScores = fetchScores.concat(scoresForPanel);
+		}
+
+		const scores = fetchScores.sort((a, b) => b._creationTime - a._creationTime).slice(0, numberOfResults ?? 20);
+
+		console.log("Scores fetched:", scores);
+		console.log(
+			"Creation times:",
+			scores.map((s) => s._creationTime),
+		);
+		
+		return Promise.all(
+			scores.map(async (s) => {
+				const gymnast = await ctx.db.get(s.gymnastId);
+				const judgesPanel = await ctx.db.get(s.judgesPanelId);
+				const apparatus = judgesPanel?.apparatus;
+				return {
+				...s,
+				gymnast,
+				apparatus,
+				};
+			}),
+		);
 	},
 });
 
