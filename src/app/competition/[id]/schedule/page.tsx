@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Image from 'next/image'
 import { useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
 
@@ -25,7 +26,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	
     const liveResults = useQuery(api.results.liveResults, { competitionId: id as any, numberOfResults: limit });
 
-	// TODO: Simule l'état de connexion (remplace par ta logique réelle si besoin)
+	// TODO: Connection simulation for demo purpose
 	const isConnected = true;
 
 	if (competition === undefined) {
@@ -91,11 +92,13 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								transition={{ delay: index * 0.1 }}
 								className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
 							>
-								<div>
-									<p className="font-medium">{result.gymnast?.firstName}</p>
-									<p className="text-sm text-muted-foreground">
-										{result.apparatus}
-									</p>
+								<div className="flex items-center space-x-4">
+									<div>
+										<Image src={`/icons/icon_${result.apparatus.toLowerCase()}.svg`} alt={result.apparatus} width={30} height={30} className="inline-block mr-4" />
+									</div>
+									<p className="font-medium">{result.gymnast?.lastName} {result.gymnast?.firstName}</p>
+									<p className="text-sm text-muted-foreground">{result.category}</p>
+									<p className="text-sm text-muted-foreground">{result.club}</p>
 								</div>
 								<div className="flex items-center space-x-3">
 									<div className="text-right">

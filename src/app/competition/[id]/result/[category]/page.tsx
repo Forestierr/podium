@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Image from 'next/image'
 import { useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
 
@@ -23,45 +24,9 @@ import {
 } from "~/components/ui/select";
 import { motion } from "framer-motion";
 
-const currentRankings = [
-	{
-		rank: 1,
-		name: "Emma Dubois",
-		club: "Gymnastic Club Paris",
-		total: 56.85,
-		scores: { sol: 14.2, saut: 14.75, barres: 13.9, poutre: 14.0 },
-	},
-	{
-		rank: 2,
-		name: "Sophie Martin",
-		club: "AS Marseille Gym",
-		total: 55.92,
-		scores: { sol: 13.85, saut: 14.2, barres: 14.17, poutre: 13.7 },
-	},
-	{
-		rank: 3,
-		name: "Léa Moreau",
-		club: "Gymnastic Club Lyon",
-		total: 54.675,
-		scores: { sol: 13.425, saut: 13.9, barres: 13.65, poutre: 13.7 },
-	},
-	{
-		rank: 4,
-		name: "Clara Rousseau",
-		club: "Club Gym Toulouse",
-		total: 54.125,
-		scores: { sol: 13.225, saut: 13.65, barres: 13.5, poutre: 13.75 },
-	},
-	{
-		rank: 5,
-		name: "Marie Petit",
-		club: "Gym Club Bordeaux",
-		total: 53.8,
-		scores: { sol: 13.1, saut: 13.4, barres: 13.8, poutre: 13.5 },
-	},
-];
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+	const { id } = React.use(params);
 
-export default function Page() {
 	const getRankColor = (rank: number) => {
 		switch (rank) {
 			case 1:
@@ -87,7 +52,26 @@ export default function Page() {
 		poutre: "text-green-600",
 	};
 
-	if (!currentRankings) return <div>Chargement...</div>;
+	// Querys
+	const competition = useQuery(api.competitions.getCompetition, {
+		competitionId: id as any,
+	});
+
+	const availableResults = useQuery(api.results.availableResults, {
+		competitionId: id as any,
+	});
+
+	const categoryId = availableResults?.[0]?.category?._id;
+	console.log("Category ID:", categoryId);
+
+	const categoryResults = useQuery(api.results.categoryResults, categoryId ? {
+		competitionId: id as any,
+		categoryId,
+	} : "skip");
+
+	console.log("Available results:", categoryResults);
+
+	if (!categoryResults) return <div>Chargement...</div>;
 
 	return (
 		<div>
@@ -95,7 +79,7 @@ export default function Page() {
 				<div className="flex justify-between items-center text-black">
 					<div>
 						<h1 className="text-3xl font-bold text-gray-900">Résultats</h1>
-						<p className="text-1xl">TODO: competition.name</p>
+						<p className="text-1xl">{competition?.name}</p>
 					</div>
 					<Select value={"all"} onValueChange={(v) => console.log(v)}>
 						<SelectTrigger className="w-48">
@@ -103,12 +87,14 @@ export default function Page() {
 						</SelectTrigger>
 						<SelectContent className="w-48 text-black bg-white">
 							<SelectItem value="all">Toutes les catégories</SelectItem>
-							<SelectItem value="C1G">C1 G</SelectItem>
-							<SelectItem value="C2G">C2 G</SelectItem>
-							<SelectItem value="C3G">C3 G</SelectItem>
-							<SelectItem value="C1F">C1 F</SelectItem>
-							<SelectItem value="C2F">C2 F</SelectItem>
-							<SelectItem value="C3F">C3 F</SelectItem>
+							{availableResults?.map((result) => (
+								<SelectItem
+									key={result.category?._id || "no-category"}
+									value={result.category?.name || "no-category"}
+								>
+									{result.category?.name || "Sans catégorie"}
+								</SelectItem>
+							))}
 						</SelectContent>
 					</Select>
 				</div>
@@ -117,85 +103,89 @@ export default function Page() {
 			{/* TODO: add folding sections for each category */}
 			<Card className="mb-8 text-black">
 				<CardHeader className="flex flex-row items-center justify-between cursor-pointer">
-					<CardTitle>Catégorie 1 - Féminie</CardTitle>
+					<CardTitle>Résultats des {availableResults[0]?.category?.name}</CardTitle>
 					<ChevronDown className={`transition-transform`} />
 				</CardHeader>
 				<CardContent className="space-y-6">
+					{categoryResults.length === 0 && (
+						<p className="text-center text-muted-foreground">
+							Pas de résultats pour cette catégorie.
+						</p>
+					)}
 					<div className="flex justify-center items-end space-x-10 mb-14">
-						{/* Ordre du podium : 2 (gauche), 1 (centre, plus haut), 3 (droite) */}
 						{[
-							currentRankings[1], // 2ème place à gauche
-							currentRankings[0], // 1ère place au centre
-							currentRankings[2], // 3ème place à droite
+							categoryResults[1], // 2 on left
+							categoryResults[0], // 1 in center
+							categoryResults[2], // 3 on right
 						].map((gymnast, i) => (
 							<motion.div
-								key={gymnast.rank}
+								key={gymnast?.rank}
 								initial={{ opacity: 0, y: 30 }}
 								animate={{ opacity: 1, y: 0 }}
 								transition={{ delay: i * 0.2 }}
 								className="flex flex-col items-center"
 								style={{
-									// Hauteur du podium : centre plus haut
+									// 1 is higher
 									marginBottom: i === 1 ? "0px" : "-32px", // centre plus haut
 								}}
 							>
 								<div
-									className={`w-14 h-14 rounded-full flex items-center justify-center ${getRankColor(gymnast.rank)}`}
+									className={`w-14 h-14 rounded-full flex items-center justify-center ${getRankColor(gymnast?.rank)}`}
 								>
-									{getRankIcon(gymnast.rank)}
+									{getRankIcon(gymnast?.rank)}
 								</div>
-								<p className="font-semibold mt-2">{gymnast.name}</p>
-								<p className="text-sm text-muted-foreground">{gymnast.club}</p>
+								<p className="font-semibold mt-2">{gymnast?.lastName} {gymnast?.firstName}</p>
+								<p className="text-sm text-muted-foreground">{gymnast?.club}</p>
 								<p className="text-xl font-bold text-primary mt-1">
-									{gymnast.total}
+									{gymnast?.total}
 								</p>
 							</motion.div>
 						))}
 					</div>
 
+					<div className="grid grid-cols-20 gap-4 w-full p-4 text-sm font-medium text-muted-foreground border-b pb-2 mb-4 sticky top-0 bg-white">
+						<p>Dist</p> 
+						<p>Rang</p>
+						<p className="col-span-4">Nom</p>
+						<p className="col-span-4">Société</p>
+						<p>Année</p>
+						<Image src="/icons/icon_ab.svg" alt="Scores" width={35} height={35} className="mx-auto col-start-15" />
+						<Image src="/icons/icon_re.svg" alt="Scores" width={35} height={35} className="mx-auto" />
+						<Image src="/icons/icon_st.svg" alt="Scores" width={35} height={35} className="mx-auto" />
+						<Image src="/icons/icon_sol.svg" alt="Scores" width={35} height={35} className="mx-auto" />
+						<p className="col-span-2 col-start-19 text-center">Total</p>
+					</div>
+
 					<div className="space-y-3">
-						{currentRankings.map((gymnast, i) => (
+						{categoryResults.map((gymnast, i) => (
 							<motion.div
 								key={gymnast.rank}
 								initial={{ opacity: 0, x: 30 }}
 								animate={{ opacity: 1, x: 0 }}
 								transition={{ delay: i * 0.15 }}
-								className="flex items-center justify-between p-4 border rounded-lg hover:shadow-md"
+								className="flex items-center justify-between p-4 bg-gray-100 rounded-lg hover:shadow-md"
 							>
-								<div className="flex items-center space-x-4">
-									<div
-										className={`w-10 h-10 rounded-full flex items-center justify-center ${getRankColor(gymnast.rank)}`}
-									>
-										{getRankIcon(gymnast.rank)}
-									</div>
-									<div>
-										<p className="font-semibold">{gymnast.name}</p>
-										<p className="text-sm text-muted-foreground">
-											{gymnast.club}
-										</p>
-									</div>
-								</div>
-
-								<div className="flex items-center space-x-6">
-									<div className="grid grid-cols-4 gap-2 text-center text-sm">
-										{Object.entries(gymnast.scores).map(([app, score]) => (
-											<div key={app}>
-												<p className="text-muted-foreground capitalize">
-													{app}
-												</p>
-												<p className={`font-medium ${scoreColors[app]}`}>
-													{score}
-												</p>
-											</div>
-										))}
-									</div>
-
-									<div className="text-right">
-										<p className="text-2xl font-bold text-primary">
-											{gymnast.total}
-										</p>
-										<p className="text-sm text-muted-foreground">Total</p>
-									</div>
+								<div className="grid grid-cols-20 gap-4 w-full">
+									<p>OR.</p>
+									<p>{gymnast.rank}</p>
+									<p className="font-semibold col-span-4">{gymnast?.lastName} {gymnast?.firstName}</p>
+									<p className="text-sm text-muted-foreground col-span-4">{gymnast?.club}</p>
+									<p className="text-sm text-muted-foreground">{gymnast?.birthYear}</p>
+									<p className="text-center col-start-15">
+										{(gymnast.scores.find(s => s.apparatus === "AB")?.average?.toFixed(2)) || "0.00"}
+									</p>
+									<p>
+										{(gymnast.scores.find(s => s.apparatus === "RE")?.average?.toFixed(2)) || "0.00"}
+									</p>
+									<p>
+										{(gymnast.scores.find(s => s.apparatus === "ST")?.average?.toFixed(2)) || "0.00"}
+									</p>
+									<p>
+										{(gymnast.scores.find(s => s.apparatus === "SOL")?.average?.toFixed(2)) || "0.00"}
+									</p>
+									<p className="text-xl font-bold text-primary col-span-2 col-start-19 text-right">
+										{gymnast.total.toFixed(2)}
+									</p>
 								</div>
 							</motion.div>
 						))}
