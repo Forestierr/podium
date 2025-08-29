@@ -6,7 +6,7 @@ import { type QueryCtx, action, mutation, query } from "./_generated/server";
 export const liveResults = query({
 	args: {
 		competitionId: v.id("competition"),
-		numberOfResults: v.number(),
+		numberOfResults: v.optional(v.number()),
 	},
 
 	handler: async (
@@ -36,12 +36,14 @@ export const liveResults = query({
 			judgePanels.map((jp: Doc<"judgePanel">) => jp._id),
 		);
 
-		const scores = await ctx.db
+		const fetchScores = await ctx.db
 			.query("score")
 			.withIndex("by_judgePanel", (q: any) =>
 				q.in("judgePanelId", Array.from(judgePanelIdSet)),
 			)
 			.take(numberOfResults ?? 20);
+		const scores = fetchScores.sort((a, b) => b._creationTime - a._creationTime);
+
 
 		console.log("Scores fetched:", scores);
 		console.log(
@@ -49,9 +51,18 @@ export const liveResults = query({
 			scores.map((s) => s._creationTime),
 		);
 
-		return scores
-			.sort((a, b) => b._creationTime - a._creationTime)
-			.slice(0, numberOfResults ?? 20);
+		return Promise.all(
+			scores.map(async (s) => {
+				const gymnast = await ctx.db.get(s.gymnastId);
+				const judgesPanel = await ctx.db.get(s.judgesPanelId);
+				const apparatus = judgesPanel?.apparatus;
+				return {
+					...s,
+					gymnast,
+					apparatus
+				};
+			})
+		);
 	},
 });
 
