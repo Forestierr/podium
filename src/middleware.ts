@@ -4,7 +4,12 @@ export default auth((request) => {
 	const { pathname } = new URL(request.url);
 
 	// Allow unauthenticated access to "/" and "/home"
-	if (pathname === "/" || pathname === "/home") {
+	if (
+		pathname === "/" ||
+		pathname === "/home" ||
+		pathname === "/athlete" ||
+		pathname === "/competitions"
+	) {
 		return;
 	}
 
