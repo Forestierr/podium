@@ -2,12 +2,7 @@
 
 import { motion } from "framer-motion";
 import React from "react";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "../../components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 // Mock data par défaut
 const defaultStats = [
