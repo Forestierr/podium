@@ -31,26 +31,21 @@ import React from "react";
 
 interface AddJudgeDialogProps {
 	competitionId: Id<"competition">;
-	onJudgeInvited: () => void; // Callback to refresh the list of judges
 }
 
-function AddJudgeDialog({
-	competitionId,
-	onJudgeInvited,
-}: AddJudgeDialogProps) {
+function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 	const [selectedJudgeIds, setSelectedJudgeIds] = useState<Id<"users">[]>([]);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
 	// Query for judges already assigned to this competition
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {
 		competitionId: competitionId,
+		alreadyInvited: false,
 	});
-	const assignedJudgeIds = assignedJudges?.map((judge) => judge._id) || [];
 
-	// Query for judges not yet assigned to this competition
-	const availableJudges = useQuery(api.judge.listJudge, {
-		ignoreJudgeIds: assignedJudgeIds,
-	});
+	// Since this route doesn't handle for which turnus/panel the judge will be part of
+	// all we need is to retrieve is the judge that are part of the competition
+	const availableJudges = assignedJudges;
 
 	const inviteJudgeMutation = useMutation(api.judge.inviteJudge);
 
@@ -76,19 +71,23 @@ function AddJudgeDialog({
 				return;
 			}
 
+			// Modify the user to set invitedBy
 			await inviteJudgeMutation({
 				judgeId: judgeId,
 				competitionId: competitionId,
 			}).catch((error) =>
 				console.error(`Failed to invite judge ${judgeId}:`, error),
 			);
-			console.log(judgeToInvite.email);
-			await signIn("email-judge", { email: judgeToInvite.email, name: judgeToInvite.name, redirect: false });
+
+			// Send the email to the judge
+			await signIn("email-judge", {
+				email: judgeToInvite.email,
+				redirect: false,
+			});
 		});
 
 		await Promise.all(invitationPromises);
 
-		onJudgeInvited(); // Notify parent to refresh list
 		setIsDialogOpen(false); // Close the dialog
 		setSelectedJudgeIds([]); // Reset selected judges
 	};
@@ -177,19 +176,8 @@ export default function AssignJudgesPage({
 	// Query to get IDs of judges assigned to this competition
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {
 		competitionId: competitionId,
+		alreadyInvited: true,
 	});
-
-	// Callback to refetch assigned judges after an invitation
-	const handleJudgeInvited = () => {
-		// Convex's useQuery handles reactivity automatically, so a re-render
-		// due to state changes in AddJudgeDialog should trigger refetches
-		// here for assignedJudgeIds and assignedJudgesDetails.
-		// If explicit refetching is needed in more complex scenarios,
-		// you might use `query.refetch()` if `useQuery` exposed it,
-		// but typically, changing dependencies (like competitionId, which isn't changing here)
-		// or Convex's internal subscription model handles it.
-		// For now, no explicit action needed here, as the component re-renders.
-	};
 
 	return (
 		<motion.div
@@ -214,10 +202,7 @@ export default function AssignJudgesPage({
 					</p>
 				</div>
 				{/* Integrated AddJudgeDialog component */}
-				<AddJudgeDialog
-					competitionId={competitionId}
-					onJudgeInvited={handleJudgeInvited}
-				/>
+				<AddJudgeDialog competitionId={competitionId} />
 			</div>
 
 			{/* Grid des juges */}
@@ -262,7 +247,7 @@ export default function AssignJudgesPage({
 										</Badge>
 									</div>
 
-									<div className="flex items-center justify-between">
+									{/* <div className="flex items-center justify-between">
 										<span className="text-base text-gray-900">Statut :</span>
 										<div className="flex items-center space-x-3">
 											{judge.active ? (
@@ -274,27 +259,18 @@ export default function AssignJudgesPage({
 												{judge.active ? "Actif" : "Inactif"}
 											</span>
 										</div>
-									</div>
+									</div> */}
 
-									{/* The 'connected' status is not directly available from the database.
-                                        This would require real-time presence, which is beyond the scope of this fix.
-                                        Removing for now. */}
-
-									{/* Action buttons - kept for structure, but their functionality needs implementation */}
-									<div className="pt-4 border-t flex space-x-3">
-										<Button
-											variant="outline"
-											className="flex-1 h-12 text-base rounded-xl"
+									{/* TODO handle the connected status with Convex Precense
+									  https://www.convex.dev/components/presence */}
+									{/* <div className="flex items-center justify-between">
+										<span className="text-base text-gray-900">Connexion :</span>
+										<Badge
+											className={`text-base px-4 py-2 ${judge.connected ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
 										>
-											Modifier
-										</Button>
-										<Button
-											variant="outline"
-											className="flex-1 h-12 text-base rounded-xl"
-										>
-											Contacter
-										</Button>
-									</div>
+											{judge.connected ? "En ligne" : "Hors ligne"}
+										</Badge>
+									</div> */}
 								</CardContent>
 							</Card>
 						</motion.div>

@@ -63,9 +63,7 @@ export const authConfig = {
 				// Check if the judge account is active and not expired.
 				// We assume 'active' is set to true by the admin when inviting,
 				// and 'expiresAt' defines when their access is revoked.
-				if (
-					user.active && // Account must be active
-					(!user.expiresAt || user.expiresAt >= now)) {
+				if (!user.expiresAt || user.expiresAt >= now) {
 					return true; // Judge is allowed to sign in
 				}
 				// TODO Disable active, set time to undefined

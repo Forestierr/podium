@@ -14,7 +14,7 @@ export const createJudge = mutation({
 			email: args.email,
 			name: args.name,
 			role: "judge",
-			active: false,
+			invitedBy: undefined,
 		});
 		return judgeId;
 	},
@@ -43,6 +43,7 @@ export const listJudge = query({
 export const getAssignedJudgesForCompetition = query({
 	args: {
 		competitionId: v.id("competition"),
+		alreadyInvited: v.boolean(),
 	},
 	handler: async (ctx, args) => {
 		const assignedJudgeIds = new Set<Id<"users">>();
@@ -76,7 +77,10 @@ export const getAssignedJudgesForCompetition = query({
 		for (const judgeId of assignedJudgeIds) {
 			const judge = await ctx.db.get(judgeId);
 			if (judge) {
-				assignedJudges.push(judge);
+				const invited = judge.invitedBy !== undefined;
+				if (invited === args.alreadyInvited) {
+					assignedJudges.push(judge);
+				}
 			}
 		}
 
@@ -104,7 +108,6 @@ export const inviteJudge = mutation({
 		const expiresAtTimestamp = endDate.getTime();
 
 		await ctx.db.patch(args.judgeId, {
-			active: true,
 			invitedBy: id ?? undefined,
 			expiresAt: expiresAtTimestamp,
 		});
