@@ -47,12 +47,31 @@ export function Header() {
 
 						{/* Boutons */}
 						<div className="flex items-center space-x-4">
-							<Button
-								className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
-								onClick={() => setShowLogin(true)}
-							>
-								Connexion
-							</Button>
+							{status === "unauthenticated" ? ( // Conditionally render login or logout button
+								<Dialog open={showLogin} onOpenChange={setShowLogin}>
+									<DialogTrigger asChild>
+										<Button
+											id="login-button"
+											className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+										>
+											Connexion
+										</Button>
+									</DialogTrigger>
+									<DialogContent>
+										<DialogHeader>
+											<DialogTitle>Connexion Admin</DialogTitle>
+										</DialogHeader>
+										<PopupLogin onClose={() => setShowLogin(false)} />
+									</DialogContent>
+								</Dialog>
+							) : (
+								<Button
+									className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+									onClick={() => signOut()} // Use signOut function
+								>
+									Déconnexion
+								</Button>
+							)}
 							<Button
 								className="bg-purple-600 text-white hover:bg-purple-700 transition-colors"
 								onClick={() =>

@@ -20,6 +20,7 @@ import type * as http from "../http.js";
 import type * as judge from "../judge.js";
 import type * as results from "../results.js";
 import type * as schedule from "../schedule.js";
+import type * as seed from "../seed.js";
 import type * as turnus from "../turnus.js";
 
 /**
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   judge: typeof judge;
   results: typeof results;
   schedule: typeof schedule;
+  seed: typeof seed;
   turnus: typeof turnus;
 }>;
 export declare const api: FilterApi<

@@ -33,6 +33,9 @@ export const authConfig = {
 		}),
 	],
 	adapter: ConvexAdapter,
+	session: {
+		strategy: "jwt",
+	},
 	callbacks: {
 		async signIn({ user }) {
 			// Only allow seeded admins to log in
@@ -56,6 +59,16 @@ export const authConfig = {
 				// TODO Disable active, set time to undefined
 			}
 			return false;
+		},
+		async jwt({ token, user }) {
+			if (user) {
+				// On sign in, copy user properties to the token
+				token.role = user.role;
+				token.active = user.active;
+				token.expiresAt = user.expiresAt;
+				token.allowedSignInAfter = user.allowedSignInAfter;
+			}
+			return token;
 		},
 
 		// Attach a JWT
