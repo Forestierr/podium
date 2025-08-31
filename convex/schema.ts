@@ -89,6 +89,7 @@ export default defineSchema({
 		score1: v.number(),
 		score2: v.number(),
 		average: v.number(),
+		validated: v.optional(v.boolean()),
 	})
 		.index("by_gymnast", ["gymnastId"])
 		.index("by_judgePanel", ["judgesPanelId"]),
