@@ -1,10 +1,12 @@
 "use client";
 
+import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
 import { CheckCircle, Clock, Plus, User, XCircle } from "lucide-react";
-import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { signIn, useSession } from "next-auth/react";
+import { useEffect, useMemo, useState } from "react";
+import React from "react";
 import { toast } from "sonner";
 
 import { Badge } from "~/components/ui/badge";
@@ -26,20 +28,42 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
-import React from "react";
+
+type JudgeWithStatus = Doc<"users"> & {
+	connected: boolean;
+};
 
 interface AddJudgeDialogProps {
 	competitionId: Id<"competition">;
+}
+
+function getEpochInLocalTime(): number {
+	const now = new Date();
+	const localEpochStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+	const offset = new Date(1970, 0, 1).getTimezoneOffset() * 60 * 1000;
+	const localEpochMillis = now.getTime() - new Date(1970, 0, 1).getTime() + offset;
+	return localEpochMillis;
 }
 
 function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 	const [selectedJudgeIds, setSelectedJudgeIds] = useState<Id<"users">[]>([]);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+	const [currentTime, setCurrentTime] = useState(() => getEpochInLocalTime());
+
+	useEffect(() => {
+		// Update the time every 30 seconds to refresh the query
+		const interval = setInterval(() => {
+			setCurrentTime(getEpochInLocalTime());
+		}, 30000); // 30000ms = 30 seconds
+		return () => clearInterval(interval);
+	}, []);
+
 	// Query for judges already assigned to this competition
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {
 		competitionId: competitionId,
 		alreadyInvited: false,
+		time: currentTime,
 	});
 
 	// Since this route doesn't handle for which turnus/panel the judge will be part of
@@ -159,17 +183,53 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 	);
 }
 
-export default function AssignJudgesPage({
-	params,
-}: { params: Promise<{ competitions_id: string }> }) {
-	const { competitions_id } = React.use(params);
-	const competitionId = competitions_id as Id<"competition">;
+function AssignJudgesView({
+	competitionId,
+	userId,
+}: {
+	competitionId: Id<"competition">;
+	userId: string;
+}) {
+	const [currentTime, setCurrentTime] = useState(() => getEpochInLocalTime());
+
+	useEffect(() => {
+		// Update the time every 30 seconds to refresh the query
+		const interval = setInterval(() => {
+			setCurrentTime(getEpochInLocalTime());
+		}, 30000); // 30000ms = 30 seconds
+		return () => clearInterval(interval);
+	}, []);
 
 	// Query to get IDs of judges assigned to this competition
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {
 		competitionId: competitionId,
 		alreadyInvited: true,
+		time: currentTime,
 	});
+
+	const onlineJudgesPresence = usePresence(api.presence, competitionId, userId);
+
+	const judgesWithLiveStatus: JudgeWithStatus[] | undefined = useMemo(() => {
+		if (assignedJudges === undefined) {
+			return undefined;
+		}
+
+		if (onlineJudgesPresence === undefined) {
+			return assignedJudges.map((judge) => ({
+				...judge,
+				connected: false, // Default to false if presence data isn't ready
+			}));
+		}
+
+		const onlineUserIds = new Set(
+			onlineJudgesPresence.filter((p) => p.online).map((p) => p.userId),
+		);
+
+		return assignedJudges.map((judge) => ({
+			...judge,
+			connected: onlineUserIds.has(judge._id), // Add the live status
+		}));
+	}, [assignedJudges, onlineJudgesPresence]);
 
 	return (
 		<motion.div
@@ -207,14 +267,14 @@ export default function AssignJudgesPage({
 				}}
 				className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
 			>
-				{assignedJudges === undefined ? (
+				{judgesWithLiveStatus === undefined ? (
 					<p>Chargement des juges assignés...</p>
-				) : assignedJudges.length === 0 ? (
+				) : judgesWithLiveStatus.length === 0 ? (
 					<p className="col-span-full text-center text-muted-foreground">
 						Aucun juge assigné à cette compétition pour le moment.
 					</p>
 				) : (
-					assignedJudges.map((judge, index) => (
+					judgesWithLiveStatus.map((judge, index) => (
 						<motion.div
 							key={judge._id} // Use Convex _id
 							initial={{ opacity: 0, y: 20 }}
@@ -239,7 +299,7 @@ export default function AssignJudgesPage({
 										</Badge>
 									</div>
 
-									{/* <div className="flex items-center justify-between">
+									<div className="flex items-center justify-between">
 										<span className="text-base text-gray-900">Statut :</span>
 										<div className="flex items-center space-x-3">
 											{judge.active ? (
@@ -251,18 +311,16 @@ export default function AssignJudgesPage({
 												{judge.active ? "Actif" : "Inactif"}
 											</span>
 										</div>
-									</div> */}
+									</div>
 
-									{/* TODO handle the connected status with Convex Precense
-									  https://www.convex.dev/components/presence */}
-									{/* <div className="flex items-center justify-between">
+									<div className="flex items-center justify-between">
 										<span className="text-base text-gray-900">Connexion :</span>
 										<Badge
 											className={`text-base px-4 py-2 ${judge.connected ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
 										>
 											{judge.connected ? "En ligne" : "Hors ligne"}
 										</Badge>
-									</div> */}
+									</div>
 								</CardContent>
 							</Card>
 						</motion.div>
@@ -270,5 +328,26 @@ export default function AssignJudgesPage({
 				)}
 			</motion.div>
 		</motion.div>
+	);
+}
+
+
+export default function AssignJudgesPage({
+	params,
+}: { params: Promise<{ competitions_id: string }> }) {
+	const { competitions_id } = React.use(params);
+	const competitionId = competitions_id as Id<"competition">;
+	const { data: session, status } = useSession();
+
+	if (status === "loading") {
+		return <p>Chargement de la session...</p>; // Or a loading spinner component
+	}
+
+	if (status === "unauthenticated" || !session?.user?.id) {
+		return <p>Accès refusé. Veuillez vous connecter.</p>;
+	}
+
+	return (
+		<AssignJudgesView competitionId={competitionId} userId={session.user.id} />
 	);
 }
