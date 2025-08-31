@@ -7,7 +7,9 @@ import type React from "react";
 
 import ConvexClientProvider from "~/components/ConvexClientProvider";
 import { Button } from "~/components/ui/button";
-import { auth, signIn } from "~/server/auth";
+import { Toaster } from "~/components/ui/sonner";
+
+import { auth } from "~/server/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -15,25 +17,6 @@ export const metadata: Metadata = {
 	title: "Podium",
 	description: "Système de gestion des compétitions de gymnastique",
 };
-
-export function SignIn() {
-	return (
-		<form
-			action={async () => {
-				"use server";
-				const t = await auth();
-				// Skip sign-in screen if the user is already signed in
-				if ((await auth()) !== null) {
-					redirect("/loggedin");
-				}
-
-				await signIn(undefined, { redirectTo: "/loggedin" });
-			}}
-		>
-			<Button type="submit">Sign in</Button>
-		</form>
-	);
-}
 
 export default async function RootLayout({
 	children,
@@ -67,6 +50,7 @@ export default async function RootLayout({
 				className={`${inter.className} bg-white min-h-screen text-[#111111]`}
 			>
 				<ConvexClientProvider session={session}>
+					<Toaster />
 					{/* Main content */}
 					<main className="p-8 bg-white min-h-screen">{children}</main>
 

@@ -21,6 +21,8 @@ const CONVEX_SITE_URL = env.NEXT_PUBLIC_CONVEX_URL?.replace(/.cloud$/, ".site");
 export const authConfig = {
 	providers: [
 		EmailProvider({
+			id: "email-admin",
+			name: "Email (Admin)",
 			server: {
 				host: env.SMTP_HOST,
 				port: Number(env.SMTP_PORT),
@@ -30,6 +32,21 @@ export const authConfig = {
 				},
 			},
 			from: env.EMAIL_FROM,
+		}),
+		EmailProvider({
+			id: "email-judge", // Unique ID for judge email login
+			name: "Email (Juge)",
+			server: {
+				host: env.SMTP_HOST,
+				port: Number(env.SMTP_PORT),
+				auth: {
+					user: env.SMTP_USER,
+					pass: env.SMTP_PASSWORD,
+				},
+			},
+			from: env.EMAIL_FROM,
+			// Token lifetime for judges: 5 days
+			maxAge: 5 * 24 * 60 * 60,
 		}),
 	],
 	adapter: ConvexAdapter,
@@ -46,11 +63,7 @@ export const authConfig = {
 				// Check if the judge account is active and not expired.
 				// We assume 'active' is set to true by the admin when inviting,
 				// and 'expiresAt' defines when their access is revoked.
-				if (
-					user.active && // Account must be active
-					(!user.expiresAt || user.expiresAt >= now) && // Account must not be expired
-					(!user.allowedSignInAfter || user.allowedSignInAfter <= now) // Current time must be on or after allowedSignInAfter
-				) {
+				if (!user.expiresAt || user.expiresAt >= now) {
 					return true; // Judge is allowed to sign in
 				}
 				// TODO Disable active, set time to undefined

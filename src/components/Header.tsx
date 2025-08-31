@@ -1,11 +1,29 @@
 "use client";
 
-import { useState } from "react";
-import { PopupLogin } from "./PopUpLogin"; // notre popup auth
+import { signOut, useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
+
+import { PopupLogin } from "./PopUpLogin";
 import { Button } from "./ui/button";
+
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "./ui/dialog";
 
 export function Header() {
 	const [showLogin, setShowLogin] = useState(false);
+	const { status } = useSession(); // Get session status
+
+	// Effect to close the dialog when authenticated
+	useEffect(() => {
+		if (status === "authenticated" && showLogin) {
+			setShowLogin(false);
+		}
+	}, [status, showLogin]);
 
 	const scrollToSection = (id: string) => {
 		const el = document.getElementById(id);
@@ -47,12 +65,28 @@ export function Header() {
 
 						{/* Boutons */}
 						<div className="flex items-center space-x-4">
-							<Button
-								className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
-								onClick={() => setShowLogin(true)}
-							>
-								Connexion
-							</Button>
+							{status === "unauthenticated" ? ( // Conditionally render login or logout button
+								<Dialog open={showLogin} onOpenChange={setShowLogin}>
+									<DialogTrigger asChild>
+										<Button className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors">
+											Connexion
+										</Button>
+									</DialogTrigger>
+									<DialogContent>
+										<DialogHeader>
+											<DialogTitle>Connexion Admin</DialogTitle>
+										</DialogHeader>
+										<PopupLogin onClose={() => setShowLogin(false)} />
+									</DialogContent>
+								</Dialog>
+							) : (
+								<Button
+									className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+									onClick={() => signOut()} // Use signOut function
+								>
+									Déconnexion
+								</Button>
+							)}
 							<Button
 								className="bg-purple-600 text-white hover:bg-purple-700 transition-colors"
 								onClick={() =>
@@ -67,9 +101,6 @@ export function Header() {
 					</div>
 				</div>
 			</header>
-
-			{/* Popup login */}
-			{showLogin && <PopupLogin />}
 		</>
 	);
 }
