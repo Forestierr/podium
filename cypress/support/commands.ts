@@ -36,7 +36,13 @@ Cypress.Commands.add("login", (userObj: JWTPayload) => {
             return encode(userObj, Cypress.env("AUTH_SECRET"));
         })
         .then((encryptedToken) =>
-            cy.setCookie("authjs.session-token", encryptedToken)
+            // cy.setCookie("authjs.session-token", encryptedToken)
+            cy.setCookie("authjs.session-token", encryptedToken, {
+                domain: "localhost",
+                path: "/",
+                secure: false,
+                httpOnly: true,
+            })
         );
 });
 

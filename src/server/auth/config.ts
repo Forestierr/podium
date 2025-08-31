@@ -66,19 +66,20 @@ export const authConfig = {
 				token.role = user.role;
 				token.active = user.active;
 				token.expiresAt = user.expiresAt;
-				token.allowedSignInAfter = user.allowedSignInAfter;
 			}
 			return token;
 		},
 
 		// Attach a JWT
 		// for authenticating with Convex
-		async session({ user, session }) {
-			session.user.role = user.role;
-			session.user.active = user.active;
-			session.user.expiresAt = user.expiresAt;
-			session.user.allowedSignInAfter = user.allowedSignInAfter;
-
+		async session({ session, token }) {
+			// session.user.role = user.role;
+			// session.user.active = user.active;
+			// session.user.expiresAt = user.expiresAt;
+			session.user = {
+				...session.user,
+				// _id: token.sub,
+			};
 			const privateKey = await importPKCS8(
 				// biome-ignore lint/style/noNonNullAssertion: We know this is defined
 				env.CONVEX_AUTH_PRIVATE_KEY!,
@@ -87,7 +88,7 @@ export const authConfig = {
 			const convexToken = await new SignJWT({
 				// These fields will be available on `ctx.auth.getUserIdentity()`
 				// in Convex functions:
-				sub: session.userId,
+				sub: token.sub,
 			})
 				.setProtectedHeader({ alg: "RS256" })
 				.setIssuedAt()

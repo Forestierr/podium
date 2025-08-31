@@ -21,7 +21,20 @@ describe("Admin Dashboard", () => {
   context("when logged in as admin", () => {
     // Run before each test in this context to setup our authenticated session
     beforeEach(() => {
-      cy.login({ _id: adminUser._id, name: adminUser.name, email: adminUser.email });
+      const jwtPayload = {
+        sub: adminUser._id,
+        name: adminUser.name,
+        email: adminUser.email,
+        role: "admin",
+        active: false,
+        expiresAt: 0
+      };
+      // cy.visit('/api/auth/signin')
+      cy.login(jwtPayload);
+      cy.request("/api/auth/session").then((r) => {
+        cy.log(JSON.stringify(r.body));
+      });
+      cy.visit('/api/auth/signin');
       cy.visit("/");
     });
 
@@ -32,10 +45,3 @@ describe("Admin Dashboard", () => {
 
   })
 })
-
-
-// describe('template spec', () => {
-//   it('passes', () => {
-//     cy.visit('/');
-//   })
-// })
