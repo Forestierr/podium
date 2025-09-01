@@ -201,6 +201,7 @@ export const gymnastsWithScores = query({
 				score1: gScores[0]?.score1 ?? 0,
 				score2: gScores[0]?.score2 ?? 0,
 				average: gScores[0]?.average ?? 0,
+				scoreId: gScores[0]?._id ?? null,
 				categories: categories.filter((cat) => cat._id === g.categoryId),
 			};
 		});

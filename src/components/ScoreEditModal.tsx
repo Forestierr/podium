@@ -24,7 +24,10 @@ export function ScoreEditModal({ gymnast, onClose, onSave }: any) {
 						Modifier les scores
 					</DialogTitle>
 					<p className="text-sm text-gray-700">
-						{gymnast.firstName} {gymnast.lastName} — {gymnast.category}
+						{gymnast.firstName} {gymnast.lastName} —{" "}
+						{gymnast.categories
+							.map((cat: { name: string }) => cat.name)
+							.join(", ")}
 					</p>
 				</DialogHeader>
 
@@ -40,6 +43,7 @@ export function ScoreEditModal({ gymnast, onClose, onSave }: any) {
 							type="number"
 							id="score1"
 							value={score1}
+							step={0.1}
 							onChange={(e) => setScore1(Number(e.target.value))}
 							className="mt-1 text-gray-900"
 						/>
@@ -55,6 +59,7 @@ export function ScoreEditModal({ gymnast, onClose, onSave }: any) {
 							type="number"
 							id="score2"
 							value={score2}
+							step={0.1}
 							onChange={(e) => setScore2(Number(e.target.value))}
 							className="mt-1 text-gray-900"
 						/>
@@ -70,7 +75,7 @@ export function ScoreEditModal({ gymnast, onClose, onSave }: any) {
 						Annuler
 					</Button>
 					<Button
-						onClick={() => onSave(gymnast.id, score1, score2)}
+						onClick={() => onSave(gymnast.scoreId, score1, score2)}
 						className="bg-blue-600 hover:bg-blue-700 text-white"
 					>
 						Enregistrer
