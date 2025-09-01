@@ -1,12 +1,12 @@
 "use client";
-import React from "react";
-import { useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
-import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { Button } from "~/components/ui/button";
-import { Badge } from "~/components/ui/badge";
+import { useQuery } from "convex/react";
 import { Calendar, MapPin } from "lucide-react";
+import Link from "next/link";
+import React from "react";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 export default function Page({ params }: { params: { id: string } }) {
 	const { id } = params;
@@ -77,7 +77,7 @@ export default function Page({ params }: { params: { id: string } }) {
 							{getStatus(competition.startDate, competition.endDate)}
 						</Badge>
 					</div>
-					<CardContent className=""></CardContent>
+					<CardContent className="" />
 				</CardHeader>
 			</Card>
 			<Card className="hover:shadow-md transition-shadow text-black">

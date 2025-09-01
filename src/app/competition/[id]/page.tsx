@@ -1,11 +1,11 @@
 "use client";
-import React from "react";
-import { useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
-import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { Badge } from "~/components/ui/badge";
+import { useQuery } from "convex/react";
 import { Calendar, MapPin } from "lucide-react";
+import Link from "next/link";
+import React from "react";
+import { Badge } from "~/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 export default function Page() {
 	const getStatusColor = (status: string) => {
@@ -89,7 +89,7 @@ export default function Page() {
 									{getStatus(competition.startDate, competition.endDate)}
 								</Badge>
 							</div>
-							<CardContent className=""></CardContent>
+							<CardContent className="" />
 						</CardHeader>
 					</Link>
 				</Card>
