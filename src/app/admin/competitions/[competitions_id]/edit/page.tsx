@@ -25,6 +25,10 @@ interface GymnastWithScore {
 export default function CompetitionEditPage() {
 	const { competitions_id } = useParams();
 
+	const competition = useQuery(api.competitions.getCompetition, {
+		competitionId: competitions_id as Id<"competition">,
+	});
+
 	//Query Convex pour récupérer les gymnastes
 	const gymnasts = useQuery(api.competitions.gymnastsWithScores, {
 		competitionId: competitions_id as Id<"competition">,
@@ -65,7 +69,7 @@ export default function CompetitionEditPage() {
 			className="min-h-screen p-10 bg-gray-50 text-gray-900"
 		>
 			<h1 className="text-4xl font-bold mb-8 tracking-tight">
-				Éditer les scores – Compétition {competitions_id}
+				Éditer les scores – {competition?.name}
 			</h1>
 
 			<div className="mb-8 flex justify-end">
@@ -93,7 +97,7 @@ export default function CompetitionEditPage() {
 										{g.lastName} {g.firstName}
 									</p>
 									<Badge className="bg-gray-200 text-gray-900">
-										{g.category}
+										{g.categories.map((cat) => cat.name).join(", ")}
 									</Badge>
 								</div>
 								<Button

@@ -172,6 +172,14 @@ export const gymnastsWithScores = query({
 			if (g) gymnasts.push(g);
 		}
 
+		const categoryIds = gymnasts.map((g) => g.categoryId);
+
+		const allCategories = await ctx.db.query("category").collect();
+
+		const categories = allCategories.filter((cat) =>
+			categoryIds.includes(cat._id),
+		);
+
 		// Récupérer les scores
 		const scores: Doc<"score">[] = [];
 		for (const gid of gymnastIds) {
@@ -193,6 +201,7 @@ export const gymnastsWithScores = query({
 				score1: gScores[0]?.score1 ?? 0,
 				score2: gScores[0]?.score2 ?? 0,
 				average: gScores[0]?.average ?? 0,
+				categories: categories.filter((cat) => cat._id === g.categoryId),
 			};
 		});
 	},
