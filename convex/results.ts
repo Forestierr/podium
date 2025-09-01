@@ -76,61 +76,125 @@ export const availableResults = query({
 
 // Results by category : gymnasts of a category, the scores with total.
 export const categoryResults = query({
-	args: {
-		competitionId: v.id("competition"),
-		categoryId: v.id("category"),
-	},
+  args: {
+    competitionId: v.id("competition"),
+    categoryId: v.id("category"),
+  },
+  handler: async (
+    ctx: QueryCtx,
+    {
+      competitionId,
+      categoryId,
+    }: { competitionId: string; categoryId: string },
+  ) => {
+    // Récupère tous les turnus de la compétition
+    const turnusList = await ctx.db
+      .query("turnus")
+      .withIndex("by_competition", (q: any) =>
+        q.eq("competitionId", competitionId),
+      )
+      .collect();
+
+	const judgePanelsId = turnusList.flatMap(turnus => turnus.judgePanelsId);
+	let judgePanels: Doc<"judgePanel">[] = [];
+	for (const id of judgePanelsId) {
+		const panel = await ctx.db.get(id);
+		if (panel) judgePanels.push(panel);
+	}
+
+    // Récupère tous les groupes liés à ces turnus
+    let groups: Doc<"group">[] = [];
+    for (const turnus of turnusList) {
+      const turnusGroups = await ctx.db
+        .query("group")
+        .withIndex("by_turnus", (q) =>
+          q.eq("turnusId", turnus._id),
+        )
+        .collect();
+      groups = groups.concat(turnusGroups);
+    }
+
+    // Récupère tous les gymnastes des groupes, filtrés par catégorie
+    let gymnasts: Doc<"gymnast">[] = [];
+    for (const group of groups) {
+      for (const gymnastId of group.gymnastsId) {
+        const gymnast = await ctx.db.get(gymnastId);
+        if (gymnast && gymnast.categoryId === categoryId) {
+          gymnasts.push(gymnast);
+        }
+      }
+    }
+
+    // Récupère tous les scores des gymnastes trouvés
+    let scores: Doc<"score">[] = [];
+    for (const gymnast of gymnasts) {
+      const gymnastScores = await ctx.db
+        .query("score")
+        .withIndex("by_gymnast", (q) =>
+          q.eq("gymnastId", gymnast._id),
+        )
+        .collect();
+      scores = scores.concat(gymnastScores);
+    }
+
+	
+
+    const result = [];
+    for (const gymnast of gymnasts) {
+      const gymnastScores = await ctx.db
+        .query("score")
+        .withIndex("by_gymnast", (q) =>
+          q.eq("gymnastId", gymnast._id),
+        )
+        .collect();
+
+		const scoresWithApparatus = gymnastScores.map(score => {
+		const panel = judgePanels.find(jp => jp._id === score.judgesPanelId);
+			return {
+				...score,
+				apparatus: panel ? panel.apparatus : null,
+			};
+		});
+
+      result.push({
+        gymnast,
+        scores: scoresWithApparatus,
+      });
+    }
+
+    return result;
+  },
+});
+
+export const results = query({
+	args: { competitionId: v.id("competition") },
 	handler: async (
 		ctx: QueryCtx,
-		{
-			competitionId,
-			categoryId,
-		}: { competitionId: string; categoryId: string },
+		{ competitionId }: { competitionId: string },
 	) => {
-		const turnusList = await ctx.db
-			.query("turnus")
+		const results = await ctx.db
+			.query("result")
 			.withIndex("by_competition", (q: any) =>
 				q.eq("competitionId", competitionId),
 			)
+			.filter((q: any) => q.eq(q.field("final"), true))
 			.collect();
 
-		const groups = await ctx.db
-			.query("group")
-			.withIndex("by_turnus", (q: any) =>
-				q.in(
-					"turnusId",
-					turnusList.map((t: Doc<"turnus">) => t._id),
-				),
-			)
-			.collect();
+		const categoriesId = results.map((result) => result.categoryId);
+		const categories: Doc<"category">[] = [];
+		for (const id of categoriesId) {
+			const cat = await ctx.db.get(id);
+			if (cat) categories.push(cat);
+		}
 
-		const gymnastIds = groups.flatMap(
-			(group: Doc<"group">) => group.gymnastsId,
-		);
-
-		const gymnasts = await ctx.db
-			.query("gymnast")
-			.filter(
-				(q: any) =>
-					q.in(q.field("_id"), gymnastIds) &&
-					q.eq(q.field("categoryId"), categoryId),
-			)
-			.collect();
-
-		const gymnastIdSet = new Set(gymnasts.map((g: Doc<"gymnast">) => g._id));
-
-		const scores = await ctx.db
-			.query("score")
-			.withIndex("by_gymnast", (q: any) =>
-				q.in("gymnastId", Array.from(gymnastIdSet)),
-			)
-			.collect();
-
-		return scores;
+		return results.map((result) => ({
+			...result,
+			category: categories.find((cat) => cat._id === result.categoryId),
+		}));
 	},
 });
 
-// TODO: RResults by team
+// TODO: Results by team
 
 // Scores for verification
 export const scoresToVerify = query({
