@@ -44,9 +44,11 @@ export const getAssignedJudgesForCompetition = query({
 	args: {
 		competitionId: v.id("competition"),
 		alreadyInvited: v.boolean(),
+		time: v.number(),
 	},
 	handler: async (ctx, args) => {
 		const assignedJudgeIds = new Set<Id<"users">>();
+		const activeJudgeIds = new Set<Id<"users">>();
 
 		// Find all turnuses for the given competition
 		const competitionTurnuses = await ctx.db
@@ -54,20 +56,30 @@ export const getAssignedJudgesForCompetition = query({
 			.filter((q) => q.eq(q.field("competitionId"), args.competitionId))
 			.collect();
 
-		// Collect all judge panel IDs from these turnuses
-		const judgePanelIdsInCompetition = new Set<Id<"judgePanel">>();
+		// For each turnus, determine if it is active and collect all judge IDs
 		for (const turnus of competitionTurnuses) {
-			for (const panelId of turnus.judgePanelsId) {
-				judgePanelIdsInCompetition.add(panelId);
-			}
-		}
+			const turnusStartTimestamp = new Date(
+				`${turnus.date}T${turnus.startTime}:00Z`,
+			).getTime();
+			const turnusEndTimestamp = new Date(
+				`${turnus.date}T${turnus.endTime}:00Z`,
+			).getTime();
 
-		// For each judge panel ID, fetch the panel and collect judge IDs
-		for (const panelId of judgePanelIdsInCompetition) {
-			const judgePanel = await ctx.db.get(panelId);
-			if (judgePanel) {
-				for (const judgeId of judgePanel.judgesId) {
-					assignedJudgeIds.add(judgeId);
+			const isTurnusActive =
+				!Number.isNaN(turnusStartTimestamp) &&
+				!Number.isNaN(turnusEndTimestamp) &&
+				args.time >= turnusStartTimestamp &&
+				args.time <= turnusEndTimestamp;
+
+			for (const panelId of turnus.judgePanelsId) {
+				const judgePanel = await ctx.db.get(panelId);
+				if (judgePanel) {
+					for (const judgeId of judgePanel.judgesId) {
+						assignedJudgeIds.add(judgeId);
+						if (isTurnusActive) {
+							activeJudgeIds.add(judgeId);
+						}
+					}
 				}
 			}
 		}
@@ -79,7 +91,10 @@ export const getAssignedJudgesForCompetition = query({
 			if (judge) {
 				const invited = judge.invitedBy !== undefined;
 				if (invited === args.alreadyInvited) {
-					assignedJudges.push(judge);
+					assignedJudges.push({
+						...judge,
+						active: activeJudgeIds.has(judgeId),
+					});
 				}
 			}
 		}
