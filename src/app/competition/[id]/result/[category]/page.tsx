@@ -27,9 +27,9 @@ import {
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = React.use(params);
 
-	const [openCards, setOpenCards] = useState({});
+	const [openCards, setOpenCards] = useState<Record<number, boolean>>({});
 
-	const toggleCard = (cardIndex) => {
+	const toggleCard = (cardIndex: number) => {
 		setOpenCards((prevState) => ({
 			...prevState,
 			[cardIndex]: !prevState[cardIndex],
@@ -205,52 +205,77 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								</div>
 
 								<div className="space-y-3">
-									{result.results.map((gymnast, i) => (
-										<motion.div
-											key={gymnast?.rank ?? i}
-											initial={{ opacity: 0, x: 30 }}
-											animate={{ opacity: 1, x: 0 }}
-											transition={{ delay: i * 0.15 }}
-											className="flex items-center justify-between p-4 bg-gray-100 rounded-lg hover:shadow-md"
-										>
-											<div className="grid grid-cols-20 gap-4 w-full">
-												<p>OR.</p>
-												<p>{gymnast?.rank}</p>
-												<p className="font-semibold col-span-4">
-													{gymnast?.lastName} {gymnast?.firstName}
-												</p>
-												<p className="text-sm text-muted-foreground col-span-4">
-													{gymnast?.club}
-												</p>
-												<p className="text-sm text-muted-foreground">
-													{gymnast?.birthYear}
-												</p>
-												<p className="text-center col-start-15">
-													{gymnast.scores
-														.find((s) => s.apparatus === "AB")
-														?.average?.toFixed(2) || "0.00"}
-												</p>
-												<p>
-													{gymnast.scores
-														.find((s) => s.apparatus === "RE")
-														?.average?.toFixed(2) || "0.00"}
-												</p>
-												<p>
-													{gymnast.scores
-														.find((s) => s.apparatus === "ST")
-														?.average?.toFixed(2) || "0.00"}
-												</p>
-												<p>
-													{gymnast.scores
-														.find((s) => s.apparatus === "SOL")
-														?.average?.toFixed(2) || "0.00"}
-												</p>
-												<p className="text-xl font-bold text-primary col-span-2 col-start-19 text-right">
-													{gymnast.total.toFixed(2)}
-												</p>
-											</div>
-										</motion.div>
-									))}
+									{result.results.map(
+										(
+											gymnast: {
+												rank: number;
+												lastName: string;
+												firstName: string;
+												club: string;
+												birthYear: number;
+												scores: { apparatus: string; average?: number }[];
+												total: number;
+											},
+											i: number,
+										) => (
+											<motion.div
+												key={gymnast?.rank ?? i}
+												initial={{ opacity: 0, x: 30 }}
+												animate={{ opacity: 1, x: 0 }}
+												transition={{ delay: i * 0.15 }}
+												className="flex items-center justify-between p-4 bg-gray-100 rounded-lg hover:shadow-md"
+											>
+												<div className="grid grid-cols-20 gap-4 w-full">
+													<p>OR.</p>
+													<p>{gymnast?.rank}</p>
+													<p className="font-semibold col-span-4">
+														{gymnast?.lastName} {gymnast?.firstName}
+													</p>
+													<p className="text-sm text-muted-foreground col-span-4">
+														{gymnast?.club}
+													</p>
+													<p className="text-sm text-muted-foreground">
+														{gymnast?.birthYear}
+													</p>
+													<p className="text-center col-start-15">
+														{gymnast.scores
+															.find(
+																(s: { apparatus: string; average?: number }) =>
+																	s.apparatus === "AB",
+															)
+															?.average?.toFixed(2) || "0.00"}
+													</p>
+													<p>
+														{gymnast.scores
+															.find(
+																(s: { apparatus: string; average?: number }) =>
+																	s.apparatus === "RE",
+															)
+															?.average?.toFixed(2) || "0.00"}
+													</p>
+													<p>
+														{gymnast.scores
+															.find(
+																(s: { apparatus: string; average?: number }) =>
+																	s.apparatus === "ST",
+															)
+															?.average?.toFixed(2) || "0.00"}
+													</p>
+													<p>
+														{gymnast.scores
+															.find(
+																(s: { apparatus: string; average?: number }) =>
+																	s.apparatus === "SOL",
+															)
+															?.average?.toFixed(2) || "0.00"}
+													</p>
+													<p className="text-xl font-bold text-primary col-span-2 col-start-19 text-right">
+														{gymnast.total.toFixed(2)}
+													</p>
+												</div>
+											</motion.div>
+										),
+									)}
 								</div>
 							</CardContent>
 						)}

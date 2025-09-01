@@ -1,5 +1,4 @@
 import { v } from "convex/values";
-import { S } from "vitest/dist/chunks/config.d.D2ROskhv";
 import { api } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { type QueryCtx, query } from "./_generated/server";

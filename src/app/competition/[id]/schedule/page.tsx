@@ -98,8 +98,8 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								<div className="flex items-center space-x-4">
 									<div>
 										<Image
-											src={`/icons/icon_${result.apparatus.toLowerCase()}.svg`}
-											alt={result.apparatus}
+											src={`/icons/icon_${(result.apparatus ?? "default").toLowerCase()}.svg`}
+											alt={result.apparatus ?? "Appareil"}
 											width={30}
 											height={30}
 											className="inline-block mr-4"

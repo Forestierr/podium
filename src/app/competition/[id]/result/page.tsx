@@ -47,34 +47,44 @@ export default function Page({ params }: { params: { id: string } }) {
 				<CardHeader>
 					<div className="flex justify-between items-start">
 						<div>
-							<CardTitle className="text-xl">{competition.name}</CardTitle>
+							<CardTitle className="text-xl">
+								{competition?.name ?? ""}
+							</CardTitle>
 							<div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
 								<div className="flex items-center space-x-1">
 									<Calendar className="w-4 h-4" />
 									<span>
-										{new Date(competition.startDate).toLocaleDateString(
-											"fr-FR",
-											{
-												weekday: "long",
-												year: "numeric",
-												month: "long",
-												day: "numeric",
-											},
-										)}
+										{competition
+											? new Date(competition.startDate).toLocaleDateString(
+													"fr-FR",
+													{
+														weekday: "long",
+														year: "numeric",
+														month: "long",
+														day: "numeric",
+													},
+												)
+											: ""}
 									</span>
 								</div>
 								<div className="flex items-center space-x-1">
 									<MapPin className="w-4 h-4" />
-									<span>{competition.location}</span>
+									<span>{competition?.location ?? ""}</span>
 								</div>
 							</div>
 						</div>
 						<Badge
-							className={getStatusColor(
-								getStatus(competition.startDate, competition.endDate),
-							)}
+							className={
+								competition
+									? getStatusColor(
+											getStatus(competition.startDate, competition.endDate),
+										)
+									: getStatusColor("")
+							}
 						>
-							{getStatus(competition.startDate, competition.endDate)}
+							{competition
+								? getStatus(competition.startDate, competition.endDate)
+								: ""}
 						</Badge>
 					</div>
 					<CardContent className="" />
@@ -84,27 +94,31 @@ export default function Page({ params }: { params: { id: string } }) {
 				<CardHeader>
 					<CardTitle className="text-xl">Informations</CardTitle>
 					<CardContent className="pt-2">
-						<Button
-							className="mr-2 border"
-							disabled={
-								getStatus(competition.startDate, competition.endDate) !==
-								"En cours"
-							}
-						>
-							<Link href={`/competitions/${competition._id}/live`}>
-								Voir le live
-							</Link>
-						</Button>
-						<Button className="mr-2 border">
-							<Link href={`/competitions/${competition._id}/result`}>
-								Voir les résultats
-							</Link>
-						</Button>
-						<Button className="mr-2 border">
-							<Link href={`/competitions/${competition._id}/schedule`}>
-								Horaires
-							</Link>
-						</Button>
+						{competition && (
+							<>
+								<Button
+									className="mr-2 border"
+									disabled={
+										getStatus(competition.startDate, competition.endDate) !==
+										"En cours"
+									}
+								>
+									<Link href={`/competitions/${competition._id}/live`}>
+										Voir le live
+									</Link>
+								</Button>
+								<Button className="mr-2 border">
+									<Link href={`/competitions/${competition._id}/result`}>
+										Voir les résultats
+									</Link>
+								</Button>
+								<Button className="mr-2 border">
+									<Link href={`/competitions/${competition._id}/schedule`}>
+										Horaires
+									</Link>
+								</Button>
+							</>
+						)}
 					</CardContent>
 				</CardHeader>
 			</Card>

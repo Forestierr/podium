@@ -1,7 +1,6 @@
 import { v } from "convex/values";
-import { D } from "vitest/dist/chunks/reporters.d.BFLkQcL6";
 import type { Doc, Id } from "./_generated/dataModel";
-import { type QueryCtx, action, mutation, query } from "./_generated/server";
+import { type QueryCtx, query } from "./_generated/server";
 
 // TODO: Starting order of gymnasts for 1 apparatus (for judges)
 
