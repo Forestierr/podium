@@ -17,6 +17,10 @@ export default function Page({ params }: { params: Promise<{ competitions_id: st
 		competitionId: competitions_id as any,
 	});
 
+	const category = useQuery(api.category.getCategory, {
+		id: category_id as any,
+	});
+
 	const results = useQuery(api.results.categoryResults, {
 		competitionId: competitions_id as any,
 		categoryId: category_id as any,
@@ -30,7 +34,7 @@ export default function Page({ params }: { params: Promise<{ competitions_id: st
 			className="min-h-screen p-10 bg-gray-50 text-gray-900"
 		>
 			<h1 className="text-4xl font-bold mb-8 tracking-tight">
-				Résultats de la catégorie : {competition?.name}
+				Résultats de la catégorie : {category?.name}
 			</h1>
 
 			{!results ? (
