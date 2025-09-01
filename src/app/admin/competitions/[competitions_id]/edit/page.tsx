@@ -7,9 +7,9 @@ import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
 import { ScoreEditModal } from "~/components/ScoreEditModal";
 
-
+import type { Id } from "../../../../../../convex/_generated/dataModel";
 import { useQuery, useMutation } from "convex/react";
-import type { gymnastsWithScores, updateScore, validateAll } from "convex/server";
+import { api } from "../../../../../../convex/_generated/api";
 
 interface GymnastWithScore {
   id: string;
@@ -25,29 +25,38 @@ export default function CompetitionEditPage() {
   const { competitions_id } = useParams();
 
   //Query Convex pour récupérer les gymnastes
-  const gymnasts = useQuery<typeof gymnastsWithScores>(
-    "gymnastsWithScores",
-    { competitionId: competitions_id! }
-  );
+  const gymnasts = useQuery(api.competitions.gymnastsWithScores, {
+	competitionId: competitions_id as Id<"competition">,
+  });
 
   //Mutations Convex
-  const updateScoreMutation = useMutation<typeof updateScore>("updateScore");
-  const validateAllMutation = useMutation<typeof validateAll>("validateAll");
+  const updateScoreMutation = useMutation(api.competitions.updateScore);
+  const validateAllMutation = useMutation(api.competitions.validateAll);
 
   const [selectedGymnast, setSelectedGymnast] = useState<GymnastWithScore | null>(null);
 
   //Sauvegarder un score
-  const handleSaveScore = async (gymnastId: string, score1: number, score2: number) => {
-    const average = (score1 + score2) / 2;
-    await updateScoreMutation.mutateAsync({ gymnastId, score1, score2, average });
-    setSelectedGymnast(null);
+  const handleSaveScore = async (
+	scoreId: Id<"score">,
+	score1: number,
+	score2: number
+  ) => {
+	await updateScoreMutation({ scoreId, score1, score2 });
+	setSelectedGymnast(null);
   };
+  
+  
 
-  // 🔹 Valider tous les scores
+  //Valider tous les scores
   const handleValidateAll = async () => {
-    await validateAllMutation.mutateAsync({ competitionId: competitions_id! });
-    alert("Tous les résultats ont été validés !");
+	if (!competitions_id) return;
+  
+	await validateAllMutation({
+	  competitionId: competitions_id as Id<"competition">,
+	});
+	alert("Tous les résultats ont été validés !");
   };
+  
 
   return (
     <motion.div
