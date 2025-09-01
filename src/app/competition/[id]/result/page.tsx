@@ -8,8 +8,8 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
-export default function Page({ params }: { params: { id: string } }) {
-	const { id } = params;
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+	const { id } = React.use(params); 
 	const competition = useQuery(api.competitions.getCompetition, {
 		competitionId: id as any,
 	});
