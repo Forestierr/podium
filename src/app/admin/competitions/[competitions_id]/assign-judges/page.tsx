@@ -359,3 +359,23 @@ export default function AssignJudgesPage({
 		<AssignJudgesView competitionId={competitionId} userId={session.user.id} />
 	);
 }
+
+export default function AssignJudgesPage({
+	params,
+}: { params: Promise<{ competitions_id: string }> }) {
+	const { competitions_id } = React.use(params);
+	const competitionId = competitions_id as Id<"competition">;
+	const { data: session, status } = useSession();
+
+	if (status === "loading") {
+		return <p>Chargement de la session...</p>; // Or a loading spinner component
+	}
+
+	if (status === "unauthenticated" || !session?.user?.id) {
+		return <p>Accès refusé. Veuillez vous connecter.</p>;
+	}
+
+	return (
+		<AssignJudgesView competitionId={competitionId} userId={session.user.id} />
+	);
+}
