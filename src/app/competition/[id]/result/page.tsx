@@ -270,7 +270,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 															?.average?.toFixed(2) || "0.00"}
 													</p>
 													<p className="text-xl font-bold text-primary col-span-2 col-start-19 text-right">
-														{gymnast.total.toFixed(2)}
+														{gymnast.total?.toFixed(2)}
 													</p>
 												</div>
 											</motion.div>

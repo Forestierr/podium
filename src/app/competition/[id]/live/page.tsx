@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import Image from "next/image";
 import React, { useState } from "react";
 
+import type { Id } from "convex/_generated/dataModel";
 import { motion } from "framer-motion";
 import { RefreshCw } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
@@ -21,11 +22,11 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	const [limit, setLimit] = useState(20);
 
 	const competition = useQuery(api.competitions.getCompetition, {
-		competitionId: id as any,
+		competitionId: id as Id<"competition">,
 	});
 
 	const liveResults = useQuery(api.results.liveResults, {
-		competitionId: id as any,
+		competitionId: id as Id<"competition">,
 		numberOfResults: limit,
 	});
 

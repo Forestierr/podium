@@ -1,5 +1,4 @@
 import { v } from "convex/values";
-
 import { api } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
@@ -26,7 +25,9 @@ export const liveResults = query({
 	) => {
 		const turnusList = await ctx.db
 			.query("turnus")
-			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.withIndex("by_competition", (q: any) =>
+				q.eq("competitionId", competitionId),
+			)
 			.collect();
 
 		const judgePanelIds = turnusList.flatMap((t) => t.judgePanelsId);
@@ -133,6 +134,42 @@ export const availableResults = query({
 	},
 });
 
+export const allResults = query({
+	args: { competitionId: v.id("competition") },
+	handler: async (
+		ctx: QueryCtx,
+		{ competitionId }: { competitionId: Id<"competition"> },
+	) => {
+		// Get all available results for a competition
+		const available: unknown = await ctx.runQuery(
+			api.results.availableResults,
+			{ competitionId: competitionId },
+		);
+
+		// call categoryResults for each available result
+		const resultsByCategory = [];
+		for (const res of available as any[]) {
+			if (res.category?._id) {
+				const categoryResults: any = await ctx.runQuery(
+					api.results.categoryResults,
+					{
+						competitionId: competitionId as Id<"competition">,
+						categoryId: res.category._id as Id<"category">,
+					},
+				);
+				resultsByCategory.push({
+					category: res.category,
+					results: categoryResults,
+				});
+			}
+		}
+
+		console.log("Results by category:", resultsByCategory);
+
+		return resultsByCategory;
+	},
+});
+
 export const getResultByCategory = query({
 	args: {
 		competitionId: v.id("competition"),
@@ -186,12 +223,9 @@ export const categoryResults = query({
 			groups.push(...groupForTurnus);
 		}
 
-		const categoriesId = results.map((result) => result.categoryId);
-		const categories: Doc<"category">[] = [];
-		for (const id of categoriesId) {
-			const cat = await ctx.db.get(id);
-			if (cat) categories.push(cat);
-		}
+		const gymnastIds = groups.flatMap(
+			(group: Doc<"group">) => group.gymnastsId,
+		);
 
 		const gymnasts = (
 			await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
@@ -258,37 +292,84 @@ export const categoryResults = query({
 	},
 });
 
-export const allResults = query({
+export const results = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (
 		ctx: QueryCtx,
 		{ competitionId }: { competitionId: Id<"competition"> },
 	) => {
-		// Get all available results for a competition
-		const available: unknown = await ctx.runQuery(
-			api.results.availableResults,
-			{ competitionId: competitionId },
-		);
+		const results = await ctx.db
+			.query("result")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.filter((q) => q.eq(q.field("final"), true))
+			.collect();
 
-		// call categoryResults for each available result
-		const resultsByCategory = [];
-		for (const res of available as any[]) {
-			if (res.category?._id) {
-				const categoryResults: any = await ctx.runQuery(
-					api.results.categoryResults,
-					{
-						competitionId: competitionId as Id<"competition">,
-						categoryId: res.category._id as Id<"category">,
-					},
-				);
-				resultsByCategory.push({
-					category: res.category,
-					results: categoryResults,
-				});
-			}
+		const categoriesId = results.map((result) => result.categoryId);
+		const categories: Doc<"category">[] = [];
+		for (const id of categoriesId) {
+			const cat = await ctx.db.get(id);
+			if (cat) categories.push(cat);
 		}
 
-		return resultsByCategory;
+		return results.map((result) => ({
+			...result,
+			category: categories.find((cat) => cat._id === result.categoryId),
+		}));
+	},
+});
+
+export const validateCategoryResults = mutation({
+	args: {
+		competitionId: v.id("competition"),
+		categoryId: v.id("category"),
+	},
+	handler: async (
+		ctx: MutationCtx,
+		{
+			competitionId,
+			categoryId,
+		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
+	) => {
+		// Validate the results for the specified category in the competition
+		const results = await ctx.db
+			.query("result")
+			.withIndex("by_competition_and_category", (q) =>
+				q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+			)
+			.collect();
+
+		for (const result of results) {
+			await ctx.db.patch(result._id, { checked: true });
+		}
+
+		return results;
+	},
+});
+
+export const publishCategoryResults = mutation({
+	args: {
+		competitionId: v.id("competition"),
+		categoryId: v.id("category"),
+	},
+	handler: async (
+		ctx: MutationCtx,
+		{
+			competitionId,
+			categoryId,
+		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
+	) => {
+		const results = await ctx.db
+			.query("result")
+			.withIndex("by_competition_and_category", (q) =>
+				q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+			)
+			.collect();
+
+		for (const result of results) {
+			await ctx.db.patch(result._id, { final: true });
+		}
+
+		return results;
 	},
 });
 
@@ -309,9 +390,7 @@ export const scoresToVerify = query({
 	) => {
 		const turnusList = await ctx.db
 			.query("turnus")
-			.withIndex("by_competition", (q: any) =>
-				q.eq("competitionId", competitionId),
-			)
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
 		let groups: Doc<"group">[] = [];
@@ -333,16 +412,21 @@ export const scoresToVerify = query({
 			}
 		}
 
+		const gymnastIdSet = new Set(gymnasts.map((g: Doc<"gymnast">) => g._id));
+
 		let scores: Doc<"score">[] = [];
-		for (const gymnast of gymnasts) {
+		for (const gymnastId of gymnastIdSet) {
 			const gymnastScores = await ctx.db
 				.query("score")
-				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnast._id))
+				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
 				.collect();
 			scores = scores.concat(gymnastScores);
 		}
 
-		return scores;
+		const gymnastScores = scores.filter((score: Doc<"score">) =>
+			gymnasts.some((g: Doc<"gymnast">) => g._id === score.gymnastId),
+		);
+		return gymnastScores;
 	},
 });
 
