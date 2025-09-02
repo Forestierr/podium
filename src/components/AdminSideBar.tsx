@@ -2,13 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
+	CheckCircle2,
 	ChevronLeft,
 	ChevronRight,
-	Eye,
 	Medal,
 	Scale,
 	Settings,
-	Trophy,
 	UserCheck,
 	Users,
 } from "lucide-react";
@@ -60,14 +59,13 @@ export default function AdminSidebar({
 			getPath: () =>
 				competitionId ? `/admin/competitions/${competitionId}/result` : "#",
 		},
+
 		{
-			id: "results",
-			label: "Résultats",
-			icon: Eye,
+			id: "edit",
+			label: "Valider Résultats",
+			icon: CheckCircle2,
 			getPath: () =>
-				competitionId
-					? `/admin/competitions/${competitionId}/result/category/1`
-					: "#",
+				competitionId ? `/admin/competitions/${competitionId}/results` : "#",
 		},
 		{
 			id: "administration",
@@ -79,7 +77,10 @@ export default function AdminSidebar({
 
 	const handleNavigate = (getPath: () => string) => {
 		const path = getPath();
-		if (path !== "#") router.push(path);
+		if (path !== "#") {
+			router.push(path);
+			setSidebarOpen(false); // Close sidebar after navigation
+		}
 	};
 
 	return (
@@ -114,13 +115,17 @@ export default function AdminSidebar({
 								animate={{ opacity: 1 }}
 								transition={{ duration: 0.3 }}
 							>
-								{menuItems.map((item, i) => (
+								{menuItems.map((item) => (
 									<motion.button
 										key={item.id}
 										layout
 										onClick={() => handleNavigate(item.getPath)}
 										className={`flex items-center w-full p-4 rounded-xl transition-all duration-200
-                      ${currentPage === item.id ? "bg-white/20 shadow-lg" : "hover:bg-white/10"}
+                      ${
+												currentPage === item.id
+													? "bg-white/20 shadow-lg"
+													: "hover:bg-white/10"
+											}
                     `}
 										whileHover={{ scale: 1.03 }}
 									>

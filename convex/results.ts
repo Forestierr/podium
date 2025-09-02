@@ -1,7 +1,14 @@
 import { v } from "convex/values";
+
 import { api } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { type QueryCtx, query } from "./_generated/server";
+import {
+	type MutationCtx,
+	type QueryCtx,
+	action,
+	mutation,
+	query,
+} from "./_generated/server";
 
 // Live results : "20" (or with a select max ~50) last scores for a competition
 export const liveResults = query({
@@ -19,9 +26,7 @@ export const liveResults = query({
 	) => {
 		const turnusList = await ctx.db
 			.query("turnus")
-			.withIndex("by_competition", (q: any) =>
-				q.eq("competitionId", competitionId),
-			)
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
 		const judgePanelIds = turnusList.flatMap((t) => t.judgePanelsId);
@@ -128,6 +133,30 @@ export const availableResults = query({
 	},
 });
 
+export const getResultByCategory = query({
+	args: {
+		competitionId: v.id("competition"),
+		categoryId: v.id("category"),
+	},
+	handler: async (
+		ctx: QueryCtx,
+		{
+			competitionId,
+			categoryId,
+		}: {
+			competitionId: Id<"competition">;
+			categoryId: Id<"category">;
+		},
+	) => {
+		return await ctx.db
+			.query("result")
+			.withIndex("by_competition_and_category", (q) =>
+				q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+			)
+			.collect();
+	},
+});
+
 // Results by category : gymnasts of a category, the scores with total.
 export const categoryResults = query({
 	args: {
@@ -157,9 +186,12 @@ export const categoryResults = query({
 			groups.push(...groupForTurnus);
 		}
 
-		const gymnastIds = groups.flatMap(
-			(group: Doc<"group">) => group.gymnastsId,
-		);
+		const categoriesId = results.map((result) => result.categoryId);
+		const categories: Doc<"category">[] = [];
+		for (const id of categoriesId) {
+			const cat = await ctx.db.get(id);
+			if (cat) categories.push(cat);
+		}
 
 		const gymnasts = (
 			await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
@@ -260,7 +292,7 @@ export const allResults = query({
 	},
 });
 
-// TODO: RResults by team
+// TODO: Results by team
 
 // Scores for verification
 export const scoresToVerify = query({
@@ -330,7 +362,7 @@ export const gymnastScores = query({
 	) => {
 		const gymnaste = await ctx.db
 			.query("gymnast")
-			.withIndex("by_id", (q: any) => q.eq("_id", gymnastId))
+			.withIndex("by_id", (q) => q.eq("_id", gymnastId))
 			.first();
 
 		if (!gymnaste) {
