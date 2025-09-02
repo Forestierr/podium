@@ -11,7 +11,7 @@ export const createCategory = mutation({
 		ctx,
 		{
 			name,
-			sex
+			sex,
 		}: {
 			name: string;
 			sex: string;
@@ -19,40 +19,40 @@ export const createCategory = mutation({
 	) => {
 		const category = await ctx.db.insert("category", {
 			name,
-			sex
+			sex,
 		});
 		return category;
 	},
 });
 
 export const updateCategory = mutation({
-    args: {
+	args: {
 		id: v.id("category"),
-        name: v.string(),
-        sex: v.string(),
-    },
-    handler: async (ctx, { id, name, sex }) => {
+		name: v.string(),
+		sex: v.string(),
+	},
+	handler: async (ctx, { id, name, sex }) => {
 		const category = await ctx.db.patch(id, {
 			name,
-			sex
+			sex,
 		});
 		return category;
-    },
+	},
 });
 
 export const listCategory = query({
-    handler: async (ctx) => {
-        const categories = await ctx.db.query("category").collect();
-        return categories;
-    },
+	handler: async (ctx) => {
+		const categories = await ctx.db.query("category").collect();
+		return categories;
+	},
 });
 
 export const getCategory = query({
-    args: {
-        id: v.id("category"),
-    },
-    handler: async (ctx, { id }) => {
-        const category = await ctx.db.get(id);
-        return category;
-    },
+	args: {
+		id: v.id("category"),
+	},
+	handler: async (ctx, { id }) => {
+		const category = await ctx.db.get(id);
+		return category;
+	},
 });

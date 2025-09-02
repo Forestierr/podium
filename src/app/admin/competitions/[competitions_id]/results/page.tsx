@@ -1,15 +1,17 @@
 "use client";
 
-import React from "react";
 import { useQuery } from "convex/react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import React from "react";
 
 import { Card } from "~/components/ui/card";
 
 import { api } from "convex/_generated/api";
 
-export default function Page({ params }: { params: Promise<{ competitions_id: string }> }) {
+export default function Page({
+	params,
+}: { params: Promise<{ competitions_id: string }> }) {
 	const { competitions_id } = React.use(params);
 
 	const competition = useQuery(api.competitions.getCompetition, {
@@ -37,22 +39,32 @@ export default function Page({ params }: { params: Promise<{ competitions_id: st
 				<p>Aucun résultat trouvé</p>
 			) : (
 				<div>
-				{results.map((result) => (
-					<Link key={result._id} href={`/admin/competitions/${competitions_id}/results/category/${result.category?._id}`}>
-						<Card className="bg-white rounded shadow p-4 mb-4">
-							<div className="flex justify-between items-center">
-								{result.category?.name}
-								<div className="flex flex-col items-end">
-									<div className={`text-sm ${result.checked ? "text-green-500" : "text-red-500"}`}>{result.checked ? "Vérifié" : "Non vérifié"}</div>
-									<div className={`text-sm ${result.final ? "text-blue-500" : "text-gray-500"}`}>{result.final ? "Publié" : "Non publié"}</div>
+					{results.map((result) => (
+						<Link
+							key={result._id}
+							href={`/admin/competitions/${competitions_id}/results/category/${result.category?._id}`}
+						>
+							<Card className="bg-white rounded shadow p-4 mb-4">
+								<div className="flex justify-between items-center">
+									{result.category?.name}
+									<div className="flex flex-col items-end">
+										<div
+											className={`text-sm ${result.checked ? "text-green-500" : "text-red-500"}`}
+										>
+											{result.checked ? "Vérifié" : "Non vérifié"}
+										</div>
+										<div
+											className={`text-sm ${result.final ? "text-blue-500" : "text-gray-500"}`}
+										>
+											{result.final ? "Publié" : "Non publié"}
+										</div>
+									</div>
 								</div>
-							</div>
-						</Card>
-					</Link>
-				))}
+							</Card>
+						</Link>
+					))}
 				</div>
 			)}
-
 		</motion.div>
 	);
 }

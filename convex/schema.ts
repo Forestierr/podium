@@ -159,7 +159,9 @@ export default defineSchema({
 		competitionId: v.id("competition"),
 		checked: v.boolean(),
 		final: v.boolean(),
-	}).index("by_competition", ["competitionId"]),
+	})
+		.index("by_competition", ["competitionId"])
+		.index("by_competition_and_category", ["competitionId", "categoryId"]),
 
 	teamResult: defineTable({
 		teamId: v.id("team"),

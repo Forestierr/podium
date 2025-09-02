@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { useMutation } from "convex/react";
 import { api } from "convex/_generated/api";
+import { useMutation } from "convex/react";
+import { useState } from "react";
+import type { Id } from "convex/_generated/dataModel";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -29,9 +30,8 @@ interface GymnastWithScore {
 }
 
 function ResultStatus({ result, editable }: any) {
-	
 	const [selectedGymnast, setSelectedGymnast] =
-			useState<GymnastWithScore | null>(null);
+		useState<GymnastWithScore | null>(null);
 
 	const updateScoreMutation = useMutation(api.competitions.updateScore);
 
@@ -44,20 +44,28 @@ function ResultStatus({ result, editable }: any) {
 		setSelectedGymnast(null);
 	};
 
-
 	return (
 		<div className="flex justify-between items-center bg-white rounded shadow p-4 mb-4">
 			<div>
-				<h3 className="text-lg font-semibold">{result.gymnast.firstName} {result.gymnast.lastName}</h3>
+				<h3 className="text-lg font-semibold">
+					{result.gymnast.firstName} {result.gymnast.lastName}
+				</h3>
 				{result.scores.map((score: any) => (
 					<div key={score._id} className="flex">
-						<p>{score.apparatus} : {score.score1?.toFixed(2)} & {score.score2?.toFixed(2)} = </p>
+						<p>
+							{score.apparatus} : {score.score1?.toFixed(2)} &{" "}
+							{score.score2?.toFixed(2)} ={" "}
+						</p>
 						<p className="font-bold ml-1"> {score.average?.toFixed(2)}</p>
 					</div>
 				))}
 			</div>
 			{editable && (
-				<Button variant="outline" size="sm" onClick={() => setSelectedGymnast(result)}>
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() => setSelectedGymnast(result)}
+				>
 					Edit
 				</Button>
 			)}
@@ -68,7 +76,7 @@ function ResultStatus({ result, editable }: any) {
 					onSave={handleSaveScore}
 				/>
 			)}
-        </div>
+		</div>
 	);
 }
 

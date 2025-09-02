@@ -21,14 +21,18 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 		scores.map((score: any) => ({
 			score1: score.score1,
 			score2: score.score2,
-		}))
+		})),
 	);
 
-	const handleScoreChange = (index: number, field: "score1" | "score2", value: number) => {
+	const handleScoreChange = (
+		index: number,
+		field: "score1" | "score2",
+		value: number,
+	) => {
 		setEditedScores((prev: { score1: number; score2: number }[]) =>
 			prev.map((score, i) =>
-				i === index ? { ...score, [field]: value } : score
-			)
+				i === index ? { ...score, [field]: value } : score,
+			),
 		);
 	};
 
@@ -45,34 +49,44 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 				</DialogHeader>
 
 				<div className="space-y-4 mt-4">
-                    {scores.map((score: any, idx: number) => (
-                        <div key={score._id} className="border-b pb-4 mb-4">
-                            <p className="font-semibold mb-2">{score.apparatus}</p>
-                            <label htmlFor={`score1-${score._id}`} className="block text-sm font-medium text-gray-800">
-                                Score 1
-                            </label>
-                            <Input
-                                type="number"
-                                id={`score1-${score._id}`}
-                                value={editedScores[idx].score1}
-                                step={0.1}
-                                onChange={e => handleScoreChange(idx, "score1", Number(e.target.value))}
-                                className="mt-1 text-gray-900"
-                            />
-                            <label htmlFor={`score2-${score._id}`} className="block text-sm font-medium text-gray-800 mt-2">
-                                Score 2
-                            </label>
-                            <Input
-                                type="number"
-                                id={`score2-${score._id}`}
-                                value={editedScores[idx].score2}
-                                step={0.1}
-                                onChange={e => handleScoreChange(idx, "score2", Number(e.target.value))}
-                                className="mt-1 text-gray-900"
-                            />
-                        </div>
-                    ))}
-                </div>
+					{scores.map((score: any, idx: number) => (
+						<div key={score._id} className="border-b pb-4 mb-4">
+							<p className="font-semibold mb-2">{score.apparatus}</p>
+							<label
+								htmlFor={`score1-${score._id}`}
+								className="block text-sm font-medium text-gray-800"
+							>
+								Score 1
+							</label>
+							<Input
+								type="number"
+								id={`score1-${score._id}`}
+								value={editedScores[idx].score1}
+								step={0.1}
+								onChange={(e) =>
+									handleScoreChange(idx, "score1", Number(e.target.value))
+								}
+								className="mt-1 text-gray-900"
+							/>
+							<label
+								htmlFor={`score2-${score._id}`}
+								className="block text-sm font-medium text-gray-800 mt-2"
+							>
+								Score 2
+							</label>
+							<Input
+								type="number"
+								id={`score2-${score._id}`}
+								value={editedScores[idx].score2}
+								step={0.1}
+								onChange={(e) =>
+									handleScoreChange(idx, "score2", Number(e.target.value))
+								}
+								className="mt-1 text-gray-900"
+							/>
+						</div>
+					))}
+				</div>
 
 				<DialogFooter className="mt-6 flex justify-end space-x-3">
 					<Button
@@ -85,9 +99,13 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 					<Button
 						onClick={() => {
 							scores.forEach((score: any, idx: number) => {
-                                onSave(score._id, editedScores[idx].score1, editedScores[idx].score2);
-                            });
-                            onClose();
+								onSave(
+									score._id,
+									editedScores[idx].score1,
+									editedScores[idx].score2,
+								);
+							});
+							onClose();
 						}}
 						className="bg-blue-600 hover:bg-blue-700 text-white"
 					>
