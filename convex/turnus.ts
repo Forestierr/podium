@@ -63,7 +63,7 @@ export const listTurnus = query({
 	) => {
 		const turnus = await ctx.db
 			.query("turnus")
-			.filter((q: any) => q.eq(q.field("competitionId"), competitionId))
+			.filter((q) => q.eq(q.field("competitionId"), competitionId))
 			.collect();
 		return turnus;
 	},

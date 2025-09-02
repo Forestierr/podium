@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
+import type { Doc } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
 // Create competition
@@ -75,5 +76,125 @@ export const listCompetitions = query({
 	handler: async (ctx: QueryCtx) => {
 		const competitions = await ctx.db.query("competition").collect();
 		return competitions;
+	},
+});
+
+export const updateScore = mutation({
+	args: {
+		scoreId: v.id("score"),
+		score1: v.number(),
+		score2: v.number(),
+	},
+	handler: async (ctx, { scoreId, score1, score2 }) => {
+		const average = (score1 + score2) / 2;
+
+		await ctx.db.patch(scoreId, {
+			score1,
+			score2,
+			average,
+			validated: false,
+		});
+
+		return true;
+	},
+});
+
+// Score validation for all gymnast
+export const validateAll = mutation({
+	args: { competitionId: v.id("competition") },
+	handler: async (ctx, { competitionId }) => {
+		const turnusList = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		const groups: Doc<"group">[] = [];
+		for (const t of turnusList) {
+			const g = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", t._id))
+				.collect();
+			groups.push(...g);
+		}
+
+		const gymnastIds = groups.flatMap((g) => g.gymnastsId);
+
+		const scores: Doc<"score">[] = [];
+		for (const gid of gymnastIds) {
+			const s = await ctx.db
+				.query("score")
+				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gid))
+				.collect();
+			scores.push(...s);
+		}
+
+		for (const s of scores) {
+			await ctx.db.patch(s._id, { validated: true });
+		}
+
+		return true;
+	},
+});
+
+// Gymnast with scores
+export const gymnastsWithScores = query({
+	args: { competitionId: v.id("competition") },
+	handler: async (ctx, { competitionId }) => {
+		const turnusList = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		const groups: Doc<"group">[] = [];
+		for (const t of turnusList) {
+			const g = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", t._id))
+				.collect();
+			groups.push(...g);
+		}
+
+		const gymnastIds = groups.flatMap((g) => g.gymnastsId);
+
+		const gymnasts: Doc<"gymnast">[] = [];
+		for (const gid of gymnastIds) {
+			const g = await ctx.db
+				.query("gymnast")
+				.withIndex("by_id", (q) => q.eq("_id", gid))
+				.first();
+			if (g) gymnasts.push(g);
+		}
+
+		const categoryIds = gymnasts.map((g) => g.categoryId);
+
+		const allCategories = await ctx.db.query("category").collect();
+
+		const categories = allCategories.filter((cat) =>
+			categoryIds.includes(cat._id),
+		);
+
+		const scores: Doc<"score">[] = [];
+		for (const gid of gymnastIds) {
+			const s = await ctx.db
+				.query("score")
+				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gid))
+				.collect();
+			scores.push(...s);
+		}
+
+		return gymnasts.map((g) => {
+			const gScores = scores.filter((s) => s.gymnastId === g._id);
+			return {
+				id: g._id,
+				lastName: g.lastName,
+				firstName: g.firstName,
+				category: g.categoryId,
+				score1: gScores[0]?.score1 ?? 0,
+				score2: gScores[0]?.score2 ?? 0,
+				average: gScores[0]?.average ?? 0,
+				scoreId: gScores[0]?._id ?? null,
+				categories: categories.filter((cat) => cat._id === g.categoryId),
+			};
+		});
 	},
 });
