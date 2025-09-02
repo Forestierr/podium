@@ -1,9 +1,9 @@
 "use client";
 
 import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useState } from "react";
-import type { Id } from "convex/_generated/dataModel";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -50,7 +50,7 @@ function ResultStatus({ result, editable }: any) {
 				<h3 className="text-lg font-semibold">
 					{result.gymnast.firstName} {result.gymnast.lastName}
 				</h3>
-				{result.scores.map((score: any) => (
+				{result.scores.map((score: GymnastWithScore["scores"][number]) => (
 					<div key={score._id} className="flex">
 						<p>
 							{score.apparatus} : {score.score1?.toFixed(2)} &{" "}

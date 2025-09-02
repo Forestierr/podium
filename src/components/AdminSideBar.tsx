@@ -65,7 +65,7 @@ export default function AdminSidebar({
 			label: "Valider Résultats",
 			icon: CheckCircle2,
 			getPath: () =>
-				competitionId ? `/admin/competitions/${competitionId}/edit` : "#",
+				competitionId ? `/admin/competitions/${competitionId}/results` : "#",
 		},
 		{
 			id: "administration",

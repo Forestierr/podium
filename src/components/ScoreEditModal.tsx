@@ -98,13 +98,23 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 					</Button>
 					<Button
 						onClick={() => {
-							scores.forEach((score: any, idx: number) => {
-								onSave(
-									score._id,
-									editedScores[idx].score1,
-									editedScores[idx].score2,
-								);
-							});
+							scores.forEach(
+								(
+									score: {
+										_id: string;
+										score1: number;
+										score2: number;
+										apparatus: string;
+									},
+									idx: number,
+								) => {
+									onSave(
+										score._id,
+										editedScores[idx].score1,
+										editedScores[idx].score2,
+									);
+								},
+							);
 							onClose();
 						}}
 						className="bg-blue-600 hover:bg-blue-700 text-white"
