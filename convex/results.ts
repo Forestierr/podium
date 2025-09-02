@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { api } from "./_generated/api";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { type QueryCtx, query } from "./_generated/server";
 
 // Live results : "20" (or with a select max ~50) last scores for a competition
@@ -15,7 +15,7 @@ export const liveResults = query({
 		{
 			competitionId,
 			numberOfResults,
-		}: { competitionId: string; numberOfResults?: number },
+		}: { competitionId: Id<"competition">; numberOfResults?: number },
 	) => {
 		const turnusList = await ctx.db
 			.query("turnus")
@@ -106,14 +106,12 @@ export const availableResults = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (
 		ctx: QueryCtx,
-		{ competitionId }: { competitionId: string },
+		{ competitionId }: { competitionId: Id<"competition"> },
 	) => {
 		const results = await ctx.db
 			.query("result")
-			.withIndex("by_competition", (q: any) =>
-				q.eq("competitionId", competitionId),
-			)
-			.filter((q: any) => q.eq(q.field("final"), true))
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.filter((q) => q.eq(q.field("final"), true))
 			.collect();
 
 		return await Promise.all(
@@ -141,13 +139,11 @@ export const categoryResults = query({
 		{
 			competitionId,
 			categoryId,
-		}: { competitionId: string; categoryId: string },
+		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
 		const turnusList = await ctx.db
 			.query("turnus")
-			.withIndex("by_competition", (q: any) =>
-				q.eq("competitionId", competitionId),
-			)
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
 		const groups: Doc<"group">[] = [];
@@ -234,12 +230,12 @@ export const allResults = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (
 		ctx: QueryCtx,
-		{ competitionId }: { competitionId: string },
+		{ competitionId }: { competitionId: Id<"competition"> },
 	) => {
 		// Get all available results for a competition
 		const available: unknown = await ctx.runQuery(
 			api.results.availableResults,
-			{ competitionId: competitionId as any },
+			{ competitionId: competitionId },
 		);
 
 		// call categoryResults for each available result
@@ -249,8 +245,8 @@ export const allResults = query({
 				const categoryResults: any = await ctx.runQuery(
 					api.results.categoryResults,
 					{
-						competitionId: competitionId as any,
-						categoryId: res.category._id as any,
+						competitionId: competitionId as Id<"competition">,
+						categoryId: res.category._id as Id<"category">,
 					},
 				);
 				resultsByCategory.push({
@@ -279,7 +275,7 @@ export const scoresToVerify = query({
 		{
 			competitionId,
 			categoryId,
-		}: { competitionId: string; categoryId: string },
+		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
 		const turnusList = await ctx.db
 			.query("turnus")
@@ -288,42 +284,36 @@ export const scoresToVerify = query({
 			)
 			.collect();
 
-		const groups = await ctx.db
-			.query("group")
-			.withIndex("by_turnus", (q: any) =>
-				q.in(
-					"turnusId",
-					turnusList.map((t: Doc<"turnus">) => t._id),
-				),
-			)
-			.collect();
+		let groups: Doc<"group">[] = [];
+		for (const turnus of turnusList) {
+			const turnusGroups = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+				.collect();
+			groups = groups.concat(turnusGroups);
+		}
 
-		const gymnastIds = groups.flatMap(
-			(group: Doc<"group">) => group.gymnastsId,
-		);
+		// Récupère tous les gymnastes des groupes, filtrés par catégorie
+		const gymnasts: Doc<"gymnast">[] = [];
+		for (const group of groups) {
+			for (const gymnastId of group.gymnastsId) {
+				const gymnast = await ctx.db.get(gymnastId);
+				if (gymnast && gymnast.categoryId === categoryId) {
+					gymnasts.push(gymnast);
+				}
+			}
+		}
 
-		const gymnasts = await ctx.db
-			.query("gymnast")
-			.filter(
-				(q: any) =>
-					q.in(q.field("_id"), gymnastIds) &&
-					q.eq(q.field("categoryId"), categoryId),
-			)
-			.collect();
+		let scores: Doc<"score">[] = [];
+		for (const gymnast of gymnasts) {
+			const gymnastScores = await ctx.db
+				.query("score")
+				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnast._id))
+				.collect();
+			scores = scores.concat(gymnastScores);
+		}
 
-		const gymnastIdSet = new Set(gymnasts.map((g: Doc<"gymnast">) => g._id));
-
-		const scores = await ctx.db
-			.query("score")
-			.withIndex("by_gymnast", (q: any) =>
-				q.in("gymnastId", Array.from(gymnastIdSet)),
-			)
-			.collect();
-
-		const gymnastScores = scores.filter((score: Doc<"score">) =>
-			gymnasts.some((g: Doc<"gymnast">) => g._id === score.gymnastId),
-		);
-		return gymnastScores;
+		return scores;
 	},
 });
 
@@ -336,7 +326,10 @@ export const gymnastScores = query({
 
 	handler: async (
 		ctx: QueryCtx,
-		{ competitionId, gymnastId }: { competitionId: string; gymnastId: string },
+		{
+			competitionId,
+			gymnastId,
+		}: { competitionId: Id<"competition">; gymnastId: Id<"gymnast"> },
 	) => {
 		const gymnaste = await ctx.db
 			.query("gymnast")
@@ -349,7 +342,7 @@ export const gymnastScores = query({
 
 		const scores = await ctx.db
 			.query("score")
-			.filter((q: any) => q.eq(q.field("gymnastId"), gymnastId))
+			.filter((q) => q.eq(q.field("gymnastId"), gymnastId))
 			.collect();
 
 		// TODO: ???
