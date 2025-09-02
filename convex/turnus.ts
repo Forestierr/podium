@@ -1,13 +1,13 @@
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
 // Create a turnus
 export const createTurnus = mutation({
 	args: {
 		date: v.string(),
-		startTime: v.string(),
-		endTime: v.string(),
+		startTime: v.number(),
+		endTime: v.number(),
 		side: v.string(),
 		competitionId: v.id("competition"),
 		judgePanelsId: v.array(v.id("judgePanel")),
@@ -23,8 +23,8 @@ export const createTurnus = mutation({
 			judgePanelsId,
 		}: {
 			date: string;
-			startTime: string;
-			endTime: string;
+			startTime: number;
+			endTime: number;
 			side: string;
 			competitionId: Id<"competition">;
 			judgePanelsId: Id<"judgePanel">[];
@@ -66,5 +66,32 @@ export const listTurnus = query({
 			.filter((q: any) => q.eq(q.field("competitionId"), competitionId))
 			.collect();
 		return turnus;
+	},
+});
+
+export const getGymnastsForTurnus = query({
+	args: {
+		turnusId: v.id("turnus"),
+	},
+	handler: async (ctx, { turnusId }: { turnusId: Id<"turnus"> }) => {
+		// Find all groups for the given turnus
+		const groups = await ctx.db
+			.query("group")
+			.withIndex("by_turnus", (q) => q.eq("turnusId", turnusId))
+			.collect();
+
+		if (groups.length === 0) {
+			return [];
+		}
+
+		const gymnastIds = groups.flatMap((group) => group.gymnastsId);
+
+		const gymnasts = await Promise.all(
+			gymnastIds.map((gymnastId) => ctx.db.get(gymnastId)),
+		);
+
+		return gymnasts.filter(
+			(gymnast): gymnast is Doc<"gymnast"> => gymnast !== null,
+		);
 	},
 });
