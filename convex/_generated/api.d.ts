@@ -16,6 +16,7 @@ import type * as judge from "../judge.js";
 import type * as presence from "../presence.js";
 import type * as results from "../results.js";
 import type * as schedule from "../schedule.js";
+import type * as scores from "../scores.js";
 import type * as turnus from "../turnus.js";
 
 import type {
@@ -41,6 +42,7 @@ declare const fullApi: ApiFromModules<{
   presence: typeof presence;
   results: typeof results;
   schedule: typeof schedule;
+  scores: typeof scores;
   turnus: typeof turnus;
 }>;
 declare const fullApiWithMounts: typeof fullApi;

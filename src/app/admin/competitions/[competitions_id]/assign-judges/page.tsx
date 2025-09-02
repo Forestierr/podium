@@ -29,29 +29,14 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
 
+import { getEpochInLocalTime } from "~/lib/time";
+
 type JudgeWithStatus = Doc<"users"> & {
 	connected: boolean;
 };
 
 interface AddJudgeDialogProps {
 	competitionId: Id<"competition">;
-}
-
-function getEpochInLocalTime(): number {
-	const now = new Date();
-	const localEpochStart = new Date(
-		now.getFullYear(),
-		now.getMonth(),
-		now.getDate(),
-		now.getHours(),
-		now.getMinutes(),
-		now.getSeconds(),
-		now.getMilliseconds(),
-	);
-	const offset = new Date(1970, 0, 1).getTimezoneOffset() * 60 * 1000;
-	const localEpochMillis =
-		now.getTime() - new Date(1970, 0, 1).getTime() + offset;
-	return localEpochMillis;
 }
 
 function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
