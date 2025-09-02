@@ -256,8 +256,6 @@ export const allResults = query({
 			}
 		}
 
-		//console.log("All results by category:", resultsByCategory);
-
 		return resultsByCategory;
 	},
 });
@@ -293,7 +291,6 @@ export const scoresToVerify = query({
 			groups = groups.concat(turnusGroups);
 		}
 
-		// Récupère tous les gymnastes des groupes, filtrés par catégorie
 		const gymnasts: Doc<"gymnast">[] = [];
 		for (const group of groups) {
 			for (const gymnastId of group.gymnastsId) {

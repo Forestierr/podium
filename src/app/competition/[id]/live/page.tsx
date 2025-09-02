@@ -29,9 +29,6 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 		numberOfResults: limit,
 	});
 
-	// TODO: Connection simulation for demo purpose
-	const isConnected = true;
-
 	if (competition === undefined) {
 		return <div className="text-black">Loading...</div>;
 	}
@@ -82,9 +79,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 					<div className="space-y-3">
 						{!liveResults || liveResults.length === 0 ? (
 							<div className="text-center text-muted-foreground">
-								{isConnected
-									? "Aucun résultat disponible pour le moment."
-									: "Connectez-vous pour voir les résultats en temps réel."}
+								Aucun résultat disponible pour le moment.
 							</div>
 						) : null}
 						{liveResults?.map((result, index) => (

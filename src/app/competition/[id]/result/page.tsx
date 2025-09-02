@@ -70,14 +70,6 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 		competitionId: id as any,
 	});
 
-	/*
-	const categoryId = availableResults?.[0]?.category?._id;
-	const categoryResults = useQuery(api.results.categoryResults, categoryId ? {
-		competitionId: id as any,
-		categoryId,
-	} : "skip");
-	*/
-
 	const categoryResults = useQuery(api.results.allResults, {
 		competitionId: id as any,
 	});
