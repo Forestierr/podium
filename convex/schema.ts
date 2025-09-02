@@ -116,12 +116,14 @@ export default defineSchema({
 
 	turnus: defineTable({
 		date: v.string(),
-		startTime: v.string(),
-		endTime: v.string(),
+		startTime: v.number(),
+		endTime: v.number(),
 		side: v.string(),
 		competitionId: v.id("competition"),
 		judgePanelsId: v.array(v.id("judgePanel")),
-	}).index("by_competition", ["competitionId"]),
+	})
+		.index("by_competition", ["competitionId"])
+		.index("by_start_time", ["startTime"]),
 
 	group: defineTable({
 		apparatusStart: v.string(),

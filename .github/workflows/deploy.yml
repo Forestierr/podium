@@ -26,7 +26,7 @@ jobs:
           SHA_TAG=sha-${{ github.sha }}
           LATEST_TAG=latest
 
-          docker build -t $IMAGE:$SHA_TAG .
+          docker build --build-arg NEXT_PUBLIC_CONVEX_URL=${{ secrets.NEXT_PUBLIC_CONVEX_URL }} -t $IMAGE:$SHA_TAG .
           docker tag $IMAGE:$SHA_TAG $IMAGE:$LATEST_TAG
 
           docker push $IMAGE:$SHA_TAG

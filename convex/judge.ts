@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
 import { getViewerId } from "./auth";
@@ -40,6 +40,44 @@ export const listJudge = query({
 	},
 });
 
+export const getCurrentPanelForJudge = query({
+	args: {
+		judgeId: v.id("users"),
+		competitionId: v.id("competition"),
+		currentTime: v.number(),
+	},
+	handler: async (ctx, { judgeId, currentTime, competitionId }) => {
+		// Find all turnus entries that *could* be active at the given time
+		const potentialTurnus = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (t) => t.eq("competitionId", competitionId))
+			.filter((t) => t.lte(t.field("startTime"), currentTime))
+			.collect();
+
+		let currentPanel: Doc<"judgePanel"> | null = null;
+		let currentTurnus: Doc<"turnus"> | null = null;
+
+		for (const turnus of potentialTurnus) {
+			// Further filter these potential turnus entries to ensure they also
+			// end after or at currentTime
+			if (currentTime <= turnus.endTime) {
+				// For the active turnus, iterate through its judgePanelsId
+				for (const panelId of turnus.judgePanelsId) {
+					const judgePanel = await ctx.db.get(panelId);
+
+					if (judgePanel?.judgesId.includes(judgeId)) {
+						currentPanel = judgePanel;
+						currentTurnus = turnus;
+						break;
+					}
+				}
+			}
+		}
+
+		return { panelId: currentPanel, turnus: currentTurnus };
+	},
+});
+
 export const getAssignedJudgesForCompetition = query({
 	args: {
 		competitionId: v.id("competition"),
@@ -53,23 +91,18 @@ export const getAssignedJudgesForCompetition = query({
 		// Find all turnuses for the given competition
 		const competitionTurnuses = await ctx.db
 			.query("turnus")
-			.filter((q) => q.eq(q.field("competitionId"), args.competitionId))
+			.withIndex("by_competition", (q) =>
+				q.eq("competitionId", args.competitionId),
+			)
 			.collect();
 
 		// For each turnus, determine if it is active and collect all judge IDs
 		for (const turnus of competitionTurnuses) {
-			const turnusStartTimestamp = new Date(
-				`${turnus.date}T${turnus.startTime}:00Z`,
-			).getTime();
-			const turnusEndTimestamp = new Date(
-				`${turnus.date}T${turnus.endTime}:00Z`,
-			).getTime();
-
 			const isTurnusActive =
-				!Number.isNaN(turnusStartTimestamp) &&
-				!Number.isNaN(turnusEndTimestamp) &&
-				args.time >= turnusStartTimestamp &&
-				args.time <= turnusEndTimestamp;
+				!Number.isNaN(turnus.startTime) &&
+				!Number.isNaN(turnus.endTime) &&
+				args.time >= turnus.startTime &&
+				args.time <= turnus.endTime;
 
 			for (const panelId of turnus.judgePanelsId) {
 				const judgePanel = await ctx.db.get(panelId);
