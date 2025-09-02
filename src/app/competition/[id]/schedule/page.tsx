@@ -1,3 +1,119 @@
-export default function Page() {
-	return <></>;
+"use client";
+import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
+import { useQuery } from "convex/react";
+import React, { useState } from "react";
+
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+	const { id } = React.use(params);
+	const schedule = useQuery(api.schedule.schedule, {
+		competitionId: id as Id<"competition">,
+	});
+
+	if (schedule === undefined) {
+		return <div className="p-6 text-gray-500">Chargement...</div>;
+	}
+
+	if (schedule === null || schedule.length === 0) {
+		return <div className="p-6 text-red-500">Aucun planning trouvé.</div>;
+	}
+
+	return (
+		<div className="p-6">
+			<h1 className="text-3xl font-bold text-center mb-6">
+				{schedule[0]?.competition?.name || "Planning de la compétition"}
+			</h1>
+			<hr />
+			<h2 className="text-xl font-semibold text-center m-4">
+				{schedule[0]?.competition?.location || "Emplacement inconnu"} <br />
+				{schedule[0]?.competition?.startDate
+					? new Date(schedule[0].competition.startDate).toLocaleDateString(
+							"fr-CH",
+							{
+								day: "numeric",
+								month: "long",
+								year: "numeric",
+							},
+						)
+					: "Date inconnue"}{" "}
+				au{" "}
+				{schedule[0]?.competition?.endDate
+					? new Date(schedule[0].competition.endDate).toLocaleDateString(
+							"fr-CH",
+							{
+								day: "numeric",
+								month: "long",
+								year: "numeric",
+							},
+						)
+					: "Date inconnue"}
+			</h2>
+			<hr />
+
+			{schedule.map((turnus) => (
+				<div key={turnus._id} className="mb-10">
+					<h2 className="text-xl font-semibold mb-4">
+						Tournus –{" "}
+						{new Date(turnus.date).toLocaleDateString("fr-CH", {
+							weekday: "long",
+							day: "numeric",
+							month: "long",
+							year: "numeric",
+						})}
+					</h2>
+
+					<div className="overflow-x-auto rounded-lg shadow-md">
+						<table className="min-w-full border border-gray-300 text-sm">
+							<thead className="bg-green-800 text-white">
+								<tr>
+									<th className="px-3 py-2 border">Heure</th>
+									<th className="px-3 py-2 border">Catégorie</th>
+									<th className="px-3 py-2 border">Gymnastes</th>
+									<th className="px-3 py-2 border">Société</th>
+								</tr>
+							</thead>
+							<tbody>
+								{turnus.groups.map((group) => {
+									const gymnasts = group.gymnastsId
+										.map((id) => turnus.gymnasts.find((g) => g._id === id))
+										.filter(Boolean);
+									return (
+										<tr key={group._id} className="odd:bg-gray-50">
+											<td className="px-3 py-2 border text-center">
+												{turnus.startTime}
+											</td>
+											<td className="px-3 py-2 border text-center">
+												{group.apparatusCurrent}
+											</td>
+											<td className="px-3 py-2 border">
+												<ul>
+													{gymnasts.map((g) => (
+														<li key={g?._id}>
+															{g?.firstName} {g?.lastName} ({g?.birthYear})
+														</li>
+													))}
+												</ul>
+											</td>
+											<td className="px-3 py-2 border">
+												<ul>
+													{gymnasts.map((g) => {
+														const club = turnus.societies.find(
+															(s) => s._id === g?.clubId,
+														);
+														return (
+															<li key={g?._id}>{club ? club.name : "?"}</li>
+														);
+													})}
+												</ul>
+											</td>
+										</tr>
+									);
+								})}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			))}
+		</div>
+	);
 }

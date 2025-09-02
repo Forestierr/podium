@@ -104,7 +104,7 @@ export default function Page({
 				<div>
 					{results.map((result) => (
 						<ResultByCategory
-							key={result.gymnast._id}
+							key={result._id}
 							result={result}
 							editable={true}
 						/>

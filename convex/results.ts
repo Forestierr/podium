@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { api } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
 	type MutationCtx,
@@ -12,7 +13,7 @@ import {
 export const liveResults = query({
 	args: {
 		competitionId: v.id("competition"),
-		numberOfResults: v.number(),
+		numberOfResults: v.optional(v.number()),
 	},
 
 	handler: async (
@@ -24,45 +25,85 @@ export const liveResults = query({
 	) => {
 		const turnusList = await ctx.db
 			.query("turnus")
-			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.withIndex("by_competition", (q: any) =>
+				q.eq("competitionId", competitionId),
+			)
 			.collect();
 
-		const judgePanelIds: Id<"judgePanel">[] = turnusList.flatMap(
-			(turnus: Doc<"turnus">) => turnus.judgePanelsId as Id<"judgePanel">[],
+		const judgePanelIds = turnusList.flatMap((t) => t.judgePanelsId);
+
+		const judgePanels = await Promise.all(
+			judgePanelIds.map((id) => ctx.db.get(id)),
 		);
 
-		const judgePanels: Doc<"judgePanel">[] = [];
-		for (const id of judgePanelIds) {
-			const panel = await ctx.db.get(id);
-			if (panel) judgePanels.push(panel);
-		}
+		const panelIds = [
+			...new Set(judgePanels.filter((jp) => jp !== null).map((jp) => jp._id)),
+		];
 
-		const judgePanelIdSet = new Set(
-			judgePanels.map((jp: Doc<"judgePanel">) => jp._id),
-		);
+		let fetchScores: Doc<"score">[] = [];
 
-		let scores: Doc<"score">[] = [];
-		for (const judgePanelId of judgePanelIdSet) {
-			const panelScores = await ctx.db
+		for (const panelId of panelIds) {
+			const scoresForPanel = await ctx.db
 				.query("score")
-				.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", judgePanelId))
+				.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", panelId))
 				.collect();
-			scores = scores.concat(panelScores);
+
+			fetchScores = fetchScores.concat(scoresForPanel);
 		}
 
-		scores = scores
+		const scores = fetchScores
 			.sort((a, b) => b._creationTime - a._creationTime)
 			.slice(0, numberOfResults ?? 20);
 
-		console.log("Scores fetched:", scores);
-		console.log(
-			"Creation times:",
-			scores.map((s) => s._creationTime),
+		const gymnastIds = [...new Set(scores.map((s) => s.gymnastId))];
+		const gymnasts = await Promise.all(gymnastIds.map((id) => ctx.db.get(id)));
+		const gymnastMap = new Map(
+			gymnasts.filter((g) => g !== null).map((g) => [g?._id, g!]),
 		);
 
-		return scores
-			.sort((a, b) => b._creationTime - a._creationTime)
-			.slice(0, numberOfResults ?? 20);
+		const clubs: Doc<"club">[] = [];
+		for (const g of gymnasts) {
+			if (g?.clubId && !clubs.some((c) => c._id === g.clubId)) {
+				const club = await ctx.db.get(g.clubId);
+				if (club) {
+					clubs.push(club);
+				}
+			}
+		}
+		const clubMap = new Map(clubs.map((c) => [c._id, c]));
+
+		const categoryIds = [
+			...new Set(
+				gymnasts.filter((g) => g?.categoryId).map((g) => g?.categoryId),
+			),
+		];
+		const categories = await Promise.all(
+			categoryIds.map((id) => ctx.db.get(id!)),
+		);
+		const categoryMap = new Map(
+			categories.filter((c) => c !== null).map((c) => [c?._id, c!]),
+		);
+
+		return Promise.all(
+			scores.map(async (s) => {
+				const gymnast = await ctx.db.get(s.gymnastId);
+				const judgesPanel = await ctx.db.get(s.judgesPanelId);
+				const apparatus = judgesPanel?.apparatus;
+				const club = gymnast?.clubId
+					? (clubMap.get(gymnast.clubId)?.name ?? null)
+					: null;
+				const category = gymnast?.categoryId
+					? (categoryMap.get(gymnast.categoryId)?.name ?? null)
+					: null;
+				return {
+					...s,
+					gymnast,
+					apparatus,
+					club,
+					category,
+				};
+			}),
+		);
 	},
 });
 
@@ -79,7 +120,53 @@ export const availableResults = query({
 			.filter((q) => q.eq(q.field("final"), true))
 			.collect();
 
-		return results;
+		return await Promise.all(
+			results.map(async (result) => {
+				const category = result.categoryId
+					? await ctx.db.get(result.categoryId)
+					: null;
+				return {
+					...result,
+					category,
+				};
+			}),
+		);
+	},
+});
+
+export const allResults = query({
+	args: { competitionId: v.id("competition") },
+	handler: async (
+		ctx: QueryCtx,
+		{ competitionId }: { competitionId: Id<"competition"> },
+	) => {
+		// Get all available results for a competition
+		const available: unknown = await ctx.runQuery(
+			api.results.availableResults,
+			{ competitionId: competitionId },
+		);
+
+		// call categoryResults for each available result
+		const resultsByCategory = [];
+		for (const res of available as any[]) {
+			if (res.category?._id) {
+				const categoryResults: any = await ctx.runQuery(
+					api.results.categoryResults,
+					{
+						competitionId: competitionId as Id<"competition">,
+						categoryId: res.category._id as Id<"category">,
+					},
+				);
+				resultsByCategory.push({
+					category: res.category,
+					results: categoryResults,
+				});
+			}
+		}
+
+		console.log("Results by category:", resultsByCategory);
+
+		return resultsByCategory;
 	},
 });
 
@@ -125,63 +212,83 @@ export const categoryResults = query({
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		const judgePanelsId = turnusList.flatMap((turnus) => turnus.judgePanelsId);
-		const judgePanels: Doc<"judgePanel">[] = [];
-		for (const id of judgePanelsId) {
-			const panel = await ctx.db.get(id);
-			if (panel) judgePanels.push(panel);
-		}
+		const groups: Doc<"group">[] = [];
 
-		let groups: Doc<"group">[] = [];
 		for (const turnus of turnusList) {
-			const turnusGroups = await ctx.db
+			const groupForTurnus = await ctx.db
 				.query("group")
 				.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
 				.collect();
-			groups = groups.concat(turnusGroups);
+
+			groups.push(...groupForTurnus);
 		}
 
-		const gymnasts: Doc<"gymnast">[] = [];
-		for (const group of groups) {
-			for (const gymnastId of group.gymnastsId) {
-				const gymnast = await ctx.db.get(gymnastId);
-				if (gymnast && gymnast.categoryId === categoryId) {
-					gymnasts.push(gymnast);
+		const gymnastIds = groups.flatMap(
+			(group: Doc<"group">) => group.gymnastsId,
+		);
+
+		const gymnasts = (
+			await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
+		).filter((g) => g !== null && g.categoryId === categoryId);
+
+		const gymnastIdSet = new Set(
+			gymnasts.filter((g): g is Doc<"gymnast"> => g !== null).map((g) => g._id),
+		);
+
+		const clubs: Doc<"club">[] = [];
+
+		for (const g of gymnasts) {
+			if (g?.clubId && !clubs.some((c) => c._id === g.clubId)) {
+				const club = await ctx.db.get(g.clubId);
+				if (club) {
+					clubs.push(club);
 				}
 			}
 		}
+		const clubMap = new Map(clubs.map((c) => [c._id, c]));
 
 		let scores: Doc<"score">[] = [];
-		for (const gymnast of gymnasts) {
-			const gymnastScores = await ctx.db
+		for (const gymnastId of gymnastIdSet) {
+			const s = await ctx.db
 				.query("score")
-				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnast._id))
+				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
 				.collect();
-			scores = scores.concat(gymnastScores);
+			scores = scores.concat(s);
 		}
 
-		const result = [];
-		for (const gymnast of gymnasts) {
-			const gymnastScores = await ctx.db
-				.query("score")
-				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnast._id))
-				.collect();
+		const judgesPanelIds = [...new Set(scores.map((s) => s.judgesPanelId))];
+		const judgesPanels = await Promise.all(
+			judgesPanelIds.map((id) => ctx.db.get(id)),
+		);
+		const judgesPanelMap = new Map(
+			judgesPanels.filter((jp) => jp !== null).map((jp) => [jp?._id, jp!]),
+		);
 
-			const scoresWithApparatus = gymnastScores.map((score) => {
-				const panel = judgePanels.find((jp) => jp._id === score.judgesPanelId);
+		scores = scores.map((s) => ({
+			...s,
+			apparatus: judgesPanelMap.get(s.judgesPanelId)?.apparatus || null,
+		}));
+
+		const results = gymnasts
+			.filter((g): g is Doc<"gymnast"> => g !== null)
+			.map((g) => {
+				const gscores = scores.filter((s) => s.gymnastId === g._id);
+				const total = gscores.reduce((sum, s) => sum + (s.average ?? 0), 0);
+				const club = g.clubId ? (clubMap.get(g.clubId)?.name ?? null) : null;
 				return {
-					...score,
-					apparatus: panel ? panel.apparatus : null,
+					...g,
+					scores: gscores,
+					total,
+					club,
 				};
 			});
 
-			result.push({
-				gymnast,
-				scores: scoresWithApparatus,
-			});
-		}
+		results.sort((a, b) => b.total - a.total);
 
-		return result;
+		return results.map((g, i) => ({
+			...g,
+			rank: i + 1,
+		}));
 	},
 });
 

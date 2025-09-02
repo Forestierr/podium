@@ -1,0 +1,10 @@
+<svg width="82" height="82" viewBox="0 0 82 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="1.5" y="1.5" width="79" height="79" fill="white" stroke="black" stroke-width="3"/>
+<line x1="18" y1="74" x2="18" y2="18" stroke="black" stroke-width="2"/>
+<line x1="65" y1="74" x2="65" y2="18" stroke="black" stroke-width="2"/>
+<line x1="17" y1="17" x2="66" y2="17" stroke="black" stroke-width="2"/>
+<line x1="18.1818" y1="18.1717" x2="1.18175" y2="36.1717" stroke="black" stroke-width="0.5"/>
+<line x1="18.2261" y1="18.1068" x2="1.22606" y2="54.1068" stroke="black" stroke-width="0.5"/>
+<line y1="-0.25" x2="24.7588" y2="-0.25" transform="matrix(0.686624 0.727013 0.727013 -0.686624 65 18)" stroke="black" stroke-width="0.5"/>
+<line y1="-0.25" x2="39.8121" y2="-0.25" transform="matrix(0.427006 0.904249 0.904249 -0.427006 65 18)" stroke="black" stroke-width="0.5"/>
+</svg>
