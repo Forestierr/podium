@@ -14,7 +14,7 @@ import {
 	DialogTrigger,
 } from "./ui/dialog";
 
-export function Header() {
+export function Header({ children }: { children?: React.ReactNode }) {
 	const [showLogin, setShowLogin] = useState(false);
 	const { status } = useSession(); // Get session status
 
@@ -49,18 +49,7 @@ export function Header() {
 
 						{/* Nav sections */}
 						<nav className="hidden md:flex items-center space-x-8">
-							{["fonctionnalites", "démo", "prix", "FAQ", "contact"].map(
-								(sec) => (
-									<button
-										type="button"
-										key={sec}
-										onClick={() => scrollToSection(sec)}
-										className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
-									>
-										{sec.charAt(0).toUpperCase() + sec.slice(1)}
-									</button>
-								),
-							)}
+							{children}
 						</nav>
 
 						{/* Boutons */}
@@ -87,16 +76,6 @@ export function Header() {
 									Déconnexion
 								</Button>
 							)}
-							<Button
-								className="bg-purple-600 text-white hover:bg-purple-700 transition-colors"
-								onClick={() =>
-									alert(
-										"Démarrage de l'essai gratuit - Fonctionnalité de démonstration",
-									)
-								}
-							>
-								Essai gratuit
-							</Button>
 						</div>
 					</div>
 				</div>

@@ -15,7 +15,6 @@ export function DemoSection() {
 		<section id="demo" className="py-20 bg-gradient-to-b from-gray-50 to-white">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<div className="grid lg:grid-cols-2 gap-12 items-center">
-					{/* Texte */}
 					<div className="order-2 lg:order-1">
 						<span className="inline-block text-sm font-semibold tracking-wide text-blue-600 uppercase mb-3">
 							Pour les juges
