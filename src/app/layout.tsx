@@ -50,7 +50,7 @@ export default async function RootLayout({
 				<ConvexClientProvider session={session}>
 					<Toaster />
 					{/* Main content */}
-					<main className="p-8 bg-white min-h-screen">{children}</main>
+					<main className="bg-white min-h-screen">{children}</main>
 				</ConvexClientProvider>
 			</body>
 		</html>

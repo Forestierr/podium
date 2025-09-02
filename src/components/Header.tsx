@@ -48,7 +48,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 						</div>
 
 						{/* Nav sections */}
-						<nav className="hidden md:flex items-center space-x-8">
+						<nav className="hidden md:flex items-center space-x-6">
 							{children}
 						</nav>
 
