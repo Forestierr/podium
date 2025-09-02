@@ -1,5 +1,7 @@
 "use client";
 
+import { api } from "convex/_generated/api";
+import { useQuery } from "convex/react";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -34,6 +36,8 @@ export default function AdminCompetitionsPage() {
 		router.push("/admin/competitions/new/");
 	};
 
+	const competitions = useQuery(api.competitions.listCompetitions);
+
 	return (
 		<motion.div
 			initial={{ opacity: 0 }}
@@ -46,36 +50,46 @@ export default function AdminCompetitionsPage() {
 			</h1>
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-				{mockCompetitions.map((competition, i) => (
-					<motion.div
-						key={competition.id}
-						initial={{ opacity: 0, y: 30 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ delay: i * 0.1 }}
-					>
-						<Card
-							className="cursor-pointer rounded-2xl shadow-2xl hover:shadow-purple-300/50 transition-transform transform hover:-translate-y-2 bg-gradient-to-br from-purple-500 to-purple-700 text-white"
-							onClick={() => handleSelectCompetition(competition.id)}
+				{competitions === undefined ? (
+					<p className="col-span-full text-center text-gray-600">
+						Chargement des compétitions...
+					</p>
+				) : competitions.length === 0 ? (
+					<p className="col-span-full text-center text-gray-600">
+						Aucune compétition trouvée.
+					</p>
+				) : (
+					competitions.map((competition, i) => (
+						<motion.div
+							key={competition._id}
+							initial={{ opacity: 0, y: 30 }}
+							animate={{ opacity: 1, y: 0 }}
+							transition={{ delay: i * 0.1 }}
 						>
-							<CardHeader className="p-6">
-								<CardTitle className="text-xl font-bold">
-									{competition.name}
-								</CardTitle>
-							</CardHeader>
-							<CardContent className="p-6 space-y-2">
-								<p className="text-purple-100 font-medium">
-									📅 {competition.date}
-								</p>
-								<p className="text-purple-100 font-medium">
-									📍 {competition.location}
-								</p>
-							</CardContent>
-						</Card>
-					</motion.div>
-				))}
+							<Card
+								className="cursor-pointer rounded-2xl shadow-2xl hover:shadow-purple-300/50 transition-transform transform hover:-translate-y-2 bg-gradient-to-br from-purple-500 to-purple-700 text-white"
+								onClick={() => handleSelectCompetition(competition._id)}
+							>
+								<CardHeader className="p-6">
+									<CardTitle className="text-xl font-bold">
+										{competition.name}
+									</CardTitle>
+								</CardHeader>
+								<CardContent className="p-6 space-y-2">
+									<p className="text-purple-100 font-medium">
+										📅 {competition.startDate}
+									</p>
+									<p className="text-purple-100 font-medium">
+										📍 {competition.location}
+									</p>
+								</CardContent>
+							</Card>
+						</motion.div>
+					))
+				)}
 			</div>
 
-			{/* Bouton Créer une compétition en bas */}
+			{/* Create competition */}
 			<div className="flex justify-center mt-12">
 				<motion.button
 					onClick={handleCreateCompetition}
