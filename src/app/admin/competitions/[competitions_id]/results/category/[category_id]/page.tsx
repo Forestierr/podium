@@ -10,6 +10,7 @@ import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 
 import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
 
 export default function Page({
 	params,
@@ -17,16 +18,16 @@ export default function Page({
 	const { competitions_id, category_id } = React.use(params);
 
 	const competition = useQuery(api.competitions.getCompetition, {
-		competitionId: competitions_id as any,
+		competitionId: competitions_id as Id<"competition">,
 	});
 
 	const category = useQuery(api.category.getCategory, {
-		id: category_id as any,
+		id: category_id as Id<"category">,
 	});
 
 	const results = useQuery(api.results.categoryResults, {
-		competitionId: competitions_id as any,
-		categoryId: category_id as any,
+		competitionId: competitions_id as Id<"competition">,
+		categoryId: category_id as Id<"category">,
 	});
 
 	const validateCategoryResults = useMutation(
@@ -35,8 +36,8 @@ export default function Page({
 
 	const validateResults = async () => {
 		await validateCategoryResults({
-			competitionId: competitions_id as any,
-			categoryId: category_id as any,
+			competitionId: competitions_id as Id<"competition">,
+			categoryId: category_id as Id<"category">,
 		});
 	};
 
@@ -46,14 +47,14 @@ export default function Page({
 
 	const publishResults = async () => {
 		await publishCategoryResults({
-			competitionId: competitions_id as any,
-			categoryId: category_id as any,
+			competitionId: competitions_id as Id<"competition">,
+			categoryId: category_id as Id<"category">,
 		});
 	};
 
 	const resultsByCategory = useQuery(api.results.getResultByCategory, {
-		competitionId: competitions_id as any,
-		categoryId: category_id as any,
+		competitionId: competitions_id as Id<"competition">,
+		categoryId: category_id as Id<"category">,
 	});
 
 	const allResultsChecked = resultsByCategory?.every(

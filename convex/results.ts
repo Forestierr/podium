@@ -50,7 +50,6 @@ export const liveResults = query({
 			scores = scores.concat(panelScores);
 		}
 
-		// Limite au nombre de résultats demandé
 		scores = scores
 			.sort((a, b) => b._creationTime - a._creationTime)
 			.slice(0, numberOfResults ?? 20);
@@ -121,7 +120,6 @@ export const categoryResults = query({
 			categoryId,
 		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
-		// Récupère tous les turnus de la compétition
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
@@ -134,7 +132,6 @@ export const categoryResults = query({
 			if (panel) judgePanels.push(panel);
 		}
 
-		// Récupère tous les groupes liés à ces turnus
 		let groups: Doc<"group">[] = [];
 		for (const turnus of turnusList) {
 			const turnusGroups = await ctx.db
@@ -144,7 +141,6 @@ export const categoryResults = query({
 			groups = groups.concat(turnusGroups);
 		}
 
-		// Récupère tous les gymnastes des groupes, filtrés par catégorie
 		const gymnasts: Doc<"gymnast">[] = [];
 		for (const group of groups) {
 			for (const gymnastId of group.gymnastsId) {
@@ -155,7 +151,6 @@ export const categoryResults = query({
 			}
 		}
 
-		// Récupère tous les scores des gymnastes trouvés
 		let scores: Doc<"score">[] = [];
 		for (const gymnast of gymnasts) {
 			const gymnastScores = await ctx.db
@@ -256,7 +251,6 @@ export const publishCategoryResults = mutation({
 			categoryId,
 		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
-		// Publish the results for the specified category in the competition
 		const results = await ctx.db
 			.query("result")
 			.withIndex("by_competition_and_category", (q) =>
@@ -292,7 +286,6 @@ export const scoresToVerify = query({
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		// Récupère tous les groupes liés aux turnus
 		let groups: Doc<"group">[] = [];
 		for (const turnus of turnusList) {
 			const turnusGroups = await ctx.db
@@ -302,7 +295,6 @@ export const scoresToVerify = query({
 			groups = groups.concat(turnusGroups);
 		}
 
-		// Récupère tous les gymnastes des groupes, filtrés par catégorie
 		const gymnasts: Doc<"gymnast">[] = [];
 		for (const group of groups) {
 			for (const gymnastId of group.gymnastsId) {

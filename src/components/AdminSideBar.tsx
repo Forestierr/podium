@@ -79,7 +79,7 @@ export default function AdminSidebar({
 		const path = getPath();
 		if (path !== "#") {
 			router.push(path);
-			setSidebarOpen(false); // 🆕 Fermer la sidebar après navigation
+			setSidebarOpen(false); // Close sidebar after navigation
 		}
 	};
 

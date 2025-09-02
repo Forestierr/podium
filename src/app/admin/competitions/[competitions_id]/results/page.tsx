@@ -8,6 +8,7 @@ import React from "react";
 import { Card } from "~/components/ui/card";
 
 import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
 
 export default function Page({
 	params,
@@ -15,11 +16,11 @@ export default function Page({
 	const { competitions_id } = React.use(params);
 
 	const competition = useQuery(api.competitions.getCompetition, {
-		competitionId: competitions_id as any,
+		competitionId: competitions_id as Id<"competition">,
 	});
 
 	const results = useQuery(api.results.results, {
-		competitionId: competitions_id as any,
+		competitionId: competitions_id as Id<"competition">,
 	});
 
 	return (
