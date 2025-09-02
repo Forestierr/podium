@@ -2,11 +2,9 @@ import "~/app/globals.css";
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { redirect } from "next/navigation";
 import type React from "react";
 
 import ConvexClientProvider from "~/components/ConvexClientProvider";
-import { Button } from "~/components/ui/button";
 import { Toaster } from "~/components/ui/sonner";
 
 import { auth } from "~/server/auth";
@@ -53,11 +51,6 @@ export default async function RootLayout({
 					<Toaster />
 					{/* Main content */}
 					<main className="p-8 bg-white min-h-screen">{children}</main>
-
-					{/* Footer global minimaliste */}
-					<footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
-						© 2025 Podium
-					</footer>
 				</ConvexClientProvider>
 			</body>
 		</html>
