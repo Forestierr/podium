@@ -81,9 +81,9 @@ const steps = [
 export function FeaturesSection() {
 	return (
 		<div className="relative">
-			{/* Section Fonctionnalités */}
+			{/* Features section */}
 			<section
-				id="fonctionnalites"
+				id="features"
 				className="py-20 bg-gradient-to-b from-gray-50 via-white to-gray-50 relative"
 			>
 				<div className="absolute inset-0 bg-grid-gray-100/50 [mask-image:linear-gradient(to_bottom,white,transparent)] pointer-events-none" />
@@ -132,7 +132,7 @@ export function FeaturesSection() {
 				</div>
 			</section>
 
-			{/* Section Comment ça marche */}
+			{/* FAQ section */}
 			<section id="comment-ca-marche" className="py-20 bg-white relative">
 				<div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div className="text-center mb-16">

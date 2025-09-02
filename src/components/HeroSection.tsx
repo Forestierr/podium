@@ -6,7 +6,7 @@ import { Button } from "./ui/button";
 export function HeroSection() {
 	return (
 		<section className="bg-gradient-to-br from-blue-50 via-white to-purple-50 py-20 lg:py-32 relative overflow-hidden">
-			{/* Background pulsé subtil */}
+			{/* Subtile pulsed background */}
 			<div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow" />
 			<div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow" />
 

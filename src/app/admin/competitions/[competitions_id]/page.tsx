@@ -1,11 +1,15 @@
 // CompetitionDashboardPage.tsx
 "use client";
 
+import { useQuery } from "convex/react";
 import { motion } from "framer-motion";
 import { Eye, Scale, Settings, UserCheck, Users } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+
+import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
 
 export default function CompetitionDashboardPage() {
 	const router = useRouter();
@@ -23,6 +27,9 @@ export default function CompetitionDashboardPage() {
 	}
 
 	const competitionId: string = competitionIdParam;
+	const competition = useQuery(api.competitions.getCompetition, {
+		competitionId: competitionId as Id<"competition">,
+	});
 
 	const competitionSections = [
 		{
@@ -73,7 +80,7 @@ export default function CompetitionDashboardPage() {
 			transition={{ duration: 0.5, ease: "easeInOut" }}
 		>
 			<h1 className="text-3xl font-bold mb-6 text-gray-800">
-				Tableau de bord - Compétition {competitionId}
+				Tableau de bord - Compétition {competition?.name}
 			</h1>
 
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">

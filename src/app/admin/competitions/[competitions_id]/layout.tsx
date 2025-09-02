@@ -1,8 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import React from "react";
-import AdminSidebar from "~/components/AdminSideBar";
+
+import { motion } from "framer-motion";
+import {
+	CheckCircle2,
+	Medal,
+	Scale,
+	Settings,
+	UserCheck,
+	Users,
+} from "lucide-react";
+
+import { Footer } from "~/components/Footer";
+import { Header } from "~/components/Header";
 
 interface CompetitionLayoutProps {
 	children: React.ReactNode;
@@ -13,23 +25,103 @@ export default function CompetitionLayout({
 	children,
 	params,
 }: CompetitionLayoutProps) {
-	const [sidebarOpen, setSidebarOpen] = useState(true);
 	const { competitions_id } = React.use(params);
 
-	return (
-		<div className="flex min-h-screen bg-gray-50 relative overflow-hidden">
-			{/* Sidebar */}
-			<AdminSidebar
-				currentPage="dashboard"
-				competitionId={competitions_id}
-				sidebarOpen={sidebarOpen}
-				setSidebarOpen={setSidebarOpen}
-			/>
+	const menuItems = [
+		{
+			id: "competitions",
+			label: "Compétitions",
+			icon: Medal,
+			getPath: () => "/admin/competitions",
+		},
+		{
+			id: "gymnasts",
+			label: "Gymnastes",
+			icon: Users,
+			getPath: () =>
+				competitions_id
+					? `/admin/competitions/${competitions_id}/athletes`
+					: "#",
+		},
+		{
+			id: "judges",
+			label: "Juges",
+			icon: UserCheck,
+			getPath: () =>
+				competitions_id
+					? `/admin/competitions/${competitions_id}/assign-judges`
+					: "#",
+		},
+		{
+			id: "scoring",
+			label: "Notation",
+			icon: Scale,
+			getPath: () =>
+				competitions_id ? `/admin/competitions/${competitions_id}/result` : "#",
+		},
 
-			{/* Main content */}
-			<main className="flex-1 p-8 transition-all duration-500 ease-in-out">
-				<div className="w-full max-w-7xl">{children}</div>
-			</main>
+		{
+			id: "edit",
+			label: "Résultats",
+			icon: CheckCircle2,
+			getPath: () =>
+				competitions_id
+					? `/admin/competitions/${competitions_id}/results`
+					: "#",
+		},
+		{
+			id: "administration",
+			label: "Administration",
+			icon: Settings,
+			getPath: () => "#",
+		},
+	];
+
+	const router = useRouter();
+	const pathname = usePathname();
+
+	const handleNavigate = (getPath: () => string) => {
+		const path = getPath();
+		if (path !== "#") {
+			router.push(path);
+		}
+	};
+
+	const getCurrentPageId = () => {
+		// This uses 'pathname' to identify the current page
+		if (pathname.endsWith("/athletes")) return "gymnasts";
+		if (pathname.endsWith("/assign-judges")) return "judges";
+		if (pathname.endsWith("/result")) return "scoring";
+		if (pathname.endsWith("/results")) return "edit";
+		return "";
+	};
+
+	const currentPage = getCurrentPageId();
+
+	return (
+		<div className="min-h-screen bg-white">
+			<Header>
+				{menuItems.map((item) => (
+					<motion.button
+						key={item.id}
+						layout
+						onClick={() => handleNavigate(item.getPath)}
+						className={`flex items-center w-full py-2 px-3 rounded-xl transition-all duration-200
+                      ${
+												currentPage === item.id
+													? "bg-black/20 shadow-lg"
+													: "hover:bg-black/10"
+											}
+                    `}
+						whileHover={{ scale: 1.03 }}
+					>
+						<item.icon className="w-4 h-4 text-black" />
+						<span className="ml-3 text-black font-medium">{item.label}</span>
+					</motion.button>
+				))}
+			</Header>
+			<main>{children}</main>
+			<Footer />
 		</div>
 	);
 }

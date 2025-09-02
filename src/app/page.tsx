@@ -8,9 +8,34 @@ import { HeroSection } from "~/components/HeroSection";
 import { PricingSection } from "~/components/PricingSection";
 
 export default function App() {
+	const scrollToSection = (id: string) => {
+		const el = document.getElementById(id);
+		if (el) {
+			el.scrollIntoView({ behavior: "smooth" });
+		}
+	};
+
+	const sectionNamesMap: { [key: string]: string } = {
+		features: "Fonctionnalités",
+		price: "Prix",
+		faq: "FAQ",
+		contact: "Contact",
+	};
+
 	return (
 		<div className="min-h-screen bg-white">
-			<Header />
+			<Header>
+				{["features", "price", "faq", "contact"].map((sec) => (
+					<button
+						type="button"
+						key={sec}
+						onClick={() => scrollToSection(sec)}
+						className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
+					>
+						{sectionNamesMap[sec]}
+					</button>
+				))}
+			</Header>
 			<main>
 				<HeroSection />
 				<FeaturesSection />
