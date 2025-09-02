@@ -99,17 +99,15 @@ export const updateScore = mutation({
 	},
 });
 
-// ---Validate all scores for a competition ---
+// Score validation for all gymnast
 export const validateAll = mutation({
 	args: { competitionId: v.id("competition") },
 	handler: async (ctx, { competitionId }) => {
-		// Récupérer tous les turnus de la compétition
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		// Récupérer tous les groupes associés
 		const groups: Doc<"group">[] = [];
 		for (const t of turnusList) {
 			const g = await ctx.db
@@ -119,10 +117,8 @@ export const validateAll = mutation({
 			groups.push(...g);
 		}
 
-		// Récupérer tous les gymnastIds
 		const gymnastIds = groups.flatMap((g) => g.gymnastsId);
 
-		// Récupérer tous les scores correspondants
 		const scores: Doc<"score">[] = [];
 		for (const gid of gymnastIds) {
 			const s = await ctx.db
@@ -132,7 +128,6 @@ export const validateAll = mutation({
 			scores.push(...s);
 		}
 
-		// Marquer tous les scores comme validés
 		for (const s of scores) {
 			await ctx.db.patch(s._id, { validated: true });
 		}
@@ -141,7 +136,7 @@ export const validateAll = mutation({
 	},
 });
 
-// ---Gymnasts with scores for a competition ---
+// Gymnast with scores
 export const gymnastsWithScores = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (ctx, { competitionId }) => {
@@ -150,7 +145,6 @@ export const gymnastsWithScores = query({
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		// Récupérer tous les groupes
 		const groups: Doc<"group">[] = [];
 		for (const t of turnusList) {
 			const g = await ctx.db
@@ -162,7 +156,6 @@ export const gymnastsWithScores = query({
 
 		const gymnastIds = groups.flatMap((g) => g.gymnastsId);
 
-		// Récupérer les gymnastes
 		const gymnasts: Doc<"gymnast">[] = [];
 		for (const gid of gymnastIds) {
 			const g = await ctx.db
@@ -180,7 +173,6 @@ export const gymnastsWithScores = query({
 			categoryIds.includes(cat._id),
 		);
 
-		// Récupérer les scores
 		const scores: Doc<"score">[] = [];
 		for (const gid of gymnastIds) {
 			const s = await ctx.db
@@ -190,7 +182,6 @@ export const gymnastsWithScores = query({
 			scores.push(...s);
 		}
 
-		// Fusionner gymnastes et scores
 		return gymnasts.map((g) => {
 			const gScores = scores.filter((s) => s.gymnastId === g._id);
 			return {
