@@ -1,12 +1,13 @@
 "use client";
 import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import React, { useState } from "react";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = React.use(params);
 	const schedule = useQuery(api.schedule.schedule, {
-		competitionId: id as any,
+		competitionId: id as Id<"competition">,
 	});
 
 	if (schedule === undefined) {
@@ -24,7 +25,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 			</h1>
 			<hr />
 			<h2 className="text-xl font-semibold text-center m-4">
-				{schedule[0]?.competition?.location || "Unknown Location"} <br />
+				{schedule[0]?.competition?.location || "Emplacement inconnu"} <br />
 				{schedule[0]?.competition?.startDate
 					? new Date(schedule[0].competition.startDate).toLocaleDateString(
 							"fr-CH",
@@ -52,7 +53,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 			{schedule.map((turnus) => (
 				<div key={turnus._id} className="mb-10">
 					<h2 className="text-xl font-semibold mb-4">
-						Turnus –{" "}
+						Tournus –{" "}
 						{new Date(turnus.date).toLocaleDateString("fr-CH", {
 							weekday: "long",
 							day: "numeric",

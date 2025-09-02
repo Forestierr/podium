@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import Image from "next/image";
 import React, { useState } from "react";
 
+import type { Id } from "convex/_generated/dataModel";
 import { motion } from "framer-motion";
 import {
 	ChevronDown,
@@ -63,15 +64,15 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
 	// Querys
 	const competition = useQuery(api.competitions.getCompetition, {
-		competitionId: id as any,
+		competitionId: id as Id<"competition">,
 	});
 
 	const availableResults = useQuery(api.results.availableResults, {
-		competitionId: id as any,
+		competitionId: id as Id<"competition">,
 	});
 
 	const categoryResults = useQuery(api.results.allResults, {
-		competitionId: id as any,
+		competitionId: id as Id<"competition">,
 	});
 
 	if (!categoryResults) return <div>Chargement...</div>;
