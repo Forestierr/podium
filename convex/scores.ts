@@ -67,6 +67,7 @@ export const upsertGymnastScore = mutation({
 			score1,
 			score2,
 			average,
+			validated: false,
 		});
 		return newScoreId;
 	},
