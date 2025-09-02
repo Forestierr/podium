@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation } from "convex/react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -22,6 +23,8 @@ import {
 	SelectValue,
 } from "~/components/ui/select";
 
+import { api } from "convex/_generated/api";
+
 export default function NewCompetitionPage() {
 	const router = useRouter();
 	const [form, setForm] = useState({
@@ -33,14 +36,24 @@ export default function NewCompetitionPage() {
 		type: "",
 	});
 
+	const createCompetition = useMutation(api.competitions.createCompetition);
+
 	const handleChange = (field: string, value: string) => {
 		setForm((prev) => ({ ...prev, [field]: value }));
 	};
 
-	const handleSubmit = (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		console.log("Nouvelle compétition :", form);
+		try {
+			await createCompetition(form); // Call the mutation with form data
+			router.push("/admin/competitions");
+		} catch (error) {
+			console.error("Failed to create competition:", error);
+			// Optionally display an error message to the user
+		}
+
+		
 		router.push("/admin/competitions");
 	};
 
