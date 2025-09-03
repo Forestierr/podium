@@ -36,31 +36,6 @@ export function DemoSection() {
 								</li>
 							))}
 						</ul>
-
-						<div className="flex flex-col sm:flex-row gap-4">
-							<Button
-								size="lg"
-								className="px-8 py-4 transition-transform hover:scale-105"
-								onClick={() => {
-									const contactSection = document.getElementById("contact");
-									contactSection?.scrollIntoView({ behavior: "smooth" });
-								}}
-							>
-								Demander une démo
-							</Button>
-							<Button
-								variant="outline"
-								size="lg"
-								className="px-8 py-4 transition-colors hover:bg-blue-50 hover:border-blue-500"
-								onClick={() =>
-									alert(
-										"Téléchargement de la brochure - Fonctionnalité de démonstration",
-									)
-								}
-							>
-								Télécharger la brochure
-							</Button>
-						</div>
 					</div>
 
 					{/* Image */}

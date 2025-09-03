@@ -1,6 +1,8 @@
 "use client";
 
 import { signOut, useSession } from "next-auth/react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { PopupLogin } from "./PopUpLogin";
@@ -13,8 +15,9 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "./ui/dialog";
-
 export function Header({ children }: { children?: React.ReactNode }) {
+	const router = useRouter();
+
 	const [showLogin, setShowLogin] = useState(false);
 	const { status } = useSession(); // Get session status
 
@@ -39,12 +42,15 @@ export function Header({ children }: { children?: React.ReactNode }) {
 					<div className="flex justify-between items-center py-4">
 						{/* Logo */}
 						<div className="flex items-center">
-							<div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mr-3">
-								<span className="text-white font-bold">P</span>
+							<div className="bg-primary rounded-lg flex items-center justify-center mr-3">
+								<img
+									src="/icon-text.svg"
+									alt="Podium Logo"
+									width={725}
+									height={163}
+									className="h-8 w-auto fill-current text-gray-700"
+								/>
 							</div>
-							<span className="text-xl font-semibold text-gray-900">
-								Podium
-							</span>
 						</div>
 
 						{/* Nav sections */}
@@ -54,6 +60,13 @@ export function Header({ children }: { children?: React.ReactNode }) {
 
 						{/* Boutons */}
 						<div className="flex items-center space-x-4">
+							<Button
+								size="lg"
+								className="px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+								onClick={() => router.push("/competition")}
+							>
+								Voir les compétitions
+							</Button>
 							{status === "unauthenticated" ? ( // Conditionally render login or logout button
 								<Dialog open={showLogin} onOpenChange={setShowLogin}>
 									<DialogTrigger asChild>
