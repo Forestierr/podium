@@ -1,9 +1,11 @@
 import { motion } from "framer-motion";
 import { Award, Play, Star, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { Button } from "./ui/button";
 
 export function HeroSection() {
+	const router = useRouter();
 	return (
 		<section className="bg-gradient-to-br from-blue-50 via-white to-purple-50 py-20 lg:py-32 relative overflow-hidden">
 			{/* Subtile pulsed background */}
@@ -62,14 +64,10 @@ export function HeroSection() {
 						>
 							<Button
 								size="lg"
-								className="px-8 py-4 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all"
-								onClick={() =>
-									alert(
-										"Démarrage de l'inscription - Fonctionnalité de démonstration",
-									)
-								}
+								className="px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+								onClick={() => router.push("/competition")}
 							>
-								Commencer maintenant
+								Voir les compétitions
 							</Button>
 							<Button
 								variant="outline"

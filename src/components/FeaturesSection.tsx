@@ -111,7 +111,7 @@ export function FeaturesSection() {
 								viewport={{ once: true }}
 								transition={{ duration: 0.6, delay: index * 0.15 }}
 							>
-								<Card className="bg-white/80 backdrop-blur-sm border border-gray-100 rounded-2xl shadow-sm hover:shadow-2xl hover:-translate-y-2 transform transition-all duration-300">
+								<Card className="bg-white/80 backdrop-blur-sm border border-gray-100 rounded-2xl shadow-sm hover:shadow-2xl hover:-translate-y-2 transform transition-all duration-300 h-full">
 									<CardHeader>
 										<div className="w-14 h-14 bg-gradient-to-tr from-blue-600 to-blue-400 rounded-xl flex items-center justify-center mb-5 shadow-md">
 											<feature.icon className="w-7 h-7 text-white" />

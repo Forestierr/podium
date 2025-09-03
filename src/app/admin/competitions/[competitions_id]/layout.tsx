@@ -16,15 +16,15 @@ import {
 import { Footer } from "~/components/Footer";
 import { Header } from "~/components/Header";
 
-interface CompetitionLayoutProps {
+interface AdminCompetitionLayoutProps {
 	children: React.ReactNode;
 	params: Promise<{ competitions_id: string }>;
 }
 
-export default function CompetitionLayout({
+export default function AdminCompetitionLayout({
 	children,
 	params,
-}: CompetitionLayoutProps) {
+}: AdminCompetitionLayoutProps) {
 	const { competitions_id } = React.use(params);
 
 	const menuItems = [

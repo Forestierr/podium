@@ -64,7 +64,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
 					<div className="overflow-x-auto rounded-lg shadow-md">
 						<table className="min-w-full border border-gray-300 text-sm">
-							<thead className="bg-green-800 text-white">
+							<thead className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 animate-text text-white">
 								<tr>
 									<th className="px-3 py-2 border">Heure</th>
 									<th className="px-3 py-2 border">Catégorie</th>
@@ -80,7 +80,13 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 									return (
 										<tr key={group._id} className="odd:bg-gray-50">
 											<td className="px-3 py-2 border text-center">
-												{turnus.startTime}
+												{new Date(turnus.startTime).toLocaleTimeString(
+													"fr-CH",
+													{
+														hour: "2-digit",
+														minute: "2-digit",
+													},
+												)}
 											</td>
 											<td className="px-3 py-2 border text-center">
 												{group.apparatusCurrent}
