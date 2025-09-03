@@ -30,26 +30,15 @@ export default function ScoringPage({
 }: { params: Promise<{ comp_id: string }> }) {
 	const { comp_id } = React.use(params);
 
-	const [currentTime, setCurrentTime] = useState(() => getEpochInLocalTime());
-
 	const [activeGymnast, setActiveGymnast] = useState<ActiveGymnast | null>(
 		null,
 	);
 	const [scoreInput1, setScoreInput1] = useState<string>("");
 	const [scoreInput2, setScoreInput2] = useState<string>("");
 
-	useEffect(() => {
-		// Update the time every 30 seconds to refresh the query
-		const interval = setInterval(() => {
-			setCurrentTime(getEpochInLocalTime());
-		}, 30000); // 30000ms = 30 seconds
-		return () => clearInterval(interval);
-	}, []);
-
 	const { data: session, status } = useSession();
 
 	const panelAndTurnusData = useQuery(api.judge.getCurrentPanelForJudge, {
-		currentTime: currentTime,
 		// biome-ignore lint/style/noNonNullAssertion: <explanation>
 		judgeId: session!.user.id as Id<"users">,
 		competitionId: comp_id as Id<"competition">,

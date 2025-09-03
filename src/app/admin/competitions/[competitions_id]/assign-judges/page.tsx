@@ -43,21 +43,10 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 	const [selectedJudgeIds, setSelectedJudgeIds] = useState<Id<"users">[]>([]);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-	const [currentTime, setCurrentTime] = useState(() => getEpochInLocalTime());
-
-	useEffect(() => {
-		// Update the time every 30 seconds to refresh the query
-		const interval = setInterval(() => {
-			setCurrentTime(getEpochInLocalTime());
-		}, 30000); // 30000ms = 30 seconds
-		return () => clearInterval(interval);
-	}, []);
-
 	// Query for judges already assigned to this competition
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {
 		competitionId: competitionId,
 		alreadyInvited: false,
-		time: currentTime,
 	});
 
 	// Since this route doesn't handle for which turnus/panel the judge will be part of
@@ -198,7 +187,6 @@ function AssignJudgesView({
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {
 		competitionId: competitionId,
 		alreadyInvited: true,
-		time: currentTime,
 	});
 
 	const onlineJudgesPresence = usePresence(api.presence, competitionId, userId);
