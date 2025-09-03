@@ -1,6 +1,5 @@
 import { SignJWT, importPKCS8 } from "jose";
 import type { NextAuthConfig } from "next-auth";
-import EmailProvider from "next-auth/providers/nodemailer";
 
 import { env } from "~/env";
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
@@ -19,37 +18,8 @@ const CONVEX_SITE_URL = env.NEXT_PUBLIC_CONVEX_URL?.replace(/.cloud$/, ".site");
  * @see https://next-auth.js.org/configuration/options
  */
 export const authConfig = {
-	providers: [
-		EmailProvider({
-			id: "email-admin",
-			name: "Email (Admin)",
-			server: {
-				host: env.SMTP_HOST,
-				port: Number(env.SMTP_PORT),
-				auth: {
-					user: env.SMTP_USER,
-					pass: env.SMTP_PASSWORD,
-				},
-			},
-			from: env.EMAIL_FROM,
-		}),
-		EmailProvider({
-			id: "email-judge", // Unique ID for judge email login
-			name: "Email (Juge)",
-			server: {
-				host: env.SMTP_HOST,
-				port: Number(env.SMTP_PORT),
-				auth: {
-					user: env.SMTP_USER,
-					pass: env.SMTP_PASSWORD,
-				},
-			},
-			from: env.EMAIL_FROM,
-			// Token lifetime for judges: 5 days
-			maxAge: 5 * 24 * 60 * 60,
-		}),
-	],
 	adapter: ConvexAdapter,
+	providers: [],
 	callbacks: {
 		async signIn({ user }) {
 			// Only allow seeded admins to log in
