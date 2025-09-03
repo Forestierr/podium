@@ -63,6 +63,46 @@ export function Header({ children }: { children?: React.ReactNode }) {
 						<nav className="hidden md:flex items-center space-x-6">
 							{children}
 						</nav>
+
+						<div className="hidden md:flex items-center space-x-2">
+							{pathname === "/" && (
+								<Button
+									className="items-center bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+									onClick={() => {
+										setShowSidebar(false);
+										router.push("/competition");
+									}}
+								>
+									Voir les compétitions
+								</Button>
+							)}
+							{status === "unauthenticated" ? (
+								<Dialog open={showLogin} onOpenChange={setShowLogin}>
+									<DialogTrigger asChild>
+										<Button className="items-center bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors">
+											Connexion
+										</Button>
+									</DialogTrigger>
+									<DialogContent>
+										<DialogHeader>
+											<DialogTitle>Connexion Admin</DialogTitle>
+										</DialogHeader>
+										<PopupLogin onClose={() => setShowLogin(false)} />
+									</DialogContent>
+								</Dialog>
+							) : (
+								<Button
+									className="bg-white items-center text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+									onClick={() => {
+										setShowSidebar(false);
+										signOut();
+									}}
+								>
+									Déconnexion
+								</Button>
+							)}
+						</div>
+
 						{/* Burger menu for mobile (à droite) */}
 						<div className="md:hidden flex items-center ml-auto">
 							<button
@@ -126,7 +166,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 							</svg>
 						</button>
 						<nav className="flex flex-col space-y-4 mb-6">{children}</nav>
-						{/* Boutons connexion/déconnexion dans la sidebar */}
+						{/* Connection button in sidebar */}
 						{pathname === "/" && (
 							<Button
 								size="lg"
