@@ -95,7 +95,7 @@ export default function Page() {
 										{getStatus(competition.startDate, competition.endDate)}
 									</Badge>
 								</div>
-								<CardContent className="" />
+								<CardContent />
 							</CardHeader>
 						</Link>
 					</Card>
