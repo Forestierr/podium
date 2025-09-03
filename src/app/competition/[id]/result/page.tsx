@@ -82,7 +82,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 			<div className="space-y-6 mb-5">
 				<div className="flex justify-between items-center text-black">
 					<div>
-						<h1 className="text-3xl font-bold text-gray-900">Résultats</h1>
+						<h1 className="text-3xl text-gray-900 font-bold bg-gradient-to-r bg-clip-text text-transparent from-blue-600 to-purple-600 animate-text">
+							Résultats
+						</h1>
 						<p className="text-1xl">{competition?.name}</p>
 					</div>
 					<Select value={"all"} onValueChange={(v) => console.log(v)}>
