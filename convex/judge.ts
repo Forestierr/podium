@@ -68,12 +68,9 @@ export const deleteJudgePanel = mutation({
 
 export const listJudge = query({
 	args: {
-		ignoreJudgeIds: v.array(v.id("users")), // Added argument to ignore specific judge IDs
+		ignoreJudgeIds: v.array(v.id("users")),
 	},
-	handler: async (
-		ctx: QueryCtx,
-		args, // Add args to the handler
-	) => {
+	handler: async (ctx: QueryCtx, args) => {
 		const allJudges = await ctx.db
 			.query("users")
 			.filter((u) => u.eq(u.field("role"), "judge"))
@@ -88,10 +85,7 @@ export const listJudge = query({
 
 export const listJudgePanels = query({
 	args: {},
-	handler: async (
-		ctx: QueryCtx,
-		args, // Add args to the handler
-	) => {
+	handler: async (ctx: QueryCtx, args) => {
 		const judgePanels = await ctx.db.query("judgePanel").collect();
 		return judgePanels;
 	},
@@ -99,10 +93,7 @@ export const listJudgePanels = query({
 
 export const listGymnasts = query({
 	args: {},
-	handler: async (
-		ctx: QueryCtx,
-		args, // Add args to the handler
-	) => {
+	handler: async (ctx: QueryCtx, args) => {
 		const judgePanels = await ctx.db.query("gymnast").collect();
 		return judgePanels;
 	},

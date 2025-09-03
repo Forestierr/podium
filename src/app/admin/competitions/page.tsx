@@ -77,7 +77,16 @@ export default function AdminCompetitionsPage() {
 								</CardHeader>
 								<CardContent className="p-6 space-y-2">
 									<p className="text-purple-100 font-medium">
-										📅 {competition.startDate}
+										📅{" "}
+										{new Date(competition.startDate).toLocaleDateString(
+											"fr-FR",
+											{
+												weekday: "long",
+												year: "numeric",
+												month: "long",
+												day: "numeric",
+											},
+										)}
 									</p>
 									<p className="text-purple-100 font-medium">
 										📍 {competition.location}

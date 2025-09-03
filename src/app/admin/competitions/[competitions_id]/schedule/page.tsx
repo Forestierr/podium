@@ -102,7 +102,7 @@ const judgePanelFormSchema = z.object({
 
 const groupFormSchema = z.object({
 	apparatusStart: z.string().min(1, "Engin de début est requis."),
-	apparatusCurrent: z.string().min(1, "Engin de actuel est requis."),
+	apparatusCurrent: z.string().min(1, "Engin actuel est requis."),
 	turnusId: z.string().min(1, "Tournus est requis."),
 	gymnastIds: z
 		.array(z.string())
@@ -299,7 +299,7 @@ export default function Page({
 	};
 
 	if (!competition) {
-		return <div>Loading competition details...</div>;
+		return <div>Chargement des détails de la compétition...</div>;
 	}
 	const isCompetitionStarted = new Date(competition.startDate) < new Date();
 
@@ -309,7 +309,7 @@ export default function Page({
 				Horaire pour {competition?.name}
 			</h1>
 			<p className="mb-4">
-				Dates de la compétition: {competition?.startDate} to{" "}
+				Dates de la compétition: {competition?.startDate} à{" "}
 				{competition?.endDate}
 			</p>
 
@@ -615,7 +615,7 @@ export default function Page({
 											name="startTime"
 											render={({ field }) => (
 												<FormItem>
-													<FormLabel>Start Time (HH:MM)</FormLabel>
+													<FormLabel>Heure de début (HH:MM)</FormLabel>
 													<FormControl>
 														<Input type="time" {...field} />
 													</FormControl>
@@ -628,7 +628,7 @@ export default function Page({
 											name="endTime"
 											render={({ field }) => (
 												<FormItem>
-													<FormLabel>End Time (HH:MM)</FormLabel>
+													<FormLabel>Heure de fin (HH:MM)</FormLabel>
 													<FormControl>
 														<Input type="time" {...field} />
 													</FormControl>
@@ -641,7 +641,7 @@ export default function Page({
 											name="side"
 											render={({ field }) => (
 												<FormItem>
-													<FormLabel>Side</FormLabel>
+													<FormLabel>Côté</FormLabel>
 													<FormControl>
 														<Input {...field} />
 													</FormControl>
@@ -660,7 +660,7 @@ export default function Page({
 
 			{/* Manage Judge Panels Section */}
 			<section className="my-8 p-6 border rounded-lg shadow-sm bg-white">
-				<h2 className="text-2xl font-semibold mb-4">Manage Judge Panels</h2>
+				<h2 className="text-2xl font-semibold mb-4">Gestion des panels de juge</h2>
 				{judgePanels && judgePanels.length > 0 ? (
 					<Table>
 						<TableHeader>
@@ -772,7 +772,7 @@ function TurnusCard({
 						</DropdownMenuTrigger>
 						<DropdownMenuContent>
 							<DropdownMenuItem onClick={() => onEdit(turnus)}>
-								Edit
+								Editer
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => onDelete(turnus._id)}
@@ -827,11 +827,11 @@ function TurnusCard({
 							))}
 						</div>
 					) : (
-						<p className="text-sm text-gray-500">No groups assigned.</p>
+						<p className="text-sm text-gray-500">Pas de groupes assignés.</p>
 					)}
 				</div>
 				<div>
-					<h3 className="font-semibold mb-2">Assigned Judge Panels</h3>
+					<h3 className="font-semibold mb-2">Panels de juges</h3>
 					{turnus.judgePanelsId && turnus.judgePanelsId.length > 0 ? (
 						<ul className="list-disc list-inside">
 							{turnus.judgePanelsId
