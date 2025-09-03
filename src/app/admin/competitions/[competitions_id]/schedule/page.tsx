@@ -152,16 +152,26 @@ export default function Page({
 		if (!competition) return;
 
 		const competitionStartDate = new Date(competition.startDate);
+		const competitionEndDate = new Date(competition.endDate);
 		const selectedTurnusDate = new Date(values.date);
 
 		// Reset time for comparison
 		competitionStartDate.setHours(0, 0, 0, 0);
+		competitionEndDate.setHours(0, 0, 0, 0);
 		selectedTurnusDate.setHours(0, 0, 0, 0);
 
 		if (selectedTurnusDate < competitionStartDate) {
 			turnusForm.setError("date", {
 				message:
 					"Un tournus ne peut démarrer avant le début de la compétition.",
+			});
+			return;
+		}
+
+		if (selectedTurnusDate > competitionEndDate) {
+			turnusForm.setError("date", {
+				message:
+					"Un tournus ne peut démarrer après le début de la compétition.",
 			});
 			return;
 		}
@@ -321,6 +331,7 @@ export default function Page({
 					>
 						<DialogTrigger asChild>
 							<Button
+								variant="outline"
 								onClick={() => {
 									setEditingJudgePanel(null);
 									judgePanelForm.reset();
@@ -411,6 +422,7 @@ export default function Page({
 					<Dialog open={isGroupDialogOpen} onOpenChange={setIsGroupDialogOpen}>
 						<DialogTrigger asChild>
 							<Button
+								variant="outline"
 								onClick={() => {
 									setEditingGroup(null);
 									groupForm.reset();
@@ -552,12 +564,13 @@ export default function Page({
 					>
 						<DialogTrigger asChild>
 							<Button
+								variant="outline"
 								onClick={() => {
 									setEditingTurnus(null);
 									turnusForm.reset();
 								}}
 							>
-								{editingTurnus ? "Editer" : "Créer"} tournus
+								Créer un tournus
 							</Button>
 						</DialogTrigger>
 						<DialogContent>
