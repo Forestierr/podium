@@ -123,7 +123,8 @@ export default defineSchema({
 		judgePanelsId: v.array(v.id("judgePanel")),
 	})
 		.index("by_competition", ["competitionId"])
-		.index("by_start_time", ["startTime"]),
+		.index("by_start_time", ["startTime"])
+		.index("by_competition_date_time", ["competitionId", "date", "startTime"]),
 
 	group: defineTable({
 		apparatusStart: v.string(),
