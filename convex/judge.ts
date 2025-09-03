@@ -20,6 +20,52 @@ export const createJudge = mutation({
 	},
 });
 
+export const createJudgePanel = mutation({
+	args: {
+		apparatus: v.string(),
+		judgesId: v.array(v.id("users")),
+	},
+	handler: async (ctx, args) => {
+		const judgeId = await ctx.db.insert("judgePanel", {
+			apparatus: args.apparatus,
+			judgesId: args.judgesId,
+		});
+		return judgeId;
+	},
+});
+
+export const updateJudgePanel = mutation({
+	args: {
+		id: v.id("judgePanel"),
+		apparatus: v.optional(v.string()),
+		judgesId: v.optional(v.array(v.id("users"))),
+	},
+	handler: async (ctx, args) => {
+		const { id, ...rest } = args;
+		await ctx.db.patch(id, rest);
+	},
+});
+
+export const deleteJudgePanel = mutation({
+	args: { id: v.id("judgePanel") },
+	handler: async (ctx, args) => {
+		const turnuses = await ctx.db.query("turnus").collect();
+
+		// Remove the reference from each turnus
+		for (const turnus of turnuses) {
+			if (turnus.judgePanelsId.includes(args.id)) {
+				const updatedPanelIds = turnus.judgePanelsId.filter(
+					(panelId) => panelId !== args.id,
+				);
+				await ctx.db.patch(turnus._id, { judgePanelsId: updatedPanelIds });
+			}
+		}
+
+		// Finally, delete the judge panel itself
+		await ctx.db.delete(args.id);
+	},
+});
+
 export const listJudge = query({
 	args: {
 		ignoreJudgeIds: v.array(v.id("users")), // Added argument to ignore specific judge IDs
@@ -37,6 +83,28 @@ export const listJudge = query({
 			(judge) => !args.ignoreJudgeIds.includes(judge._id),
 		);
 		return filteredResults;
+	},
+});
+
+export const listJudgePanels = query({
+	args: {},
+	handler: async (
+		ctx: QueryCtx,
+		args, // Add args to the handler
+	) => {
+		const judgePanels = await ctx.db.query("judgePanel").collect();
+		return judgePanels;
+	},
+});
+
+export const listGymnasts = query({
+	args: {},
+	handler: async (
+		ctx: QueryCtx,
+		args, // Add args to the handler
+	) => {
+		const judgePanels = await ctx.db.query("gymnast").collect();
+		return judgePanels;
 	},
 });
 

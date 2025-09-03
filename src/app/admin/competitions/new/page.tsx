@@ -53,7 +53,6 @@ export default function NewCompetitionPage() {
 			// Optionally display an error message to the user
 		}
 
-		
 		router.push("/admin/competitions");
 	};
 
