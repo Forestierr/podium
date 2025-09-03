@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Header } from "~/components/Header";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
@@ -41,51 +42,53 @@ export default function AdminCompetitionsPage() {
 			transition={{ duration: 0.6 }}
 			className="space-y-12"
 		>
+			<Header />
 			<h1 className="text-4xl font-extrabold text-gray-900 text-center">
 				Sélectionnez une compétition
 			</h1>
-
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-				{mockCompetitions.map((competition, i) => (
-					<motion.div
-						key={competition.id}
-						initial={{ opacity: 0, y: 30 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ delay: i * 0.1 }}
-					>
-						<Card
-							className="cursor-pointer rounded-2xl shadow-2xl hover:shadow-purple-300/50 transition-transform transform hover:-translate-y-2 bg-gradient-to-br from-purple-500 to-purple-700 text-white"
-							onClick={() => handleSelectCompetition(competition.id)}
+			<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-screen">
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+					{mockCompetitions.map((competition, i) => (
+						<motion.div
+							key={competition.id}
+							initial={{ opacity: 0, y: 30 }}
+							animate={{ opacity: 1, y: 0 }}
+							transition={{ delay: i * 0.1 }}
 						>
-							<CardHeader className="p-6">
-								<CardTitle className="text-xl font-bold">
-									{competition.name}
-								</CardTitle>
-							</CardHeader>
-							<CardContent className="p-6 space-y-2">
-								<p className="text-purple-100 font-medium">
-									📅 {competition.date}
-								</p>
-								<p className="text-purple-100 font-medium">
-									📍 {competition.location}
-								</p>
-							</CardContent>
-						</Card>
-					</motion.div>
-				))}
-			</div>
+							<Card
+								className="cursor-pointer rounded-2xl shadow-2xl hover:shadow-purple-300/50 transition-transform transform hover:-translate-y-2 bg-gradient-to-br from-purple-500 to-purple-700 text-white"
+								onClick={() => handleSelectCompetition(competition.id)}
+							>
+								<CardHeader className="p-6">
+									<CardTitle className="text-xl font-bold">
+										{competition.name}
+									</CardTitle>
+								</CardHeader>
+								<CardContent className="p-6 space-y-2">
+									<p className="text-purple-100 font-medium">
+										📅 {competition.date}
+									</p>
+									<p className="text-purple-100 font-medium">
+										📍 {competition.location}
+									</p>
+								</CardContent>
+							</Card>
+						</motion.div>
+					))}
+				</div>
 
-			{/* Bouton Créer une compétition en bas */}
-			<div className="flex justify-center mt-12">
-				<motion.button
-					onClick={handleCreateCompetition}
-					whileHover={{ scale: 1.05 }}
-					whileTap={{ scale: 0.95 }}
-					className="flex items-center space-x-3 bg-purple-300 text-purple-900 font-bold px-8 py-4 rounded-2xl shadow-lg hover:bg-purple-400 transition-colors"
-				>
-					<Plus className="w-6 h-6" />
-					<span>Créer une compétition</span>
-				</motion.button>
+				{/* Bouton Créer une compétition en bas */}
+				<div className="flex justify-center mt-12">
+					<motion.button
+						onClick={handleCreateCompetition}
+						whileHover={{ scale: 1.05 }}
+						whileTap={{ scale: 0.95 }}
+						className="flex items-center space-x-3 bg-purple-300 text-purple-900 font-bold px-8 py-4 rounded-2xl shadow-lg hover:bg-purple-400 transition-colors"
+					>
+						<Plus className="w-6 h-6" />
+						<span>Créer une compétition</span>
+					</motion.button>
+				</div>
 			</div>
 		</motion.div>
 	);
