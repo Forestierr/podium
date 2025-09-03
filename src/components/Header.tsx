@@ -2,8 +2,8 @@
 
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { use, useEffect, useState } from "react";
 
 import { PopupLogin } from "./PopUpLogin";
 import { Button } from "./ui/button";
@@ -17,6 +17,7 @@ import {
 } from "./ui/dialog";
 export function Header({ children }: { children?: React.ReactNode }) {
 	const router = useRouter();
+	const pathname = usePathname();
 
 	const [showLogin, setShowLogin] = useState(false);
 	const { status } = useSession(); // Get session status
@@ -60,13 +61,15 @@ export function Header({ children }: { children?: React.ReactNode }) {
 
 						{/* Boutons */}
 						<div className="flex items-center space-x-4">
-							<Button
-								size="lg"
-								className="px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
-								onClick={() => router.push("/competition")}
-							>
-								Voir les compétitions
-							</Button>
+							{pathname === "/" && (
+								<Button
+									size="lg"
+									className="px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+									onClick={() => router.push("/competition")}
+								>
+									Voir les compétitions
+								</Button>
+							)}
 							{status === "unauthenticated" ? ( // Conditionally render login or logout button
 								<Dialog open={showLogin} onOpenChange={setShowLogin}>
 									<DialogTrigger asChild>

@@ -2,9 +2,12 @@
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
+import { motion } from "framer-motion";
 import { Calendar, MapPin } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import React from "react";
+import { Header } from "~/components/Header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -43,8 +46,8 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	}
 
 	return (
-		<div className="space-y-4">
-			<Card className="hover:shadow-md transition-shadow text-black">
+		<div>
+			<Card className="hover:shadow-md transition-shadow text-black mb-4">
 				<CardHeader>
 					<div className="flex justify-between items-start">
 						<div>

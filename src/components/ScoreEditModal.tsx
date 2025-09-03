@@ -15,8 +15,6 @@ import { Input } from "~/components/ui/input";
 export function ScoreEditModal({ result, onClose, onSave }: any) {
 	const scores = Array.isArray(result?.scores) ? result.scores : [];
 
-	console.log("Scores dans le modal :", result);
-
 	const [editedScores, setEditedScores] = useState(
 		scores.map((score: any) => ({
 			score1: score.score1,

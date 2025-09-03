@@ -164,8 +164,6 @@ export const allResults = query({
 			}
 		}
 
-		console.log("Results by category:", resultsByCategory);
-
 		return resultsByCategory;
 	},
 });
