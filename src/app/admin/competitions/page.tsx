@@ -69,7 +69,7 @@ export default function AdminCompetitionsPage() {
 						>
 							<Card
 								className="cursor-pointer rounded-2xl shadow-2xl hover:shadow-purple-300/50 transition-transform transform hover:-translate-y-2 bg-gradient-to-br from-purple-500 to-purple-700 text-white"
-								onClick={() => handleSelectCompetition(competition.id)}
+								onClick={() => handleSelectCompetition(competition._id)}
 							>
 								<CardHeader className="p-6">
 									<CardTitle className="text-xl font-bold">
