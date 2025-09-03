@@ -187,6 +187,13 @@ export default function NewCompetitionPage() {
 						>
 							Créer
 						</Button>
+						<Button
+							type="button"
+							onClick={() => router.replace("/admin/competitions")}
+							className="ml-4 bg-gray-200 text-gray-800 font-semibold px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:bg-gray-300"
+						>
+							Retour
+						</Button>
 					</CardFooter>
 				</form>
 			</Card>
