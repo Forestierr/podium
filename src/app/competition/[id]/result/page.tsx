@@ -156,7 +156,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 												{gymnast?.club}
 											</p>
 											<p className="text-xl font-bold text-primary mt-1">
-												{gymnast?.total}
+												{gymnast?.total.toFixed(2)}
 											</p>
 										</motion.div>
 									))}
