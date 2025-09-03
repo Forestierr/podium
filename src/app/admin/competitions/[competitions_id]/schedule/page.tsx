@@ -93,6 +93,7 @@ const turnusFormSchema = z.object({
 		.string()
 		.regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Heure invalide (HH:MM)"),
 	side: z.string().min(1, "Côté est requis."),
+	judgePanels: z.array(z.string()).min(1, "Au moins un panel est requis"),
 });
 
 const judgePanelFormSchema = z.object({
@@ -134,6 +135,11 @@ export default function Page({
 	const availableGymnasts = useQuery(api.judge.listGymnasts);
 
 	// Turnus Form
+	const turnusList = useQuery(api.schedule.schedule, { competitionId });
+	const createTurnus = useMutation(api.turnus.createTurnus);
+	const updateTurnus = useMutation(api.turnus.updateTurnus);
+	const deleteTurnus = useMutation(api.turnus.deleteTurnus);
+
 	const turnusForm = useForm<z.infer<typeof turnusFormSchema>>({
 		resolver: zodResolver(turnusFormSchema),
 		defaultValues: {
@@ -141,12 +147,9 @@ export default function Page({
 			startTime: "08:00",
 			endTime: "09:00",
 			side: "",
+			judgePanels: [],
 		},
 	});
-	const turnusList = useQuery(api.schedule.schedule, { competitionId });
-	const createTurnus = useMutation(api.turnus.createTurnus);
-	const updateTurnus = useMutation(api.turnus.updateTurnus);
-	const deleteTurnus = useMutation(api.turnus.deleteTurnus);
 
 	async function onTurnusSubmit(values: z.infer<typeof turnusFormSchema>) {
 		if (!competition) return;
@@ -192,6 +195,7 @@ export default function Page({
 				startTime: startEpochMillis,
 				endTime: endEpochMillis,
 				side: values.side,
+				judgePanelsId: values.judgePanels as Id<"judgePanel">[],
 			});
 		} else {
 			await createTurnus({
@@ -200,7 +204,7 @@ export default function Page({
 				startTime: startEpochMillis,
 				endTime: endEpochMillis,
 				side: values.side,
-				judgePanelsId: [],
+				judgePanelsId: values.judgePanels as Id<"judgePanel">[],
 			});
 		}
 		turnusForm.reset();
@@ -214,10 +218,12 @@ export default function Page({
 			startTime: formatMillisToHHMM(turnus.startTime),
 			endTime: formatMillisToHHMM(turnus.endTime),
 			side: turnus.side,
+			judgePanels: turnus.judgePanelsId ?? [],
 		});
 		setIsTurnusDialogOpen(true);
 	};
 
+	// Judge Panel Form
 	const judgePanels = useQuery(api.judge.listJudgePanels);
 	const availableJudges = useQuery(api.judge.listJudge, { ignoreJudgeIds: [] });
 
@@ -225,7 +231,6 @@ export default function Page({
 	const updateJudgePanel = useMutation(api.judge.updateJudgePanel);
 	const deleteJudgePanel = useMutation(api.judge.deleteJudgePanel);
 
-	// Judge Panel Form
 	const judgePanelForm = useForm<z.infer<typeof judgePanelFormSchema>>({
 		resolver: zodResolver(judgePanelFormSchema),
 		defaultValues: {
@@ -263,6 +268,10 @@ export default function Page({
 	};
 
 	// Group Form
+	const createGroup = useMutation(api.group.createGroup);
+	const updateGroup = useMutation(api.group.updateGroup);
+	const deleteGroup = useMutation(api.group.deleteGroup);
+
 	const groupForm = useForm<z.infer<typeof groupFormSchema>>({
 		resolver: zodResolver(groupFormSchema),
 		defaultValues: {
@@ -272,9 +281,6 @@ export default function Page({
 			gymnastIds: [],
 		},
 	});
-	const createGroup = useMutation(api.group.createGroup);
-	const updateGroup = useMutation(api.group.updateGroup);
-	const deleteGroup = useMutation(api.group.deleteGroup);
 
 	async function onGroupSubmit(values: z.infer<typeof groupFormSchema>) {
 		if (editingGroup) {
@@ -591,33 +597,30 @@ export default function Page({
 										render={({ field }) => (
 											<FormItem className="flex flex-col">
 												<FormLabel>Date</FormLabel>
-												<Popover>
-													<PopoverTrigger asChild>
-														<FormControl>
-															<Button
-																variant={"outline"}
-																className="w-[240px pl-3 text-left font-normal"
-															>
-																{field.value ? (
-																	format(field.value, "PPP")
-																) : (
-																	<span>Choisir une date</span>
-																)}
-																<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-															</Button>
-														</FormControl>
-													</PopoverTrigger>
-													<PopoverContent className="w-auto p-0" align="start">
-														<Calendar
-															mode="single"
-															selected={field.value}
-															onSelect={field.onChange}
-															disabled={(date) =>
-																date < new Date(competition.startDate)
-															}
-														/>
-													</PopoverContent>
-												</Popover>
+												<FormField
+													control={turnusForm.control}
+													name="date"
+													render={({ field }) => (
+														<FormItem>
+															<FormLabel>Date</FormLabel>
+															<FormControl>
+																<Input
+																	type="date"
+																	className="text-gray-900 rounded-xl border-gray-300 focus:ring-2 focus:ring-purple-400"
+																	value={
+																		field.value
+																			? format(field.value, "yyyy-MM-dd")
+																			: ""
+																	}
+																	onChange={(e) =>
+																		field.onChange(new Date(e.target.value))
+																	}
+																/>
+															</FormControl>
+															<FormMessage />
+														</FormItem>
+													)}
+												/>
 												<FormMessage />
 											</FormItem>
 										)}
@@ -662,6 +665,59 @@ export default function Page({
 												</FormItem>
 											)}
 										/>
+										<FormField
+											control={turnusForm.control}
+											name="judgePanels"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Assigner panels de juges</FormLabel>
+													<Select
+														onValueChange={(value) => {
+															const currentPanels = new Set(field.value);
+															if (currentPanels.has(value)) {
+																currentPanels.delete(value);
+															} else {
+																currentPanels.add(value);
+															}
+															field.onChange(Array.from(currentPanels));
+														}}
+														value=""
+													>
+														<FormControl>
+															<SelectTrigger>
+																<SelectValue placeholder="Sélectionner les panels" />
+															</SelectTrigger>
+														</FormControl>
+														<SelectContent>
+															{judgePanels?.map((panel) => (
+																<SelectItem key={panel._id} value={panel._id}>
+																	{panel.apparatus} –{" "}
+																	{panel.judgesId
+																		.map(
+																			(id) =>
+																				availableJudges?.find(
+																					(j) => j._id === id,
+																				)?.name || "Unknown Judge",
+																		)
+																		.join(", ")}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+													<div className="mt-2 text-sm text-gray-700">
+														Panels sélectionnés:{" "}
+														{field.value
+															.map(
+																(id) =>
+																	judgePanels?.find((p) => p._id === id)
+																		?.apparatus || id,
+															)
+															.join(", ")}
+													</div>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
 									</div>
 									<Button type="submit">Valider</Button>
 								</form>
@@ -673,7 +729,9 @@ export default function Page({
 
 			{/* Manage Judge Panels Section */}
 			<section className="my-8 p-6 border rounded-lg shadow-sm bg-white">
-				<h2 className="text-2xl font-semibold mb-4">Gestion des panels de juge</h2>
+				<h2 className="text-2xl font-semibold mb-4">
+					Gestion des panels de juge
+				</h2>
 				{judgePanels && judgePanels.length > 0 ? (
 					<Table>
 						<TableHeader>
@@ -735,6 +793,7 @@ export default function Page({
 								key={turnus._id}
 								turnus={turnus}
 								judgePanels={judgePanels}
+								availableJudges={availableJudges}
 								onEdit={handleEditTurnus}
 								onDelete={(id) => deleteTurnus({ turnusId: id })}
 								isReadOnly={isCompetitionStarted}
@@ -754,6 +813,7 @@ export default function Page({
 function TurnusCard({
 	turnus,
 	judgePanels,
+	availableJudges,
 	onEdit,
 	onDelete,
 	isReadOnly,
@@ -762,6 +822,7 @@ function TurnusCard({
 }: {
 	turnus: ScheduleData;
 	judgePanels: Doc<"judgePanel">[] | undefined;
+	availableJudges: Doc<"users">[] | undefined;
 	onEdit: (t: Doc<"turnus">) => void;
 	onDelete: (id: Id<"turnus">) => void;
 	isReadOnly: boolean;
@@ -846,20 +907,37 @@ function TurnusCard({
 				<div>
 					<h3 className="font-semibold mb-2">Panels de juges</h3>
 					{turnus.judgePanelsId && turnus.judgePanelsId.length > 0 ? (
-						<ul className="list-disc list-inside">
-							{turnus.judgePanelsId
-								.map(
-									(panelId) =>
-										judgePanels?.find((jp) => jp._id === panelId)?.apparatus ||
-										panelId,
-								)
-								.map((name) => (
-									<li key={name}>{name}</li>
-								))}
-						</ul>
+						<Table>
+							<TableHeader>
+								<TableRow>
+									<TableHead>Engin</TableHead>
+									<TableHead>Juges assignés</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{turnus.judgePanelsId.map((panelId) => {
+									const panel = judgePanels?.find((jp) => jp._id === panelId);
+									if (!panel) return null;
+									return (
+										<TableRow key={panel._id}>
+											<TableCell>{panel.apparatus}</TableCell>
+											<TableCell>
+												{panel.judgesId
+													.map(
+														(id) =>
+															availableJudges?.find((j) => j._id === id)
+																?.name || "Unknown Judge",
+													)
+													.join(", ")}
+											</TableCell>
+										</TableRow>
+									);
+								})}
+							</TableBody>
+						</Table>
 					) : (
 						<p className="text-sm text-gray-500">
-							Aucun panel de juge assignés.
+							Aucun panel de juge assigné.
 						</p>
 					)}
 				</div>
