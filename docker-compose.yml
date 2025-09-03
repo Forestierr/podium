@@ -2,13 +2,25 @@ services:
   traefik:
     image: traefik:v3.5
     command:
-      - "--providers.swarm=true"
-      - "--providers.docker.exposedbydefault=false"
-      - "--entrypoints.web.address=:80"
+      - --api.dashboard=true
+      - --providers.swarm=true
+      - --providers.swarm.exposedbydefault=false
+      - --entrypoints.http.address=:80
+      - --entrypoints.http.http.redirections.entrypoint.to=https
+      - --entrypoints.http.http.redirections.entrypoint.scheme=https
+      - --entrypoints.http.http.redirections.entrypoint.permanent=true
+      - --entrypoints.https.address=:443
+      - --entrypoints.https.http.tls=true
+      - --entrypoints.https.http.tls.certresolver=letsencrypt
+      - --certificatesresolvers.letsencrypt.acme.email=${TRAEFIK_ACME_EMAIL}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
     ports:
       - "80:80"
+      - "443:443"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./letsencrypt:/letsencrypt"
     networks:
       - proxy
     deploy:
@@ -16,7 +28,12 @@ services:
         constraints:
           - node.role == manager
       labels:
-        - "traefik.enable=false"
+        - "traefik.enable=true"
+        - "traefik.http.routers.traefik.rule=Host(`podiumt.rob1forest.com`)"
+        - "traefik.http.routers.traefik.entrypoints=https"
+        - "traefik.http.routers.traefik.tls.certresolver=letsencrypt"
+        - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+        - "traefik.http.routers.traefik.service=api@internal"
 
   podium:
     image: ghcr.io/forestierr/podium:latest
@@ -24,16 +41,37 @@ services:
       replicas: 2
       update_config:
         parallelism: 1
-        delay: 10s
+        failure_action: rollback
+        monitor: 30s
+        max_failure_ratio: 0.3
+        delay: 20s
+      rollback_config:
+        parallelism: 1
+        monitor: 30s
       restart_policy:
         condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.podium.rule=Host(`podium.rob1forest.com`)"
+        - "traefik.http.routers.podium.entrypoints=https"
+        - "traefik.http.routers.podium.tls=true"
+        - "traefik.http.routers.podium.tls.certresolver=letsencrypt"
+        - "traefik.http.services.podium.loadbalancer.server.port=3000"
     networks:
       - proxy
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.podium.rule=Host(${PODIUM_PUBLIC_SITE_URL})"
-      - "traefik.http.routers.podium.entrypoints=web"
-      - "traefik.http.services.podium.loadbalancer.server.port=3000"
+    environment:
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - EMAIL_FROM=${EMAIL_FROM}
+      - AUTH_SECRET={AUTH_SECRET}
+      - CONVEX_DEPLOYMENT=${CONVEX_DEPLOYMENT}
+      - CONVEX_AUTH_ADAPTER_SECRET=${CONVEX_AUTH_ADAPTER_SECRET}
+      - CONVEX_AUTH_PRIVATE_KEY=${CONVEX_AUTH_PRIVATE_KEY}
+      - NEXT_PUBLIC_CONVEX_URL=${NEXT_PUBLIC_CONVEX_URL}
+      - PODIUM_PUBLIC_SITE_URL=${PODIUM_PUBLIC_SITE_URL}
+      - AUTH_TRUST_HOST=true
 
 networks:
   proxy:
