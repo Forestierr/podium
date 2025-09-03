@@ -2,7 +2,7 @@ services:
   traefik:
     image: traefik:v3.5
     command:
-      - --api.dashboard=true
+      - --api.dashboard=false
       - --providers.swarm=true
       - --providers.swarm.exposedbydefault=false
       - --entrypoints.http.address=:80
@@ -28,12 +28,7 @@ services:
         constraints:
           - node.role == manager
       labels:
-        - "traefik.enable=true"
-        - "traefik.http.routers.traefik.rule=Host(`podiumt.rob1forest.com`)"
-        - "traefik.http.routers.traefik.entrypoints=https"
-        - "traefik.http.routers.traefik.tls.certresolver=letsencrypt"
-        - "traefik.http.services.traefik.loadbalancer.server.port=8080"
-        - "traefik.http.routers.traefik.service=api@internal"
+        - "traefik.enable=false"
 
   podium:
     image: ghcr.io/forestierr/podium:latest
@@ -65,7 +60,7 @@ services:
       - SMTP_USER=${SMTP_USER}
       - SMTP_PASSWORD=${SMTP_PASSWORD}
       - EMAIL_FROM=${EMAIL_FROM}
-      - AUTH_SECRET={AUTH_SECRET}
+      - AUTH_SECRET=${AUTH_SECRET}
       - CONVEX_DEPLOYMENT=${CONVEX_DEPLOYMENT}
       - CONVEX_AUTH_ADAPTER_SECRET=${CONVEX_AUTH_ADAPTER_SECRET}
       - CONVEX_AUTH_PRIVATE_KEY=${CONVEX_AUTH_PRIVATE_KEY}
