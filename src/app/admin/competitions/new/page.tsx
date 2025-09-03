@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation } from "convex/react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -22,6 +23,8 @@ import {
 	SelectValue,
 } from "~/components/ui/select";
 
+import { api } from "convex/_generated/api";
+
 export default function NewCompetitionPage() {
 	const router = useRouter();
 	const [form, setForm] = useState({
@@ -33,14 +36,23 @@ export default function NewCompetitionPage() {
 		type: "",
 	});
 
+	const createCompetition = useMutation(api.competitions.createCompetition);
+
 	const handleChange = (field: string, value: string) => {
 		setForm((prev) => ({ ...prev, [field]: value }));
 	};
 
-	const handleSubmit = (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		console.log("Nouvelle compétition :", form);
+		try {
+			await createCompetition(form); // Call the mutation with form data
+			router.push("/admin/competitions");
+		} catch (error) {
+			console.error("Failed to create competition:", error);
+			// Optionally display an error message to the user
+		}
+
 		router.push("/admin/competitions");
 	};
 
@@ -174,6 +186,13 @@ export default function NewCompetitionPage() {
 							className="bg-gradient-to-r from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white font-semibold px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
 						>
 							Créer
+						</Button>
+						<Button
+							type="button"
+							onClick={() => router.replace("/admin/competitions")}
+							className="ml-4 bg-gray-200 text-gray-800 font-semibold px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:bg-gray-300"
+						>
+							Retour
 						</Button>
 					</CardFooter>
 				</form>

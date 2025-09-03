@@ -52,6 +52,21 @@ export const deleteTurnus = mutation({
 	},
 });
 
+export const updateTurnus = mutation({
+	args: {
+		id: v.id("turnus"),
+		date: v.optional(v.string()),
+		startTime: v.optional(v.number()),
+		endTime: v.optional(v.number()),
+		side: v.optional(v.string()),
+		judgePanelsId: v.optional(v.array(v.id("judgePanel"))),
+	},
+	handler: async (ctx, args) => {
+		const { id, ...rest } = args;
+		await ctx.db.patch(id, rest);
+	},
+});
+
 // List turnus for a competition
 export const listTurnus = query({
 	args: {
