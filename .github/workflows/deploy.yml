@@ -1,6 +1,7 @@
 name: Deploy to Azure VM
 
 on:
+    workflow_dispatch:
     push:
         branches:
         - main
@@ -42,8 +43,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Set Convex deploy key
+        run: echo "CONVEX_DEPLOY_KEY=${{ secrets.CONVEX_DEPLOY_KEY }}" >> $GITHUB_ENV
+
       - name: Convex Deploy
-        run: CONVEX_DEPLOY_KEY=${{ secrets.CONVEX_DEPLOY_KEY }} npx run convex deploy
+        run: npx convex deploy
 
       # Deploy to the server
       - name: Configure SSH
