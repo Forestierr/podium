@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/icon-text.svg" alt="Podium Logo" width="400"/>
+</p>
+
 # Podium
 
 Ce projet s’inscrit dans le cadre de notre formation à [l'HEIG-VD](https://heig-vd.ch) et consiste à concevoir un système moderne de gestion de la notation pour [GymVaud](https://gymvaud.ch). Aujourd’hui, la notation lors des concours repose encore sur des méthodes papier, ce qui entraîne des limites en termes de rapidité, de fiabilité et d’accessibilité des résultats. Notre objectif est donc de proposer une solution numérique intuitive qui simplifie le travail des juges, améliore la transparence pour les spectateurs et facilite l’organisation des compétitions.
@@ -95,18 +99,34 @@ Pour correctement éxecuter le workflow de déploiement, il faut configurer les 
 
 ### Docker Compose
 
-Copiez le fichier `docker-compose.yml`.
+Copiez le fichier [docker-compose.yml](docker-compose.yml) ainsi que le fichier [.env.example](.env.example) en le renomant `.env`, sur votre serveur.
 
-Vous pourrez ensuite le lancer avec la commande :
-`docker stack deploy -c docker-compose.yml podium_stack`
+Vous pourrez ensuite lancer les services avec la commande :  
+`docker stack deploy -c docker-compose.yml podium`
 
-Et vérifier son fonctionnement avec :
+Et vérifier son fonctionnement avec :  
 `docker service ls`
 
-Pour l’arrêter :
-`docker stack rm podium_stack`
+Vous devriez voir deux services lancer, podium_podium et podium_traefik.
+
+```bash
+ID             NAME             MODE         REPLICAS   IMAGE                              PORTS
+h0ztaxowjjva   podium_podium    replicated   2/2        ghcr.io/forestierr/podium:latest
+k6k8ky2223rd   podium_traefik   replicated   1/1        traefik:v3.5                       *:80->80/tcp, *:443->443/tcp
+```
+
+_Nous lançons notre application avec deux répliques afin d'éviter toute coupure lors de la mise à jour. Vous pouvez modifier ces paramètres dans le fichier docker-compose.yml (replicas: 2)_
+
+Pour l’arrêter :  
+`docker stack rm podium`
 
 ### Accéder à l’application
 
-Allez sur :
+Allez sur : 
 http://<IP_PUBLIC_DE_LA_VM>:80
+
+## Autheurs
+
+- [a2va](https://github.com/A2va)
+- [forestierr](https://github.com/Forestierr)
+- [mehdibenz0](https://github.com/mehdibenz0)
