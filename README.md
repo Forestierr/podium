@@ -104,7 +104,7 @@ Copiez le fichier [docker-compose.yml](docker-compose.yml) ainsi que le fichier 
 Vous pourrez ensuite lancer les services avec la commande :  
 `docker stack deploy -c docker-compose.yml podium`
 
-Et vérifier son fonctionnement avec :  
+Et vérifier leurs fonctionnements avec :  
 `docker service ls`
 
 Vous devriez voir deux services lancer, podium_podium et podium_traefik.
