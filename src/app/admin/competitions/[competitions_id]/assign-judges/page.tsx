@@ -29,7 +29,6 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
 
-
 type JudgeWithStatus = Doc<"users"> & {
 	connected: boolean;
 };
@@ -172,7 +171,6 @@ function AssignJudgesView({
 	competitionId: Id<"competition">;
 	userId: string;
 }) {
-
 	// Query to get IDs of judges assigned to this competition
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {
 		competitionId: competitionId,
