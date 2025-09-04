@@ -20,6 +20,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 	const pathname = usePathname();
 
 	const [showLogin, setShowLogin] = useState(false);
+	const [showSidebar, setShowSidebar] = useState(false);
 	const { status } = useSession(); // Get session status
 
 	// Effect to close the dialog when authenticated
@@ -44,36 +45,41 @@ export function Header({ children }: { children?: React.ReactNode }) {
 						{/* Logo */}
 						<div className="flex items-center">
 							<div className="bg-primary rounded-lg flex items-center justify-center mr-3">
+								{/* Logo desktop */}
 								<img
 									src="/icon-text.svg"
 									alt="Podium Logo"
-									width={725}
-									height={163}
-									className="h-8 w-auto fill-current text-gray-700"
+									className="hidden md:block h-8 w-auto max-w-[160px] fill-current text-gray-700"
+								/>
+								{/* Logo mobile */}
+								<img
+									src="/icon.svg"
+									alt="Podium Icon"
+									className="md:hidden h-8 w-auto max-w-[40px] fill-current text-gray-700"
 								/>
 							</div>
 						</div>
-
-						{/* Nav sections */}
+						{/* Nav sections desktop */}
 						<nav className="hidden md:flex items-center space-x-6">
 							{children}
 						</nav>
 
-						{/* Boutons */}
-						<div className="flex items-center space-x-4">
+						<div className="hidden md:flex items-center space-x-2">
 							{pathname === "/" && (
 								<Button
-									size="lg"
-									className="px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
-									onClick={() => router.push("/competition")}
+									className="items-center bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+									onClick={() => {
+										setShowSidebar(false);
+										router.push("/competition");
+									}}
 								>
 									Voir les compétitions
 								</Button>
 							)}
-							{status === "unauthenticated" ? ( // Conditionally render login or logout button
+							{status === "unauthenticated" ? (
 								<Dialog open={showLogin} onOpenChange={setShowLogin}>
 									<DialogTrigger asChild>
-										<Button className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors">
+										<Button className="items-center bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors">
 											Connexion
 										</Button>
 									</DialogTrigger>
@@ -86,14 +92,132 @@ export function Header({ children }: { children?: React.ReactNode }) {
 								</Dialog>
 							) : (
 								<Button
-									className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
-									onClick={() => signOut()} // Use signOut function
+									className="bg-white items-center text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+									onClick={() => {
+										setShowSidebar(false);
+										signOut();
+									}}
 								>
 									Déconnexion
 								</Button>
 							)}
 						</div>
+
+						{/* Burger menu for mobile (à droite) */}
+						<div className="md:hidden flex items-center ml-auto">
+							<button
+								className="flex items-center p-2 rounded text-gray-700 hover:bg-gray-100 focus:outline-none"
+								aria-label="Ouvrir le menu"
+								onClick={() => setShowSidebar(true)}
+								type="button"
+							>
+								<svg
+									width="32"
+									height="32"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									className="feather feather-menu"
+									role="img"
+									aria-label="Menu"
+								>
+									<title>Menu</title>
+									<line x1="3" y1="12" x2="21" y2="12" />
+									<line x1="3" y1="6" x2="21" y2="6" />
+									<line x1="3" y1="18" x2="21" y2="18" />
+								</svg>
+							</button>
+						</div>
 					</div>
+				</div>
+				{/* Sidebar for mobile navigation with animation */}
+				<div
+					className={`fixed inset-0 z-50 bg-opacity-40 flex transition-opacity duration-300 ${showSidebar ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+				>
+					<div
+						className={`bg-white w-64 h-auto shadow-lg p-6 flex flex-col rounded-md transform transition-transform duration-300 ${showSidebar ? "translate-x-0" : "translate-x-full"}`}
+						style={{ right: 0, position: "absolute", top: 0 }}
+					>
+						<button
+							className="self-end mb-4 p-2 rounded text-gray-700 hover:bg-gray-100 focus:outline-none"
+							aria-label="Fermer le menu"
+							onClick={() => setShowSidebar(false)}
+							type="button"
+						>
+							<svg
+								width="24"
+								height="24"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								className="feather feather-x"
+								role="img"
+								aria-label="Fermer"
+							>
+								<title>Fermer</title>
+								<line x1="18" y1="6" x2="6" y2="18" />
+								<line x1="6" y1="6" x2="18" y2="18" />
+							</svg>
+						</button>
+						<nav className="flex flex-col space-y-4 mb-6">{children}</nav>
+						{/* Connection button in sidebar */}
+						{pathname === "/" && (
+							<Button
+								size="lg"
+								className="mb-4 px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+								onClick={() => {
+									setShowSidebar(false);
+									router.push("/competition");
+								}}
+							>
+								Voir les compétitions
+							</Button>
+						)}
+						{status === "unauthenticated" ? (
+							<Dialog open={showLogin} onOpenChange={setShowLogin}>
+								<DialogTrigger asChild>
+									<Button className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors">
+										Connexion
+									</Button>
+								</DialogTrigger>
+								<DialogContent>
+									<DialogHeader>
+										<DialogTitle>Connexion Admin</DialogTitle>
+									</DialogHeader>
+									<PopupLogin onClose={() => setShowLogin(false)} />
+								</DialogContent>
+							</Dialog>
+						) : (
+							<Button
+								className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+								onClick={() => {
+									setShowSidebar(false);
+									signOut();
+								}}
+							>
+								Déconnexion
+							</Button>
+						)}
+					</div>
+					{/* Click outside to close */}
+					<div
+						className="flex-1"
+						onClick={() => setShowSidebar(false)}
+						tabIndex={0}
+						role="button"
+						aria-label="Fermer la sidebar"
+						onKeyDown={(e) => {
+							if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+								setShowSidebar(false);
+							}
+						}}
+					/>
 				</div>
 			</header>
 		</>

@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type React from "react";
 
 import { motion } from "framer-motion";
+import { CalendarCheck, Medal, Scale, TvMinimalPlay } from "lucide-react";
 
 import { Footer } from "~/components/Footer";
 import { Header } from "~/components/Header";
@@ -30,23 +31,27 @@ export default function CompetitionLayout({
 		{
 			id: "competitions",
 			label: "Compétitions",
+			icon: Medal,
 			getPath: () => "/competition",
 		},
 		{
 			id: "live",
 			label: "Live",
+			icon: TvMinimalPlay,
 			getPath: () =>
 				competition ? `/competition/${competition._id}/live` : "#",
 		},
 		{
 			id: "result",
 			label: "Résultats",
+			icon: Scale,
 			getPath: () =>
 				competition ? `/competition/${competition._id}/result` : "#",
 		},
 		{
 			id: "schedule",
 			label: "Horaires",
+			icon: CalendarCheck,
 			getPath: () =>
 				competition ? `/competition/${competition._id}/schedule` : "#",
 		},
@@ -86,8 +91,9 @@ export default function CompetitionLayout({
 						}
 						whileHover={{ scale: 1.03 }}
 					>
+						<item.icon className="w-4 h-4 text-black" />
 						<span
-							className={`text-black font-medium ${
+							className={`ml-3 text-black font-medium ${
 								currentPage === item.id
 									? "text-gray-900 font-bold bg-gradient-to-r bg-clip-text text-transparent from-blue-600 to-purple-600 animate-text"
 									: "text-black font-medium"

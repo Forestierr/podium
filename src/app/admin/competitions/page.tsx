@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Header } from "~/components/Header";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
@@ -45,10 +46,10 @@ export default function AdminCompetitionsPage() {
 			transition={{ duration: 0.6 }}
 			className="space-y-12"
 		>
+			<Header />
 			<h1 className="text-4xl font-extrabold text-gray-900 text-center">
 				Sélectionnez une compétition
 			</h1>
-
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 				{competitions === undefined ? (
 					<p className="col-span-full text-center text-gray-600">

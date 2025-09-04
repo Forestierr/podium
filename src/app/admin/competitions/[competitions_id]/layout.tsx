@@ -5,10 +5,10 @@ import React from "react";
 
 import { motion } from "framer-motion";
 import {
+	CalendarCheck,
 	CheckCircle2,
 	Medal,
 	Scale,
-	Settings,
 	UserCheck,
 	Users,
 } from "lucide-react";
@@ -70,10 +70,13 @@ export default function AdminCompetitionLayout({
 					: "#",
 		},
 		{
-			id: "administration",
-			label: "Administration",
-			icon: Settings,
-			getPath: () => "#",
+			id: "schedule",
+			label: "Horaires",
+			icon: CalendarCheck,
+			getPath: () =>
+				competitions_id
+					? `/admin/competitions/${competitions_id}/schedule`
+					: "#",
 		},
 	];
 

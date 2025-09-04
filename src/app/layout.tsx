@@ -23,7 +23,12 @@ export default async function RootLayout({
 	return (
 		<html lang="fr">
 			<head>
-				<link rel="icon" href="/favicon.ico" />
+				<link rel="icon" href="/favicon-dark.ico" />
+				<link
+					rel="icon"
+					href="/favicon.ico"
+					media="(prefers-color-scheme: dark)"
+				/>
 				<link
 					rel="icon"
 					type="image/png"
