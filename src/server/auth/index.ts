@@ -27,7 +27,7 @@ const {
 			from: env.EMAIL_FROM,
 		}),
 		EmailProvider({
-			id: "email-judge", // Unique ID for judge email login
+			id: "email-judge",
 			name: "Email (Juge)",
 			server: {
 				host: env.SMTP_HOST,
@@ -42,7 +42,7 @@ const {
 			maxAge: 5 * 24 * 60 * 60,
 		}),
 	],
-	session: { strategy: "database" }, // JWT strategy is edge-safe
+	session: { strategy: "database" },
 });
 
 const auth = cache(uncachedAuth);
