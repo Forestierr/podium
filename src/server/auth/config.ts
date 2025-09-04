@@ -51,7 +51,9 @@ export const authConfig = {
 
 			const privateKey = await importPKCS8(
 				// biome-ignore lint/style/noNonNullAssertion: We know this is defined
-				env.CONVEX_AUTH_PRIVATE_KEY!,
+				env
+					.CONVEX_AUTH_PRIVATE_KEY!.replace(/^"|"$/g, "")
+					.replace(/\\n/g, "\n"),
 				"RS256",
 			);
 			const convexToken = await new SignJWT({
