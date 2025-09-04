@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { RotateCcw, Save, Send, User } from "lucide-react";
+import { RotateCcw, Save, Send, User, Wifi, WifiOff } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import React from "react";
@@ -18,6 +18,8 @@ import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 
 import { checkTolerance } from "~/lib/score";
+
+import { db } from "~/lib/db";
 
 type ActiveGymnast = {
 	id: Id<"gymnast">;
@@ -39,8 +41,7 @@ export default function ScoringPage({
 	const { data: session, status } = useSession();
 
 	const panelAndTurnusData = useQuery(api.judge.getCurrentPanelForJudge, {
-		// biome-ignore lint/style/noNonNullAssertion: <explanation>
-		judgeId: session!.user.id as Id<"users">,
+		judgeId: session?.user.id as Id<"users">,
 		competitionId: comp_id as Id<"competition">,
 	});
 
@@ -110,71 +111,146 @@ export default function ScoringPage({
 		}
 	}, [scoreInput1, scoreInput2]);
 
-	const handleSaveScore = async (saving: boolean) => {
-		if (!activeGymnast || !judgesPanelId) {
-			console.error(
-				"Missing data to save score (activeGymnast or judgesPanelId).",
+	const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+	useEffect(() => {
+		const goOnline = () => setIsOnline(true);
+		const goOffline = () => setIsOnline(false);
+
+		window.addEventListener("online", goOnline);
+		window.addEventListener("offline", goOffline);
+
+		return () => {
+			window.removeEventListener("online", goOnline);
+			window.removeEventListener("offline", goOffline);
+		};
+	}, []);
+
+	// Save score function with offline support
+	useEffect(() => {
+		const syncOfflineScores = async () => {
+			console.log(
+				"État de la connexion:",
+				isOnline ? "En ligne" : "Hors ligne",
 			);
-			alert("Please select a gymnast and ensure all necessary data is loaded.");
-			return false; // Indicate failure
-		}
+
+			if (!isOnline) {
+				console.log("Hors ligne. Pas de synchronisation pour le moment.");
+				return;
+			}
+
+			const unsynced = await db.scores
+				.filter((score) => !score.synced)
+				.toArray();
+			if (unsynced.length === 0) {
+				console.log("Pas de scores hors ligne à synchroniser.");
+				return;
+			}
+
+			console.log(
+				"Synchronisation de",
+				unsynced.length,
+				"scores hors-ligne...",
+			);
+
+			for (const score of unsynced) {
+				try {
+					await upsertScore({
+						gymnastId: score.gymnastId as Id<"gymnast">,
+						judgesPanelId: score.judgesPanelId as Id<"judgePanel">,
+						score1: score.score1,
+						score2: score.score2,
+					});
+					await db.scores.update(score.id!, { synced: true });
+					console.log("Score synchronisé:", score);
+				} catch (error) {
+					// If an error occurs, it means the connection has likely dropped again
+					console.warn(
+						"Échec de la synchronisation. La connexion a probablement été perdue à nouveau.",
+					);
+					break; // Stop the loop if we hit an error
+				}
+			}
+		};
+
+		syncOfflineScores();
+	}, [isOnline, upsertScore]);
+	const handleSaveScore = async (saving: boolean) => {
+		if (!activeGymnast || !judgesPanelId) return false;
 
 		const s1 = Number.parseFloat(scoreInput1);
 		const s2 = Number.parseFloat(scoreInput2);
 
-		if (Number.isNaN(s1) || Number.isNaN(s2)) {
-			toast("Score invalide. Entrez des nombres s'il vous plaît.");
-			return false; // Indicate failure
+		if (Number.isNaN(s1) || Number.isNaN(s2) || !checkTolerance(s1, s2)) {
+			toast("Score invalide ou tolérance non respectée.");
+			return false;
 		}
 
-		if (!checkTolerance(s1, s2)) {
-			toast("Tolérance non respectée ou valeur maximale dépassée!");
-			return;
-		}
+		// Local save
+		await db.scores.add({
+			gymnastId: activeGymnast.id,
+			judgesPanelId: judgesPanelId._id,
+			score1: s1,
+			score2: s2,
+			synced: false,
+		});
 
-		if (saving) {
+		console.log("Score stocké localement.");
+		if (isOnline) {
 			try {
+				// Try to sync with convex immediately if online
 				await upsertScore({
 					gymnastId: activeGymnast.id,
 					judgesPanelId: judgesPanelId._id,
 					score1: s1,
 					score2: s2,
 				});
-				return true; // Indicate success
+
+				// Mark the score as synced in the local DB
+				await db.scores
+					.where({
+						gymnastId: activeGymnast.id,
+						judgesPanelId: judgesPanelId._id,
+						score1: s1,
+						score2: s2,
+					})
+					.modify({ synced: true });
+
+				console.log("Score synchronisé immédiatement.");
 			} catch (error) {
-				console.error("Failed to save scores:", error);
-				alert("Failed to save scores.");
-				return false; // Indicate failure
+				console.warn(
+					"Échec de la synchronisation immédiate. Le score sera synchronisé plus tard.",
+				);
 			}
 		}
+
+		return true;
 	};
 
 	const handleValidateAndNext = async () => {
-		const saved = await handleSaveScore(true);
-		if (!saved) {
-			return; // If save failed, don't proceed to next gymnast
-		}
+		const savedLocally = await handleSaveScore(true);
 
-		if (gymnastsData && activeGymnast) {
-			const currentIndex = gymnastsData.findIndex(
-				(g) => g._id === activeGymnast.id,
-			);
-			if (currentIndex !== -1 && currentIndex < gymnastsData.length - 1) {
-				const nextGymnast = gymnastsData[currentIndex + 1];
-				if (nextGymnast) {
-					setActiveGymnast({
-						id: nextGymnast._id,
-						name: `${nextGymnast.firstName} ${nextGymnast.lastName}`,
-						// club: nextGymnast. || "N/A",
-					});
+		// If the local save succeeded, move to the next gymnast
+		if (savedLocally) {
+			if (gymnastsData && activeGymnast) {
+				const currentIndex = gymnastsData.findIndex(
+					(g) => g._id === activeGymnast.id,
+				);
+				if (currentIndex !== -1 && currentIndex < gymnastsData.length - 1) {
+					const nextGymnast = gymnastsData[currentIndex + 1];
+					if (nextGymnast) {
+						setActiveGymnast({
+							id: nextGymnast._id,
+							name: `${nextGymnast.firstName} ${nextGymnast.lastName}`,
+						});
+					}
+				} else {
+					alert("Fin de la liste des gymnastes.");
+					setActiveGymnast(null);
 				}
-				// Scores for the new active gymnast will be loaded by the useEffect
-			} else {
-				alert("No more gymnasts in this turnus or end of list reached!");
-				setActiveGymnast(null); // Optional: clear active gymnast if no more
+				setScoreInput1("");
+				setScoreInput2("");
 			}
-			setScoreInput1(""); // Clear inputs for the next gymnast
-			setScoreInput2("");
 		}
 	};
 
@@ -210,9 +286,16 @@ export default function ScoringPage({
 								</span>
 							</div>
 						</div>
-						<Badge className="bg-green-100 text-green-800 text-base px-4 py-2">
-							Session active
-						</Badge>
+						<div className="flex items-center space-x-4">
+							<Badge className="bg-green-100 text-green-800 text-base px-4 py-2">
+								Session active
+							</Badge>
+							{isOnline ? (
+								<Wifi className="w-5 h-5 text-green-500" />
+							) : (
+								<WifiOff className="w-5 h-5 text-red-500 animate-pulse" />
+							)}
+						</div>
 					</div>
 				</CardHeader>
 			</Card>
