@@ -10,7 +10,9 @@ export default auth((request) => {
 	if (
 		pathname === "/" ||
 		pathname === "/athlete" ||
-		pathname === "/competition"
+		pathname.startsWith("/athlete/") ||
+		pathname === "/competition" ||
+		pathname.startsWith("/competition/")
 	) {
 		return;
 	}
@@ -22,5 +24,7 @@ export default auth((request) => {
 });
 
 export const config = {
-	matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+	matcher: [
+  		"/((?!_next/static|_next/image|favicon.ico|icon.svg|icon-text.svg|manifest.json|manifest-icon-512x512.png).*)"
+	],
 };

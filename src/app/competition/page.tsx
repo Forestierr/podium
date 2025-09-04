@@ -35,22 +35,20 @@ export default function Page() {
 
 	const competitions = useQuery(api.competitions.listCompetitions);
 
-	if (competitions === undefined) {
-		return <div className="text-black">Loading...</div>;
-	}
-	if (competitions.length === 0) {
-		return (
-			<div className="text-black">
-				Aucune compétition disponible pour le moment.
-			</div>
-		);
-	}
-
 	return (
 		<div className="space-y-4">
 			<Header />
 			<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-screen">
-				{competitions.map((competition) => (
+				{competitions === undefined ? (
+					<p className="col-span-full text-center text-gray-600">
+						Chargement des compétitions...
+					</p>
+				) : competitions.length === 0 ? (
+					<p className="col-span-full text-center text-gray-600">
+						Aucune compétition trouvée.
+					</p>
+				) : (
+					competitions.map((competition) => (
 					<Card
 						key={competition._id}
 						className="hover:shadow-md transition-shadow text-black mb-4"
@@ -99,7 +97,7 @@ export default function Page() {
 							</CardHeader>
 						</Link>
 					</Card>
-				))}
+				)))}
 			</div>
 			<Footer />
 		</div>
