@@ -49,55 +49,56 @@ export default function Page() {
 					</p>
 				) : (
 					competitions.map((competition) => (
-					<Card
-						key={competition._id}
-						className="hover:shadow-md transition-shadow text-black mb-4"
-					>
-						<Link
+						<Card
 							key={competition._id}
-							href={`/competition/${competition._id}`}
-							className="no-underline"
+							className="hover:shadow-md transition-shadow text-black mb-4"
 						>
-							<CardHeader>
-								<div className="flex justify-between items-start">
-									<div>
-										<CardTitle className="text-xl">
-											{competition.name}
-										</CardTitle>
-										<div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
-											<div className="flex items-center space-x-1">
-												<Calendar className="w-4 h-4" />
-												<span>
-													{new Date(competition.startDate).toLocaleDateString(
-														"fr-FR",
-														{
-															weekday: "long",
-															year: "numeric",
-															month: "long",
-															day: "numeric",
-														},
-													)}
-												</span>
-											</div>
-											<div className="flex items-center space-x-1">
-												<MapPin className="w-4 h-4" />
-												<span>{competition.location}</span>
+							<Link
+								key={competition._id}
+								href={`/competition/${competition._id}`}
+								className="no-underline"
+							>
+								<CardHeader>
+									<div className="flex justify-between items-start">
+										<div>
+											<CardTitle className="text-xl">
+												{competition.name}
+											</CardTitle>
+											<div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
+												<div className="flex items-center space-x-1">
+													<Calendar className="w-4 h-4" />
+													<span>
+														{new Date(competition.startDate).toLocaleDateString(
+															"fr-FR",
+															{
+																weekday: "long",
+																year: "numeric",
+																month: "long",
+																day: "numeric",
+															},
+														)}
+													</span>
+												</div>
+												<div className="flex items-center space-x-1">
+													<MapPin className="w-4 h-4" />
+													<span>{competition.location}</span>
+												</div>
 											</div>
 										</div>
+										<Badge
+											className={getStatusColor(
+												getStatus(competition.startDate, competition.endDate),
+											)}
+										>
+											{getStatus(competition.startDate, competition.endDate)}
+										</Badge>
 									</div>
-									<Badge
-										className={getStatusColor(
-											getStatus(competition.startDate, competition.endDate),
-										)}
-									>
-										{getStatus(competition.startDate, competition.endDate)}
-									</Badge>
-								</div>
-								<CardContent />
-							</CardHeader>
-						</Link>
-					</Card>
-				)))}
+									<CardContent />
+								</CardHeader>
+							</Link>
+						</Card>
+					))
+				)}
 			</div>
 			<Footer />
 		</div>
