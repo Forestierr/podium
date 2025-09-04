@@ -29,7 +29,6 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
 
-import { getEpochInLocalTime } from "~/lib/time";
 
 type JudgeWithStatus = Doc<"users"> & {
 	connected: boolean;
@@ -173,15 +172,6 @@ function AssignJudgesView({
 	competitionId: Id<"competition">;
 	userId: string;
 }) {
-	const [currentTime, setCurrentTime] = useState(() => getEpochInLocalTime());
-
-	useEffect(() => {
-		// Update the time every 30 seconds to refresh the query
-		const interval = setInterval(() => {
-			setCurrentTime(getEpochInLocalTime());
-		}, 30000); // 30000ms = 30 seconds
-		return () => clearInterval(interval);
-	}, []);
 
 	// Query to get IDs of judges assigned to this competition
 	const assignedJudges = useQuery(api.judge.getAssignedJudgesForCompetition, {

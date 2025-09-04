@@ -18,7 +18,6 @@ import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 
 import { checkTolerance } from "~/lib/score";
-import { getEpochInLocalTime } from "~/lib/time";
 
 type ActiveGymnast = {
 	id: Id<"gymnast">;
@@ -297,7 +296,9 @@ export default function ScoringPage({
 											max="10"
 											placeholder="0.0"
 											value={scoreInput2}
-											onChange={(e) => setScoreInput2(e.target.value)}
+											onChange={(e) => {
+												handleSaveScore(false);
+												setScoreInput2(e.target.value)}}
 											className="h-14 text-lg text-center rounded-xl"
 											disabled={!activeGymnast} // Both inputs are editable by the current user
 										/>
