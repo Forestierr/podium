@@ -135,7 +135,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 				</div>
 				{/* Sidebar for mobile navigation with animation */}
 				<div
-					className={`fixed inset-0 z-50 bg-opacity-40 flex transition-opacity duration-300 ${showSidebar ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+					className={`fixed inset-0 z-50 bg-opacity-40 flex transition-opacity duration-300 ${showSidebar ? "opacity-100 pointer-events-auto" : "hidden opacity-0 pointer-events-none"}`}
 				>
 					<div
 						className={`bg-white w-64 h-auto shadow-lg p-6 flex flex-col rounded-md transform transition-transform duration-300 ${showSidebar ? "translate-x-0" : "translate-x-full"}`}

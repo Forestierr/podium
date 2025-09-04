@@ -99,6 +99,53 @@ export const listGymnasts = query({
 	},
 });
 
+export const listGymnastsForCompetition = query({
+	args: {
+		competitionId: v.id("competition"),
+	},
+	handler: async (ctx: QueryCtx, args) => {
+		const gymnasts = await ctx.db.query("gymnast").collect();
+
+		const turnusList = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) =>
+				q.eq("competitionId", args.competitionId),
+			)
+			.collect();
+
+		const turnusIds = turnusList.map((t) => t._id);
+
+		let groupList: Doc<"group">[] = [];
+		for (const turnus of turnusList) {
+			const groups = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+				.collect();
+			groupList = groupList.concat(groups);
+		}
+
+		const allGymnastIds = groupList.flatMap((group) => group.gymnastsId);
+		const gymnastsInCompetition = gymnasts.filter((g) =>
+			allGymnastIds.includes(g._id),
+		);
+
+		const category = await ctx.db.query("category").collect();
+		const club = await ctx.db.query("club").collect();
+
+		return Promise.all(
+			gymnastsInCompetition.map(async (g) => {
+				const cat = category.find((c) => c._id === g.categoryId);
+				const clubName = club.find((c) => c._id === g.clubId);
+				return {
+					...g,
+					category: cat ? cat.name : "Unknown",
+					club: clubName ? clubName.name : "Unknown",
+				};
+			}),
+		);
+	},
+});
+
 export const getCurrentPanelForJudge = query({
 	args: {
 		judgeId: v.id("users"),

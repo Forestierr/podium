@@ -9,23 +9,6 @@ import { Header } from "~/components/Header";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
-// Exemple de données mock
-const mockCompetitions = [
-	{
-		id: "1",
-		name: "Championnat régional",
-		date: "2025-09-15",
-		location: "Lausanne",
-	},
-	{ id: "2", name: "Coupe nationale", date: "2025-10-01", location: "Genève" },
-	{
-		id: "3",
-		name: "Tournoi international",
-		date: "2025-11-05",
-		location: "Zurich",
-	},
-];
-
 export default function AdminCompetitionsPage() {
 	const router = useRouter();
 
@@ -44,7 +27,7 @@ export default function AdminCompetitionsPage() {
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.6 }}
-			className="space-y-12"
+			className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-screen space-y-8"
 		>
 			<Header />
 			<h1 className="text-4xl font-extrabold text-gray-900 text-center">

@@ -299,7 +299,6 @@ export const results = query({
 		const results = await ctx.db
 			.query("result")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
-			.filter((q) => q.eq(q.field("final"), true))
 			.collect();
 
 		const categoriesId = results.map((result) => result.categoryId);

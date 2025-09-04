@@ -28,7 +28,7 @@ export default function Page({
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.5 }}
-			className="min-h-screen p-10 bg-gray-50 text-gray-900"
+			className="min-h-screen p-10 text-gray-900"
 		>
 			<h1 className="text-4xl font-bold mb-8 tracking-tight">
 				Résultats de la compétition : {competition?.name}
@@ -45,7 +45,7 @@ export default function Page({
 							key={result._id}
 							href={`/admin/competitions/${competitions_id}/results/category/${result.category?._id}`}
 						>
-							<Card className="bg-white rounded shadow p-4 mb-4">
+							<Card className="rounded shadow p-4 mb-4 hover:shadow-lg transition-shadow cursor-pointer">
 								<div className="flex justify-between items-center">
 									{result.category?.name}
 									<div className="flex flex-col items-end">

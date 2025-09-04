@@ -1,50 +1,27 @@
 "use client";
 
 import { motion } from "framer-motion";
+import React from "react";
 import { useState } from "react";
+
+import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
+import { useQuery } from "convex/react";
 
 import GymnastCard from "~/components/GymnastCard";
 
-// mock gymnastes pour admin
-const mockGymnasts = [
-	{
-		id: 1,
-		name: "Emma Dubois",
-		club: "Gym Lausanne",
-		category: "Senior Féminin",
-		level: "Élite",
-		age: 18,
-		events: ["Sol", "Saut", "Barres", "Poutre"],
-		status: "Inscrite",
-	},
-	{
-		id: 2,
-		name: "Lucas Martin",
-		club: "Club Genève",
-		category: "Junior Masculin",
-		level: "National",
-		age: 16,
-		events: ["Sol", "Anneaux", "Saut"],
-		status: "Inscrite",
-	},
-	{
-		id: 3,
-		name: "Léa Moreau",
-		club: "Gym Nyon",
-		category: "Cadette",
-		level: "Régional",
-		age: 14,
-		events: ["Sol", "Saut", "Poutre"],
-		status: "En attente",
-	},
-];
+export default function AdminGymnastsPage({
+	params,
+}: { params: Promise<{ competitions_id: string }> }) {
+	const { competitions_id } = React.use(params);
 
-export default function AdminGymnastsPage() {
-	const [gymnasts, setGymnasts] = useState(mockGymnasts);
+	const competition = useQuery(api.competitions.getCompetition, {
+		competitionId: competitions_id as Id<"competition">,
+	});
 
-	const handleAssign = (id: number) => {
-		alert(`Assigner le gymnaste ${id} à cette compétition`);
-	};
+	const gymnasts = useQuery(api.judge.listGymnastsForCompetition, {
+		competitionId: competitions_id as Id<"competition">,
+	});
 
 	return (
 		<motion.div
@@ -53,8 +30,8 @@ export default function AdminGymnastsPage() {
 			transition={{ duration: 0.8 }}
 			className="px-6 py-10 grid gap-6"
 		>
-			{gymnasts.map((g) => (
-				<GymnastCard key={g.id} {...g} onAssign={() => handleAssign(g.id)} />
+			{gymnasts?.map((g) => (
+				<GymnastCard key={g._id} {...g} />
 			))}
 		</motion.div>
 	);
