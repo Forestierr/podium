@@ -12,7 +12,8 @@ export default auth((request) => {
 		pathname === "/athlete" ||
 		pathname.startsWith("/athlete/") ||
 		pathname === "/competition" ||
-		pathname.startsWith("/competition/")
+		pathname.startsWith("/competition/") ||
+		pathname.startsWith("/api")
 	) {
 		return;
 	}
