@@ -18,7 +18,6 @@ import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 
 import { checkTolerance } from "~/lib/score";
-import { getEpochInLocalTime } from "~/lib/time";
 
 type ActiveGymnast = {
 	id: Id<"gymnast">;
@@ -35,6 +34,7 @@ export default function ScoringPage({
 	);
 	const [scoreInput1, setScoreInput1] = useState<string>("");
 	const [scoreInput2, setScoreInput2] = useState<string>("");
+	const [averageScore, setAverageScore] = useState<string>("0.00");
 
 	const { data: session, status } = useSession();
 
@@ -99,7 +99,18 @@ export default function ScoringPage({
 		}
 	}, [getScore, activeGymnast]);
 
-	const handleSaveScore = async () => {
+	useEffect(() => {
+		const s1 = Number.parseFloat(scoreInput1);
+		const s2 = Number.parseFloat(scoreInput2);
+
+		if (!Number.isNaN(s1) && !Number.isNaN(s2)) {
+			setAverageScore(((s1 + s2) / 2).toFixed(2));
+		} else {
+			setAverageScore("0.00");
+		}
+	}, [scoreInput1, scoreInput2]);
+
+	const handleSaveScore = async (saving: boolean) => {
 		if (!activeGymnast || !judgesPanelId) {
 			console.error(
 				"Missing data to save score (activeGymnast or judgesPanelId).",
@@ -118,25 +129,28 @@ export default function ScoringPage({
 
 		if (!checkTolerance(s1, s2)) {
 			toast("Tolérance non respectée ou valeur maximale dépassée!");
+			return;
 		}
 
-		try {
-			await upsertScore({
-				gymnastId: activeGymnast.id,
-				judgesPanelId: judgesPanelId._id,
-				score1: s1,
-				score2: s2,
-			});
-			return true; // Indicate success
-		} catch (error) {
-			console.error("Failed to save scores:", error);
-			alert("Failed to save scores.");
-			return false; // Indicate failure
+		if (saving) {
+			try {
+				await upsertScore({
+					gymnastId: activeGymnast.id,
+					judgesPanelId: judgesPanelId._id,
+					score1: s1,
+					score2: s2,
+				});
+				return true; // Indicate success
+			} catch (error) {
+				console.error("Failed to save scores:", error);
+				alert("Failed to save scores.");
+				return false; // Indicate failure
+			}
 		}
 	};
 
 	const handleValidateAndNext = async () => {
-		const saved = await handleSaveScore();
+		const saved = await handleSaveScore(true);
 		if (!saved) {
 			return; // If save failed, don't proceed to next gymnast
 		}
@@ -176,8 +190,6 @@ export default function ScoringPage({
 		competition: displayCompetitionName,
 		apparatus: displayApparatus,
 	};
-
-	const averageScore = "0.000";
 
 	return (
 		<div className="space-y-8 p-6 md:p-10 bg-gray-50 min-h-screen">
@@ -277,7 +289,9 @@ export default function ScoringPage({
 											max="10"
 											placeholder="0.0"
 											value={scoreInput1}
-											onChange={(e) => setScoreInput1(e.target.value)}
+											onChange={(e) => {
+												setScoreInput1(e.target.value);
+											}}
 											className="h-14 text-lg text-center rounded-xl"
 											disabled={!activeGymnast} // Both inputs are editable by the current user
 										/>
@@ -297,7 +311,9 @@ export default function ScoringPage({
 											max="10"
 											placeholder="0.0"
 											value={scoreInput2}
-											onChange={(e) => setScoreInput2(e.target.value)}
+											onChange={(e) => {
+												setScoreInput2(e.target.value);
+											}}
 											className="h-14 text-lg text-center rounded-xl"
 											disabled={!activeGymnast} // Both inputs are editable by the current user
 										/>
@@ -337,7 +353,7 @@ export default function ScoringPage({
 								<Button
 									variant="outline"
 									className="h-12 px-6 text-base rounded-xl"
-									onClick={handleSaveScore}
+									onClick={() => handleSaveScore(true)}
 									disabled={
 										!activeGymnast || (scoreInput1 === "" && scoreInput2 === "")
 									}

@@ -152,10 +152,7 @@ export const getCurrentPanelForJudge = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, { judgeId, competitionId }) => {
-		const nowSwiss = new Date().toLocaleString("sv-SE", {
-			timeZone: "Europe/Zurich",
-		});
-		const currentTime = Date.parse(nowSwiss);
+		const currentTime = new Date().getTime();
 
 		// Find all turnus entries that *could* be active at the given time
 		const potentialTurnus = await ctx.db
@@ -194,13 +191,7 @@ export const getAssignedJudgesForCompetition = query({
 		alreadyInvited: v.boolean(),
 	},
 	handler: async (ctx, args) => {
-		const assignedJudgeIds = new Set<Id<"users">>();
-		const activeJudgeIds = new Set<Id<"users">>();
-
-		const nowSwiss = new Date().toLocaleString("sv-SE", {
-			timeZone: "Europe/Zurich",
-		});
-		const now = Date.parse(nowSwiss);
+		const now = new Date().getTime();
 
 		// Find all turnuses for the given competition
 		const competitionTurnuses = await ctx.db
@@ -210,6 +201,8 @@ export const getAssignedJudgesForCompetition = query({
 			)
 			.collect();
 
+		const assignedJudgeIds = new Set<Id<"users">>();
+		const activeJudgeIds = new Set<Id<"users">>();
 		// For each turnus, determine if it is active and collect all judge IDs
 		for (const turnus of competitionTurnuses) {
 			const isTurnusActive =
