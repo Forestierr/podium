@@ -104,7 +104,7 @@ export default function ScoringPage({
 		const s2 = Number.parseFloat(scoreInput2);
 
 		if (!Number.isNaN(s1) && !Number.isNaN(s2)) {
-			setAverageScore(((s1 + s2) / 2).toFixed(3)); // Use toFixed(3) for consistency with previous behavior
+			setAverageScore(((s1 + s2) / 2).toFixed(2));
 		} else {
 			setAverageScore("0.00");
 		}
