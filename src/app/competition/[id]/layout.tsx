@@ -4,7 +4,7 @@ import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { usePathname, useRouter } from "next/navigation";
-import type React from "react";
+import React from "react";
 
 import { motion } from "framer-motion";
 import { CalendarCheck, Medal, Scale, TvMinimalPlay } from "lucide-react";
@@ -14,14 +14,14 @@ import { Header } from "~/components/Header";
 
 interface CompetitionLayoutProps {
 	children: React.ReactNode;
-	params: { id: string };
+	params: Promise<{ id: string }>;
 }
 
 export default function CompetitionLayout({
 	children,
 	params,
 }: CompetitionLayoutProps) {
-	const { id } = params;
+	const { id } = React.use(params);
 
 	const competition = useQuery(api.competitions.getCompetition, {
 		competitionId: id as Id<"competition">,
