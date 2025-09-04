@@ -74,7 +74,7 @@ export default function CompetitionDashboardPage() {
 
 	return (
 		<motion.main
-			className="flex-1 p-8 ml-72"
+			className="flex-1 p-8"
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.5, ease: "easeInOut" }}

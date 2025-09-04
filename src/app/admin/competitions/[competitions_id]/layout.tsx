@@ -53,14 +53,6 @@ export default function AdminCompetitionLayout({
 					: "#",
 		},
 		{
-			id: "scoring",
-			label: "Notation",
-			icon: Scale,
-			getPath: () =>
-				competitions_id ? `/admin/competitions/${competitions_id}/result` : "#",
-		},
-
-		{
 			id: "edit",
 			label: "Résultats",
 			icon: CheckCircle2,
@@ -94,7 +86,6 @@ export default function AdminCompetitionLayout({
 		// This uses 'pathname' to identify the current page
 		if (pathname.endsWith("/athletes")) return "gymnasts";
 		if (pathname.endsWith("/assign-judges")) return "judges";
-		if (pathname.endsWith("/result")) return "scoring";
 		if (pathname.endsWith("/results")) return "edit";
 		return "";
 	};
@@ -123,7 +114,9 @@ export default function AdminCompetitionLayout({
 					</motion.button>
 				))}
 			</Header>
-			<main>{children}</main>
+			<main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				{children}
+			</main>
 			<Footer />
 		</div>
 	);

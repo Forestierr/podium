@@ -45,10 +45,10 @@ function ResultStatus({ result, editable }: any) {
 	};
 
 	return (
-		<div className="flex justify-between items-center bg-white rounded shadow p-4 mb-4">
+		<div className="flex justify-between items-center bg-gray-100 rounded shadow p-4 mb-4 hover:shadow-lg transition-shadow">
 			<div>
 				<h3 className="text-lg font-semibold">
-					{result.gymnast.firstName} {result.gymnast.lastName}
+					{result?.firstName} {result?.lastName}
 				</h3>
 				{result.scores.map((score: GymnastWithScore["scores"][number]) => (
 					<div key={score._id} className="flex">
