@@ -23,14 +23,14 @@ export default function App() {
 	};
 
 	return (
-		<div className="min-h-screen bg-white">
+		<div className="min-h-screen">
 			<Header>
 				{["features", "price", "faq", "contact"].map((sec) => (
 					<button
 						type="button"
 						key={sec}
 						onClick={() => scrollToSection(sec)}
-						className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
+						className="text-foreground hover:text-primary dark:text-foreground dark:hover:text-primary transition-colors font-medium"
 					>
 						{sectionNamesMap[sec]}
 					</button>

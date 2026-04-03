@@ -60,18 +60,18 @@ export function PricingSection() {
 	return (
 		<section
 			id="price"
-			className="py-20 bg-gradient-to-b from-gray-50 via-white to-gray-50"
+			className="py-20 bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900"
 		>
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				{/* Header */}
 				<div className="text-center mb-16">
-					<span className="inline-block text-sm font-semibold tracking-wide text-blue-600 uppercase mb-3">
+					<span className="inline-block text-sm font-semibold tracking-wide text-blue-600 dark:text-blue-400 uppercase mb-3">
 						Nos offres
 					</span>
-					<h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+					<h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
 						Tarifs transparents
 					</h2>
-					<p className="text-lg text-gray-600 max-w-3xl mx-auto">
+					<p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
 						Choisissez l'offre qui correspond à vos besoins. Tous nos plans
 						incluent les mises à jour et le support technique.
 					</p>
@@ -88,7 +88,7 @@ export function PricingSection() {
 							transition={{ duration: 0.5, delay: index * 0.15 }}
 						>
 							<Card
-								className={`relative bg-white rounded-2xl border border-gray-100 p-2 hover:shadow-xl hover:-translate-y-1 transform transition-all duration-300 ${
+								className={`relative bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-2 hover:shadow-xl hover:-translate-y-1 transform transition-all duration-300 ${
 									plan.popular ? "ring-2 ring-blue-600 shadow-lg scale-105" : ""
 								}`}
 							>
@@ -101,20 +101,20 @@ export function PricingSection() {
 
 								{/* Header card */}
 								<CardHeader className="text-center pb-8">
-									<CardTitle className="text-2xl font-semibold">
+									<CardTitle className="text-2xl font-semibold dark:text-white">
 										{plan.name}
 									</CardTitle>
 									<div className="mt-4">
-										<span className="text-4xl font-bold text-gray-900">
+										<span className="text-4xl font-bold text-gray-900 dark:text-white">
 											{plan.price}
 										</span>
 										{plan.period && (
-											<span className="text-gray-600 ml-2 text-lg">
+											<span className="text-gray-600 dark:text-gray-400 ml-2 text-lg">
 												/ {plan.period}
 											</span>
 										)}
 									</div>
-									<CardDescription className="mt-2 text-gray-600">
+									<CardDescription className="mt-2 text-gray-600 dark:text-gray-300">
 										{plan.description}
 									</CardDescription>
 								</CardHeader>
@@ -125,7 +125,7 @@ export function PricingSection() {
 										{plan.features.map((feature, featureIndex) => (
 											<li key={feature} className="flex items-center">
 												<Check className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
-												<span className="text-gray-700">{feature}</span>
+												<span className="text-gray-700 dark:text-gray-300">{feature}</span>
 											</li>
 										))}
 									</ul>
@@ -135,7 +135,7 @@ export function PricingSection() {
 										className={`w-full py-3 text-lg font-medium rounded-xl transition-all ${
 											plan.popular
 												? "bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white shadow-md"
-												: "hover:bg-gray-100"
+												: "dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600 hover:bg-gray-100"
 										}`}
 										variant={plan.popular ? "default" : "outline"}
 										onClick={() => {

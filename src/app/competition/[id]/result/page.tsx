@@ -80,9 +80,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	return (
 		<div>
 			<div className="space-y-6 mb-5">
-				<div className="flex justify-between items-center text-black">
+				<div className="flex justify-between items-center">
 					<div>
-						<h1 className="text-3xl text-gray-900 font-bold bg-gradient-to-r bg-clip-text text-transparent from-blue-600 to-purple-600 animate-text">
+						<h1 className="text-3xl font-bold text-primary dark:text-primary-400 mb-1">
 							Résultats
 						</h1>
 						<p className="text-1xl">{competition?.name}</p>
@@ -91,7 +91,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 						<SelectTrigger className="w-48">
 							<SelectValue placeholder="Catégorie" />
 						</SelectTrigger>
-						<SelectContent className="w-48 text-black bg-white">
+						<SelectContent className="w-48 text-foreground dark:text-foreground bg-background dark:bg-background">
 							<SelectItem value="all">Toutes les catégories</SelectItem>
 							{availableResults?.map((result) => (
 								<SelectItem
@@ -115,7 +115,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 			{categoryResults.length > 0 &&
 				categoryResults.map((result, index) => (
 					<Card
-						className="mb-8 text-black"
+						className="mb-8"
 						key={result?.category?._id || index}
 					>
 						<CardHeader
@@ -152,7 +152,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 											<p className="font-semibold mt-2">
 												{gymnast?.lastName} {gymnast?.firstName}
 											</p>
-											<p className="text-sm text-muted-foreground">
+											<p className="text-sm text-muted-foreground dark:text-muted-foreground">
 												{gymnast?.club}
 											</p>
 											<p className="text-xl font-bold text-primary mt-1">
@@ -162,7 +162,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 									))}
 								</div>
 
-								<div className="grid grid-cols-20 gap-4 w-full p-4 text-sm font-medium text-muted-foreground border-b pb-2 mb-4 sticky top-0 bg-white">
+								<div className="grid grid-cols-20 gap-4 w-full p-4 text-sm font-medium text-foreground dark:text-foreground border-b pb-2 mb-4 sticky top-0 bg-background dark:bg-background z-10">
 									<p>Dist</p>
 									<p>Rang</p>
 									<p className="col-span-4">Nom</p>
@@ -218,7 +218,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 												initial={{ opacity: 0, x: 30 }}
 												animate={{ opacity: 1, x: 0 }}
 												transition={{ delay: i * 0.15 }}
-												className="flex items-center justify-between p-4 bg-gray-100 rounded-lg hover:shadow-md"
+												className="flex items-center justify-between p-4 bg-muted rounded-lg hover:shadow-md"
 											>
 												<div className="grid grid-cols-20 gap-4 w-full">
 													{i === 0 && <p>OR</p>}

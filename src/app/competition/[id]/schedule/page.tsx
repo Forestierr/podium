@@ -11,11 +11,11 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	});
 
 	if (schedule === undefined) {
-		return <div className="p-6 text-gray-500">Chargement...</div>;
+		return <div className="p-6 text-foreground dark:text-foreground">Chargement...</div>;
 	}
 
 	if (schedule === null || schedule.length === 0) {
-		return <div className="p-6 text-red-500">Aucun planning trouvé.</div>;
+		return <div className="p-6 text-destructive">Aucun planning trouvé.</div>;
 	}
 
 	return (
@@ -62,9 +62,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 						})}
 					</h2>
 
-					<div className="overflow-x-auto rounded-lg shadow-md">
-						<table className="min-w-full border border-gray-300 text-sm">
-							<thead className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 animate-text text-white">
+					<div className="overflow-x-auto rounded-lg border-gray-300 shadow-md">
+						<table className="min-w-full border text-sm">
+							<thead className="text-2xl font-bold text-primary dark:text-primary bg-background dark:bg-background">
 								<tr>
 									<th className="px-3 py-2 border">Heure</th>
 									<th className="px-3 py-2 border">Catégorie</th>
@@ -78,7 +78,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 										.map((id) => turnus.gymnasts.find((g) => g._id === id))
 										.filter(Boolean);
 									return (
-										<tr key={group._id} className="odd:bg-gray-50">
+										<tr key={group._id} className="odd:bg-muted">
 											<td className="px-3 py-2 border text-center">
 												{new Date(turnus.startTime).toLocaleTimeString(
 													"fr-CH",

@@ -30,16 +30,16 @@ export default function AdminCompetitionsPage() {
 			className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-screen space-y-8"
 		>
 			<Header />
-			<h1 className="text-4xl font-extrabold text-gray-900 text-center">
+			<h1 className="text-4xl font-extrabold text-gray-900 dark:text-white text-center">
 				Sélectionnez une compétition
 			</h1>
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 				{competitions === undefined ? (
-					<p className="col-span-full text-center text-gray-600">
+					<p className="col-span-full text-center text-gray-600 dark:text-gray-400">
 						Chargement des compétitions...
 					</p>
 				) : competitions.length === 0 ? (
-					<p className="col-span-full text-center text-gray-600">
+					<p className="col-span-full text-center text-gray-600 dark:text-gray-400">
 						Aucune compétition trouvée.
 					</p>
 				) : (

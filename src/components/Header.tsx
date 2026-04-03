@@ -39,23 +39,23 @@ export function Header({ children }: { children?: React.ReactNode }) {
 
 	return (
 		<>
-			<header className="w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-50">
+			<header className="w-full bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div className="flex justify-between items-center py-4">
 						{/* Logo */}
 						<div className="flex items-center">
-							<div className="bg-primary rounded-lg flex items-center justify-center mr-3">
+							<div className="rounded-lg flex items-center justify-center mr-3">
 								{/* Logo desktop */}
 								<img
 									src="/icon-text.svg"
 									alt="Podium Logo"
-									className="hidden md:block h-8 w-auto max-w-[160px] fill-current text-gray-700"
+									className="hidden md:block h-8 w-auto max-w-[160px] fill-current text-background dark:invert"
 								/>
 								{/* Logo mobile */}
 								<img
 									src="/icon.svg"
 									alt="Podium Icon"
-									className="md:hidden h-8 w-auto max-w-[40px] fill-current text-gray-700"
+									className="md:hidden h-8 w-auto max-w-[40px] fill-current text-foreground dark:invert"
 								/>
 							</div>
 						</div>
@@ -67,7 +67,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 						<div className="hidden md:flex items-center space-x-2">
 							{pathname === "/" && (
 								<Button
-									className="items-center bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+									className="items-center bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg transform hover:scale-105 transition-transform"
 									onClick={() => {
 										setShowSidebar(false);
 										router.push("/competition");
@@ -79,7 +79,10 @@ export function Header({ children }: { children?: React.ReactNode }) {
 							{status === "unauthenticated" ? (
 								<Dialog open={showLogin} onOpenChange={setShowLogin}>
 									<DialogTrigger asChild>
-										<Button className="items-center bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors">
+										<Button 
+											variant="outline"
+											className="items-center transition-colors"
+										>
 											Connexion
 										</Button>
 									</DialogTrigger>
@@ -92,7 +95,8 @@ export function Header({ children }: { children?: React.ReactNode }) {
 								</Dialog>
 							) : (
 								<Button
-									className="bg-white items-center text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+									variant="outline"
+									className="items-center transition-colors"
 									onClick={() => {
 										setShowSidebar(false);
 										signOut();
@@ -106,7 +110,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 						{/* Burger menu for mobile (à droite) */}
 						<div className="md:hidden flex items-center ml-auto">
 							<button
-								className="flex items-center p-2 rounded text-gray-700 hover:bg-gray-100 focus:outline-none"
+								className="flex items-center p-2 rounded text-muted-foreground hover:bg-accent focus:outline-none"
 								aria-label="Ouvrir le menu"
 								onClick={() => setShowSidebar(true)}
 								type="button"
@@ -135,14 +139,14 @@ export function Header({ children }: { children?: React.ReactNode }) {
 				</div>
 				{/* Sidebar for mobile navigation with animation */}
 				<div
-					className={`fixed inset-0 z-50 bg-opacity-40 flex transition-opacity duration-300 ${showSidebar ? "opacity-100 pointer-events-auto" : "hidden opacity-0 pointer-events-none"}`}
+					className={`fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex transition-opacity duration-300 ${showSidebar ? "opacity-100 pointer-events-auto" : "hidden opacity-0 pointer-events-none"}`}
 				>
 					<div
-						className={`bg-white w-64 h-auto shadow-lg p-6 flex flex-col rounded-md transform transition-transform duration-300 ${showSidebar ? "translate-x-0" : "translate-x-full"}`}
+						className={`bg-card w-64 h-auto shadow-lg p-6 flex flex-col rounded-md border-l border-border transform transition-transform duration-300 ${showSidebar ? "translate-x-0" : "translate-x-full"}`}
 						style={{ right: 0, position: "absolute", top: 0 }}
 					>
 						<button
-							className="self-end mb-4 p-2 rounded text-gray-700 hover:bg-gray-100 focus:outline-none"
+							className="self-end mb-4 p-2 rounded text-muted-foreground hover:bg-accent focus:outline-none"
 							aria-label="Fermer le menu"
 							onClick={() => setShowSidebar(false)}
 							type="button"
@@ -170,7 +174,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 						{pathname === "/" && (
 							<Button
 								size="lg"
-								className="mb-4 px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+								className="mb-4 px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg transform hover:scale-105 transition-transform"
 								onClick={() => {
 									setShowSidebar(false);
 									router.push("/competition");
@@ -182,7 +186,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 						{status === "unauthenticated" ? (
 							<Dialog open={showLogin} onOpenChange={setShowLogin}>
 								<DialogTrigger asChild>
-									<Button className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors">
+									<Button variant="outline" className="w-full">
 										Connexion
 									</Button>
 								</DialogTrigger>
@@ -195,7 +199,8 @@ export function Header({ children }: { children?: React.ReactNode }) {
 							</Dialog>
 						) : (
 							<Button
-								className="bg-white text-gray-900 hover:bg-purple-600 hover:text-white border border-gray-300 transition-colors"
+								variant="outline"
+								className="w-full"
 								onClick={() => {
 									setShowSidebar(false);
 									signOut();
