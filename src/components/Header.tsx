@@ -2,7 +2,7 @@
 
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { redirect, usePathname, useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
 
 import { PopupLogin } from "./PopUpLogin";
@@ -94,16 +94,27 @@ export function Header({ children }: { children?: React.ReactNode }) {
 									</DialogContent>
 								</Dialog>
 							) : (
-								<Button
-									variant="outline"
-									className="items-center transition-colors"
-									onClick={() => {
-										setShowSidebar(false);
-										signOut();
-									}}
-								>
-									Déconnexion
-								</Button>
+								<div className="flex items-center space-x-2">
+									<Button
+										variant="default"
+										className="items-center "
+										onClick={() => {
+											redirect("/admin");
+										}}
+									>
+										Espace Admin
+									</Button>
+									<Button
+										variant="outline"
+										className="items-center transition-colors"
+										onClick={() => {
+											setShowSidebar(false);
+											signOut();
+										}}
+									>
+										Déconnexion
+									</Button>
+								</div>
 							)}
 						</div>
 

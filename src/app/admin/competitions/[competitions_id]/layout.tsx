@@ -1,123 +1,111 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useParams } from "next/navigation";
 import React from "react";
-
 import { motion } from "framer-motion";
 import {
 	CalendarCheck,
 	CheckCircle2,
 	Medal,
-	Scale,
 	UserCheck,
 	Users,
+	Settings,
+	ChevronLeft
 } from "lucide-react";
-
-import { Footer } from "~/components/Footer";
-import { Header } from "~/components/Header";
+import Link from "next/link";
+import { Button } from "~/components/ui/button";
+import { cn } from "~/lib/utils";
 
 interface AdminCompetitionLayoutProps {
 	children: React.ReactNode;
-	params: Promise<{ competitions_id: string }>;
 }
 
 export default function AdminCompetitionLayout({
 	children,
-	params,
 }: AdminCompetitionLayoutProps) {
-	const { competitions_id } = React.use(params);
+	const params = useParams();
+	const competitions_id = params?.competitions_id as string;
+	const router = useRouter();
+	const pathname = usePathname();
 
 	const menuItems = [
 		{
-			id: "competitions",
-			label: "Compétitions",
+			id: "overview",
+			label: "Vue d'ensemble",
 			icon: Medal,
-			getPath: () => "/admin/competitions",
+			href: `/admin/competitions/${competitions_id}`,
 		},
 		{
 			id: "gymnasts",
 			label: "Gymnastes",
 			icon: Users,
-			getPath: () =>
-				competitions_id
-					? `/admin/competitions/${competitions_id}/athletes`
-					: "#",
+			href: `/admin/competitions/${competitions_id}/athletes`,
 		},
 		{
 			id: "judges",
 			label: "Juges",
 			icon: UserCheck,
-			getPath: () =>
-				competitions_id
-					? `/admin/competitions/${competitions_id}/assign-judges`
-					: "#",
+			href: `/admin/competitions/${competitions_id}/assign-judges`,
 		},
 		{
-			id: "edit",
+			id: "results",
 			label: "Résultats",
 			icon: CheckCircle2,
-			getPath: () =>
-				competitions_id
-					? `/admin/competitions/${competitions_id}/results`
-					: "#",
+			href: `/admin/competitions/${competitions_id}/results`,
 		},
 		{
 			id: "schedule",
 			label: "Horaires",
 			icon: CalendarCheck,
-			getPath: () =>
-				competitions_id
-					? `/admin/competitions/${competitions_id}/schedule`
-					: "#",
+			href: `/admin/competitions/${competitions_id}/schedule`,
+		},
+		{
+			id: "edit",
+			label: "Paramètres",
+			icon: Settings,
+			href: `/admin/competitions/${competitions_id}/edit`,
 		},
 	];
 
-	const router = useRouter();
-	const pathname = usePathname();
-
-	const handleNavigate = (getPath: () => string) => {
-		const path = getPath();
-		if (path !== "#") {
-			router.push(path);
-		}
-	};
-
-	const getCurrentPageId = () => {
-		// This uses 'pathname' to identify the current page
-		if (pathname.endsWith("/athletes")) return "gymnasts";
-		if (pathname.endsWith("/assign-judges")) return "judges";
-		if (pathname.endsWith("/results")) return "edit";
-		return "";
-	};
-
-	const currentPage = getCurrentPageId();
-
 	return (
-		<div className="min-h-screen bg-white">
-			<Header>
-				{menuItems.map((item) => (
-					<motion.button
-						key={item.id}
-						layout
-						onClick={() => handleNavigate(item.getPath)}
-						className={`flex items-center w-full py-2 px-3 rounded-xl transition-all duration-200
-                      ${
-												currentPage === item.id
-													? "bg-black/20 shadow-lg"
-													: "hover:bg-black/10"
-											}
-                    `}
-						whileHover={{ scale: 1.03 }}
-					>
-						<item.icon className="w-4 h-4 text-black" />
-						<span className="ml-3 text-black font-medium">{item.label}</span>
-					</motion.button>
-				))}
-			</Header>
-			<main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+		<div className="space-y-6">
+			{/* Sub-header navigation */}
+			<div className="flex flex-col space-y-4">
+				<div className="flex items-center space-x-2">
+					<Button variant="ghost" size="sm" asChild className="-ml-2">
+						<Link href="/admin/competitions">
+							<ChevronLeft className="h-4 w-4 mr-1" /> Retour aux compétitions
+						</Link>
+					</Button>
+				</div>
+				
+				<div className="border-b border-border">
+					<nav className="flex space-x-1 overflow-x-auto pb-px">
+						{menuItems.map((item) => {
+							const isActive = pathname === item.href;
+							return (
+								<Link
+									key={item.id}
+									href={item.href}
+									className={cn(
+										"flex items-center px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
+										isActive
+											? "border-primary text-primary"
+											: "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+									)}
+								>
+									<item.icon className="w-4 h-4 mr-2" />
+									{item.label}
+								</Link>
+							);
+						})}
+					</nav>
+				</div>
+			</div>
+
+			<main className="animate-in fade-in slide-in-from-bottom-2 duration-500">
 				{children}
 			</main>
-			<Footer />
 		</div>
 	);
 }

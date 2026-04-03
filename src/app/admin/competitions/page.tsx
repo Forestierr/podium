@@ -1,16 +1,19 @@
 "use client";
 
 import { api } from "convex/_generated/api";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { Plus } from "lucide-react";
+import { Plus, MapPin, Calendar, Edit, Trash2, Trophy } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Header } from "~/components/Header";
+import { toast } from "sonner";
 
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "~/components/ui/card";
+import { Button } from "~/components/ui/button";
 
 export default function AdminCompetitionsPage() {
 	const router = useRouter();
+	const competitions = useQuery(api.competitions.listCompetitions);
+	const deleteCompetition = useMutation(api.competitions.deleteCompetition);
 
 	const handleSelectCompetition = (competitionId: string) => {
 		router.push(`/admin/competitions/${competitionId}/`);
@@ -20,80 +23,121 @@ export default function AdminCompetitionsPage() {
 		router.push("/admin/competitions/new/");
 	};
 
-	const competitions = useQuery(api.competitions.listCompetitions);
+	const handleDeleteCompetition = async (e: React.MouseEvent, id: any) => {
+		e.stopPropagation();
+		if (confirm("Êtes-vous sûr de vouloir supprimer cette compétition ?")) {
+			try {
+				await deleteCompetition({ competitionId: id });
+				toast.success("Compétition supprimée.");
+			} catch (error) {
+				toast.error("Erreur lors de la suppression.");
+			}
+		}
+	};
+
+	const handleEditCompetition = (e: React.MouseEvent, id: string) => {
+		e.stopPropagation();
+		router.push(`/admin/competitions/${id}/edit`);
+	};
 
 	return (
-		<motion.div
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
-			transition={{ duration: 0.6 }}
-			className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-screen space-y-8"
-		>
-			<Header />
-			<h1 className="text-4xl font-extrabold text-gray-900 dark:text-white text-center">
-				Sélectionnez une compétition
-			</h1>
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+		<div className="space-y-8">
+			<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+				<div>
+					<h1 className="text-3xl font-bold tracking-tight text-foreground">
+						Compétitions
+					</h1>
+					<p className="text-muted-foreground">
+						Gérez vos compétitions de gymnastique.
+					</p>
+				</div>
+				<Button onClick={handleCreateCompetition}>
+					<Plus className="mr-2 h-4 w-4" /> Nouvelle compétition
+				</Button>
+			</div>
+
+			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 				{competitions === undefined ? (
-					<p className="col-span-full text-center text-gray-600 dark:text-gray-400">
+					<p className="col-span-full text-center py-12 text-muted-foreground italic">
 						Chargement des compétitions...
 					</p>
 				) : competitions.length === 0 ? (
-					<p className="col-span-full text-center text-gray-600 dark:text-gray-400">
+					<p className="col-span-full text-center py-12 text-muted-foreground italic">
 						Aucune compétition trouvée.
 					</p>
 				) : (
 					competitions.map((competition, i) => (
 						<motion.div
 							key={competition._id}
-							initial={{ opacity: 0, y: 30 }}
+							initial={{ opacity: 0, y: 20 }}
 							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: i * 0.1 }}
+							transition={{ delay: i * 0.05 }}
+							className="h-full"
 						>
 							<Card
-								className="cursor-pointer rounded-2xl shadow-2xl hover:shadow-purple-300/50 transition-transform transform hover:-translate-y-2 bg-gradient-to-br from-purple-500 to-purple-700 text-white"
+								className="group cursor-pointer border-border bg-card hover:border-primary/50 hover:shadow-md transition-all h-full flex flex-col"
 								onClick={() => handleSelectCompetition(competition._id)}
 							>
-								<CardHeader className="p-6">
-									<CardTitle className="text-xl font-bold">
+								<CardHeader className="p-6 pb-2">
+									<div className="flex justify-between items-start">
+										<div className="p-2 bg-primary/10 rounded-lg text-primary mb-2">
+											<Trophy className="h-5 w-5" />
+										</div>
+										<div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+											<Button 
+												variant="ghost" 
+												size="icon" 
+												className="h-8 w-8"
+												onClick={(e) => handleEditCompetition(e, competition._id)}
+											>
+												<Edit className="h-4 w-4" />
+											</Button>
+											<Button 
+												variant="ghost" 
+												size="icon" 
+												className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+												onClick={(e) => handleDeleteCompetition(e, competition._id)}
+											>
+												<Trash2 className="h-4 w-4" />
+											</Button>
+										</div>
+									</div>
+									<CardTitle className="text-xl font-bold line-clamp-1">
 										{competition.name}
 									</CardTitle>
 								</CardHeader>
-								<CardContent className="p-6 space-y-2">
-									<p className="text-purple-100 font-medium">
-										📅{" "}
+								<CardContent className="p-6 pt-2 flex-1 space-y-3">
+									<div className="flex items-center text-sm text-muted-foreground font-medium">
+										<Calendar className="mr-2 h-4 w-4 text-primary" />
 										{new Date(competition.startDate).toLocaleDateString(
 											"fr-FR",
 											{
-												weekday: "long",
 												year: "numeric",
 												month: "long",
 												day: "numeric",
 											},
 										)}
-									</p>
-									<p className="text-purple-100 font-medium">
-										📍 {competition.location}
-									</p>
+									</div>
+									<div className="flex items-center text-sm text-muted-foreground font-medium">
+										<MapPin className="mr-2 h-4 w-4 text-primary" />
+										{competition.location}
+									</div>
+									<div className="pt-2">
+										<span className="text-xs bg-accent text-accent-foreground px-2 py-1 rounded-md">
+											{competition.type}
+										</span>
+									</div>
 								</CardContent>
+								<CardFooter className="p-6 pt-0">
+									<Button variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+										Gérer la compétition
+									</Button>
+								</CardFooter>
 							</Card>
 						</motion.div>
 					))
 				)}
 			</div>
-
-			{/* Create competition */}
-			<div className="flex justify-center mt-12">
-				<motion.button
-					onClick={handleCreateCompetition}
-					whileHover={{ scale: 1.05 }}
-					whileTap={{ scale: 0.95 }}
-					className="flex items-center space-x-3 bg-purple-300 text-purple-900 font-bold px-8 py-4 rounded-2xl shadow-lg hover:bg-purple-400 transition-colors"
-				>
-					<Plus className="w-6 h-6" />
-					<span>Créer une compétition</span>
-				</motion.button>
-			</div>
-		</motion.div>
+		</div>
 	);
 }
