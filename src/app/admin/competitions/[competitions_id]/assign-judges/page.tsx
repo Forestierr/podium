@@ -103,7 +103,7 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 	return (
 		<Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
 			<DialogTrigger asChild>
-				<Button className="flex items-center shadow-md hover:scale-105 transition-transform bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white">
+				<Button className="flex items-center shadow-md">
 					<Plus className="w-4 h-4 mr-2" />
 					Ajouter un juge
 				</Button>
@@ -206,20 +206,15 @@ function AssignJudgesView({
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.8 }}
-			className="relative min-h-screen text-gray-900 px-6 py-10 overflow-hidden"
+			className="relative min-h-screen text-foreground dark:text-foreground px-6 py-10 overflow-hidden"
 		>
-			{/* Background shapes */}
-			<div className="absolute inset-0 -z-10 bg-gradient-to-br from-gray-50 via-white to-gray-100" />
-			<div className="absolute top-32 left-1/4 w-96 h-96 bg-purple-400/20 blur-3xl rounded-full animate-pulse" />
-			<div className="absolute bottom-20 right-1/3 w-96 h-96 bg-blue-400/20 blur-3xl rounded-full animate-pulse" />
-
 			{/* Header */}
 			<div className="flex flex-col md:flex-row md:justify-between md:items-center mb-10">
 				<div>
-					<h1 className="text-3xl font-bold text-gray-900">
+					<h1 className="text-3xl font-bold text-foreground dark:text-foreground">
 						Gestion des juges
 					</h1>
-					<p className="text-gray-900 text-sm mt-1">
+					<p className="text-muted-foreground dark:text-muted-foreground text-sm mt-1">
 						Gérez les juges et leur statut en temps réel
 					</p>
 				</div>
@@ -252,8 +247,8 @@ function AssignJudgesView({
 							transition={{ delay: index * 0.1 }}
 							whileHover={{ scale: 1.02 }}
 						>
-							<Card className="hover:shadow-2xl transition-all duration-300 rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-lg text-gray-900">
-								<CardHeader className="pb-4">
+							<Card className="border border-gray-200">
+								<CardHeader className="">
 									<CardTitle className="flex items-center space-x-4 text-xl">
 										<div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
 											<User className="w-7 h-7 text-blue-500" />
@@ -263,28 +258,28 @@ function AssignJudgesView({
 								</CardHeader>
 								<CardContent className="space-y-4">
 									<div className="flex items-center justify-between">
-										<span className="text-base text-gray-900">Email :</span>
+										<span className="text-base text-foreground dark:text-foreground">Email :</span>
 										<Badge variant="secondary" className="text-base px-4 py-2">
 											{judge.email}
 										</Badge>
 									</div>
 
 									<div className="flex items-center justify-between">
-										<span className="text-base text-gray-900">Statut :</span>
+										<span className="text-base text-foreground dark:text-foreground">Statut :</span>
 										<div className="flex items-center space-x-3">
 											{judge.active ? (
 												<CheckCircle className="w-6 h-6 text-green-500" />
 											) : (
 												<XCircle className="w-6 h-6 text-red-500" />
 											)}
-											<span className="text-gray-900 text-base font-medium">
+											<span className="text-foreground dark:text-foreground text-base font-medium">
 												{judge.active ? "Actif" : "Inactif"}
 											</span>
 										</div>
 									</div>
 
 									<div className="flex items-center justify-between">
-										<span className="text-base text-gray-900">Connexion :</span>
+										<span className="text-base text-foreground dark:text-foreground">Connexion :</span>
 										<Badge
 											className={`text-base px-4 py-2 ${judge.connected ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
 										>

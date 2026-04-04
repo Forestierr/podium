@@ -70,6 +70,24 @@ export const deleteCompetition = mutation({
 	},
 });
 
+// Update competition
+export const updateCompetition = mutation({
+	args: {
+		id: v.id("competition"),
+		name: v.string(),
+		location: v.string(),
+		startDate: v.string(),
+		endDate: v.string(),
+		region: v.string(),
+		type: v.string(),
+	},
+	handler: async (ctx, args) => {
+		const { id, ...data } = args;
+		await ctx.db.patch(id, data);
+		return id;
+	},
+});
+
 // Get all competitions
 export const listCompetitions = query({
 	args: {},

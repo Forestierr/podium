@@ -104,16 +104,30 @@ export const listGymnastsForCompetition = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx: QueryCtx, args) => {
-		const gymnasts = await ctx.db.query("gymnast").collect();
+		// Get all clubCompetitions for this competition
+		const clubCompetitions = await ctx.db
+			.query("clubCompetition")
+			.filter((q) => q.eq(q.field("competitionId"), args.competitionId))
+			.collect();
 
+		const clubCompIds = clubCompetitions.map((cc) => cc._id);
+
+		// Get all participants for these clubCompetitions
+		const participants = await ctx.db.query("participant").collect();
+		const competitionParticipants = participants.filter((p) =>
+			clubCompIds.includes(p.clubCompetitionId),
+		);
+		const participantGymnastIds = competitionParticipants.map(
+			(p) => p.gymnastId,
+		);
+
+		// Also get gymnasts in groups (existing logic)
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) =>
 				q.eq("competitionId", args.competitionId),
 			)
 			.collect();
-
-		const turnusIds = turnusList.map((t) => t._id);
 
 		let groupList: Doc<"group">[] = [];
 		for (const turnus of turnusList) {
@@ -124,25 +138,30 @@ export const listGymnastsForCompetition = query({
 			groupList = groupList.concat(groups);
 		}
 
-		const allGymnastIds = groupList.flatMap((group) => group.gymnastsId);
+		const groupGymnastIds = groupList.flatMap((group) => group.gymnastsId);
+
+		// Combine all gymnast IDs
+		const allGymnastIdsInComp = Array.from(
+			new Set([...participantGymnastIds, ...groupGymnastIds]),
+		);
+
+		const gymnasts = await ctx.db.query("gymnast").collect();
 		const gymnastsInCompetition = gymnasts.filter((g) =>
-			allGymnastIds.includes(g._id),
+			allGymnastIdsInComp.includes(g._id),
 		);
 
-		const category = await ctx.db.query("category").collect();
-		const club = await ctx.db.query("club").collect();
+		const categories = await ctx.db.query("category").collect();
+		const clubs = await ctx.db.query("club").collect();
 
-		return Promise.all(
-			gymnastsInCompetition.map(async (g) => {
-				const cat = category.find((c) => c._id === g.categoryId);
-				const clubName = club.find((c) => c._id === g.clubId);
-				return {
-					...g,
-					category: cat ? cat.name : "Unknown",
-					club: clubName ? clubName.name : "Unknown",
-				};
-			}),
-		);
+		return gymnastsInCompetition.map((g) => {
+			const cat = categories.find((c) => c._id === g.categoryId);
+			const club = clubs.find((c) => c._id === g.clubId);
+			return {
+				...g,
+				category: cat ? cat.name : "Unknown",
+				club: club ? club.name : "Unknown",
+			};
+		});
 	},
 });
 
@@ -265,6 +284,81 @@ export const inviteJudge = mutation({
 		await ctx.db.patch(args.judgeId, {
 			invitedBy: id ?? undefined,
 			expiresAt: expiresAtTimestamp,
+		});
+	},
+});
+
+export const listJudgesWithAssignmentStatus = query({
+	args: {
+		competitionId: v.id("competition"),
+	},
+	handler: async (ctx, args) => {
+		const allJudges = await ctx.db
+			.query("users")
+			.filter((u) => u.eq(u.field("role"), "judge"))
+			.collect();
+
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", args.competitionId))
+			.collect();
+
+		const judgePanels = await ctx.db.query("judgePanel").collect();
+
+		return allJudges.map((judge) => {
+			const assignments = [];
+			for (const turnus of turnuses) {
+				for (const panelId of turnus.judgePanelsId) {
+					const panel = judgePanels.find((p) => p._id === panelId);
+					if (panel?.judgesId.includes(judge._id)) {
+						assignments.push({
+							turnusId: turnus._id,
+							turnusDate: turnus.date,
+							turnusSide: turnus.side,
+							panelId: panel._id,
+							apparatus: panel.apparatus,
+						});
+					}
+				}
+			}
+
+			return {
+				...judge,
+				assignments,
+				inCompetition: assignments.length > 0 || (judge.expiresAt !== undefined && judge.invitedBy !== undefined),
+			};
+		});
+	},
+});
+
+export const assignJudgeToPanel = mutation({
+	args: {
+		judgeId: v.id("users"),
+		panelId: v.id("judgePanel"),
+	},
+	handler: async (ctx, args) => {
+		const panel = await ctx.db.get(args.panelId);
+		if (!panel) throw new Error("Panel not found");
+
+		if (!panel.judgesId.includes(args.judgeId)) {
+			await ctx.db.patch(args.panelId, {
+				judgesId: [...panel.judgesId, args.judgeId],
+			});
+		}
+	},
+});
+
+export const unassignJudgeFromPanel = mutation({
+	args: {
+		judgeId: v.id("users"),
+		panelId: v.id("judgePanel"),
+	},
+	handler: async (ctx, args) => {
+		const panel = await ctx.db.get(args.panelId);
+		if (!panel) throw new Error("Panel not found");
+
+		await ctx.db.patch(args.panelId, {
+			judgesId: panel.judgesId.filter((id) => id !== args.judgeId),
 		});
 	},
 });

@@ -5,7 +5,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import {
 	CalendarCheck,
-	CheckCircle2,
+	Trophy,
 	Medal,
 	UserCheck,
 	Users,
@@ -50,7 +50,7 @@ export default function AdminCompetitionLayout({
 		{
 			id: "results",
 			label: "Résultats",
-			icon: CheckCircle2,
+			icon: Trophy,
 			href: `/admin/competitions/${competitions_id}/results`,
 		},
 		{

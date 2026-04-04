@@ -1,17 +1,24 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
+import { useMutation, useQuery } from "convex/react";
+import { AlertCircle, Save, Trash2 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "~/components/ui/card";
-import { toast } from "sonner";
-import { Save, Trash2, AlertCircle } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 
 export default function CompetitionEditPage() {
 	const params = useParams();
@@ -44,37 +51,57 @@ export default function CompetitionEditPage() {
 		}
 	}, [competition]);
 
-	// Note: We'll need a mutation for updating competition if it doesn't exist
-	// Since the user asked to complete empty pages, I'll assume they want the form UI at least.
-	
+	const updateCompetition = useMutation(api.competitions.updateCompetition);
+	const deleteCompetition = useMutation(api.competitions.deleteCompetition);
+
 	const handleSave = async (e: React.FormEvent) => {
 		e.preventDefault();
-		// TODO: Call update mutation
-		toast.info("Fonctionnalité de sauvegarde à implémenter.");
+		try {
+			await updateCompetition({
+				id: competitions_id,
+				...formData,
+			});
+			toast.success("Compétition mise à jour avec succès.");
+		} catch (error) {
+			console.error(error);
+			toast.error("Erreur lors de la mise à jour de la compétition.");
+		}
 	};
 
 	const handleDelete = async () => {
 		if (confirm("Êtes-vous sûr de vouloir supprimer cette compétition ?")) {
-			// Call delete mutation (already exists in api.competitions.deleteCompetition)
-			toast.info("Suppression...");
-			router.push("/admin/competitions");
+			try {
+				await deleteCompetition({ competitionId: competitions_id });
+				toast.success("Compétition supprimée.");
+				router.push("/admin/competitions");
+			} catch (error) {
+				console.error(error);
+				toast.error("Erreur lors de la suppression de la compétition.");
+			}
 		}
 	};
 
-	if (competition === undefined) return <div className="text-center py-12">Chargement...</div>;
+	if (competition === undefined)
+		return <div className="text-center py-12">Chargement...</div>;
 
 	return (
 		<div className="max-w-2xl mx-auto space-y-6">
 			<div>
-				<h1 className="text-2xl font-bold tracking-tight">Paramètres de la compétition</h1>
-				<p className="text-muted-foreground">Modifiez les informations générales de l'événement.</p>
+				<h1 className="text-2xl font-bold tracking-tight">
+					Paramètres de la compétition
+				</h1>
+				<p className="text-muted-foreground">
+					Modifiez les informations générales de l'événement.
+				</p>
 			</div>
 
 			<form onSubmit={handleSave}>
 				<Card>
 					<CardHeader>
 						<CardTitle>Informations générales</CardTitle>
-						<CardDescription>Détails visibles par tous les participants.</CardDescription>
+						<CardDescription>
+							Détails visibles par tous les participants.
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-4">
 						<div className="grid gap-2">
@@ -82,7 +109,9 @@ export default function CompetitionEditPage() {
 							<Input
 								id="name"
 								value={formData.name}
-								onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+								onChange={(e) =>
+									setFormData({ ...formData, name: e.target.value })
+								}
 								required
 							/>
 						</div>
@@ -91,7 +120,9 @@ export default function CompetitionEditPage() {
 							<Input
 								id="location"
 								value={formData.location}
-								onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+								onChange={(e) =>
+									setFormData({ ...formData, location: e.target.value })
+								}
 								required
 							/>
 						</div>
@@ -102,7 +133,9 @@ export default function CompetitionEditPage() {
 									id="startDate"
 									type="date"
 									value={formData.startDate}
-									onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+									onChange={(e) =>
+										setFormData({ ...formData, startDate: e.target.value })
+									}
 									required
 								/>
 							</div>
@@ -112,7 +145,9 @@ export default function CompetitionEditPage() {
 									id="endDate"
 									type="date"
 									value={formData.endDate}
-									onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+									onChange={(e) =>
+										setFormData({ ...formData, endDate: e.target.value })
+									}
 									required
 								/>
 							</div>
@@ -123,7 +158,9 @@ export default function CompetitionEditPage() {
 								<Input
 									id="region"
 									value={formData.region}
-									onChange={(e) => setFormData({ ...formData, region: e.target.value })}
+									onChange={(e) =>
+										setFormData({ ...formData, region: e.target.value })
+									}
 								/>
 							</div>
 							<div className="grid gap-2">
@@ -131,7 +168,9 @@ export default function CompetitionEditPage() {
 								<Input
 									id="type"
 									value={formData.type}
-									onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+									onChange={(e) =>
+										setFormData({ ...formData, type: e.target.value })
+									}
 								/>
 							</div>
 						</div>
@@ -151,7 +190,8 @@ export default function CompetitionEditPage() {
 				<AlertCircle className="h-4 w-4" />
 				<AlertTitle>Zone de danger</AlertTitle>
 				<AlertDescription>
-					La suppression d'une compétition est irréversible et supprimera tous les scores et planifications associés.
+					La suppression d'une compétition est irréversible et supprimera tous
+					les scores et planifications associés.
 				</AlertDescription>
 			</Alert>
 		</div>

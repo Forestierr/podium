@@ -9,7 +9,7 @@ import {
 	Users, 
 	Calendar, 
 	MapPin,
-	Activity,
+	CalendarCheck,
 	Trophy
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -68,7 +68,7 @@ export default function CompetitionDashboardPage() {
 		{
 			id: "schedule",
 			label: "Horaires",
-			icon: Activity,
+			icon: CalendarCheck,
 			description: "Gérer le planning et les passages.",
 			href: `/admin/competitions/${competitionId}/schedule`,
 			color: "text-orange-600",

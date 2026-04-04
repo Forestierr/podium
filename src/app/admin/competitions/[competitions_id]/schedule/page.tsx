@@ -132,7 +132,9 @@ export default function Page({
 		competitionId,
 	});
 
-	const availableGymnasts = useQuery(api.judge.listGymnasts);
+	const availableGymnasts = useQuery(api.judge.listGymnastsForCompetition, {
+		competitionId,
+	});
 
 	// Turnus Form
 	const turnusList = useQuery(api.schedule.schedule, { competitionId });
@@ -540,7 +542,7 @@ export default function Page({
 														))}
 													</SelectContent>
 												</Select>
-												<div className="mt-2 text-sm text-gray-700">
+												<div className="mt-2 text-sm text-foreground dark:text-foreground">
 													Gymnastes sélectionnés:{" "}
 													{field.value
 														.map(
@@ -606,7 +608,7 @@ export default function Page({
 															<FormControl>
 																<Input
 																	type="date"
-																	className="text-gray-900 rounded-xl border-gray-300 focus:ring-2 focus:ring-purple-400"
+																	className="text-foreground dark:text-foreground rounded-xl border-gray-300"
 																	value={
 																		field.value
 																			? format(field.value, "yyyy-MM-dd")
@@ -704,7 +706,7 @@ export default function Page({
 															))}
 														</SelectContent>
 													</Select>
-													<div className="mt-2 text-sm text-gray-700">
+													<div className="mt-2 text-sm text-foreground dark:text-foreground">
 														Panels sélectionnés:{" "}
 														{field.value
 															.map(
@@ -728,7 +730,7 @@ export default function Page({
 			)}
 
 			{/* Manage Judge Panels Section */}
-			<section className="my-8 p-6 border rounded-lg shadow-sm bg-white">
+			<section className="my-8 p-6 border rounded-lg shadow-sm">
 				<h2 className="text-2xl font-semibold mb-4">
 					Gestion des panels de juge
 				</h2>
@@ -874,7 +876,7 @@ function TurnusCard({
 											{group.apparatusStart} (Début) / {group.apparatusCurrent}{" "}
 											(En cours)
 										</p>
-										<p className="text-sm text-gray-600">
+										<p className="text-sm text-foreground dark:text-foreground">
 											{group.gymnastsId.length} gymnastes
 										</p>
 									</div>

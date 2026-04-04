@@ -113,7 +113,7 @@ export default function AdminDashboard() {
 				</Card>
 
 				{/* Quick Actions */}
-				<Card className="col-span-3">
+				<Card className="col-span-4 md:col-span-4 lg:col-span-3">
 					<CardHeader>
 						<CardTitle>Actions rapides</CardTitle>
 						<CardDescription>
