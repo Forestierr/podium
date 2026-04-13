@@ -75,7 +75,7 @@ export default function Page({
 				</h1>
 				{!allResultsChecked ? (
 					<Button
-						className="bg-blue-500 text-white py-2 px-4 rounded"
+						className="py-2 px-4 rounded"
 						onClick={validateResults}
 					>
 						Valider

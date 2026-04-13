@@ -42,6 +42,7 @@ import type { Doc, Id } from "convex/_generated/dataModel";
 
 type JudgeWithStatus = Doc<"users"> & {
 	connected: boolean;
+	apparatus?: string;
 };
 
 interface AddJudgeDialogProps {
@@ -366,7 +367,17 @@ function AssignJudgesView({
 							whileHover={{ scale: 1.02 }}
 						>
 							<Card className="border border-gray-200">
-								<CardHeader className="">
+								<CardHeader className="relative">
+									{judge.apparatus && (
+										<div className="absolute top-4 right-4">
+											<Badge
+												variant="outline"
+												className="text-[10px] font-semibold border-blue-200"
+											>
+												{judge.apparatus}
+											</Badge>
+										</div>
+									)}
 									<CardTitle className="flex items-center space-x-4 text-xl">
 										<div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
 											<User className="w-7 h-7 text-blue-500" />

@@ -45,7 +45,7 @@ function ResultStatus({ result, editable }: any) {
 	};
 
 	return (
-		<div className="flex justify-between items-center bg-gray-100 rounded shadow p-4 mb-4 hover:shadow-lg transition-shadow">
+		<div className="flex justify-between items-center bg-accent rounded shadow p-4 mb-4 hover:shadow-lg transition-shadow">
 			<div>
 				<h3 className="text-lg font-semibold">
 					{result?.firstName} {result?.lastName}

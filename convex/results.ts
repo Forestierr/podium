@@ -290,7 +290,7 @@ export const categoryResults = query({
 	},
 });
 
-export const results = query({
+export const listResults = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (
 		ctx: QueryCtx,
@@ -301,17 +301,69 @@ export const results = query({
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		const categoriesId = results.map((result) => result.categoryId);
-		const categories: Doc<"category">[] = [];
-		for (const id of categoriesId) {
-			const cat = await ctx.db.get(id);
-			if (cat) categories.push(cat);
+		const resultsWithCategory = [];
+		for (const result of results) {
+			const category = await ctx.db.get(result.categoryId);
+			resultsWithCategory.push({
+				...result,
+				category,
+			});
+		}
+		return resultsWithCategory;
+	},
+});
+
+export const generateResults = mutation({
+	args: { competitionId: v.id("competition") },
+	handler: async (ctx, { competitionId }) => {
+		// 1. Get all turnuses for the competition
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		// 2. Get all groups for these turnuses
+		const groups = [];
+		for (const turnus of turnuses) {
+			const turnusGroups = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+				.collect();
+			groups.push(...turnusGroups);
 		}
 
-		return results.map((result) => ({
-			...result,
-			category: categories.find((cat) => cat._id === result.categoryId),
-		}));
+		// 3. Get all unique gymnast IDs
+		const gymnastIds = [...new Set(groups.flatMap((g) => g.gymnastsId))];
+
+		// 4. Get categories for these gymnasts
+		const categoryIds = new Set<Id<"category">>();
+		for (const gid of gymnastIds) {
+			const gymnast = await ctx.db.get(gid);
+			if (gymnast) {
+				categoryIds.add(gymnast.categoryId);
+			}
+		}
+
+		// 5. Create result entries for each category if they don't exist
+		for (const categoryId of categoryIds) {
+			const existing = await ctx.db
+				.query("result")
+				.withIndex("by_competition_and_category", (q) =>
+					q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+				)
+				.unique();
+
+			if (!existing) {
+				await ctx.db.insert("result", {
+					competitionId,
+					categoryId,
+					checked: false,
+					final: false,
+				});
+			}
+		}
+
+		return true;
 	},
 });
 

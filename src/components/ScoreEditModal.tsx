@@ -36,12 +36,12 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 
 	return (
 		<Dialog open={true} onOpenChange={onClose}>
-			<DialogContent className="max-w-md rounded-xl shadow-lg bg-white max-h-[80vh] overflow-y-auto">
+			<DialogContent className="max-w-md rounded-xl shadow-lg bg-background dark:bg-background-dark max-h-[80vh] overflow-y-auto">
 				<DialogHeader>
-					<DialogTitle className="text-2xl font-bold text-gray-900">
+					<DialogTitle className="text-2xl font-bold text-foreground dark:text-foreground-dark">
 						Modifier les scores
 					</DialogTitle>
-					<p className="text-sm text-gray-700">
+					<p className="text-sm text-muted-foreground">
 						{result?.gymnast?.firstName} {result?.gymnast?.lastName}
 					</p>
 				</DialogHeader>
@@ -52,7 +52,7 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 							<p className="font-semibold mb-2">{score.apparatus}</p>
 							<label
 								htmlFor={`score1-${score._id}`}
-								className="block text-sm font-medium text-gray-800"
+								className="block text-sm font-medium text-foreground dark:text-foreground-dark"
 							>
 								Score 1
 							</label>
@@ -64,11 +64,11 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 								onChange={(e) =>
 									handleScoreChange(idx, "score1", Number(e.target.value))
 								}
-								className="mt-1 text-gray-900"
+								className="mt-1 text-foreground dark:text-foreground-dark"
 							/>
 							<label
 								htmlFor={`score2-${score._id}`}
-								className="block text-sm font-medium text-gray-800 mt-2"
+								className="block text-sm font-medium text-foreground dark:text-foreground-dark mt-2"
 							>
 								Score 2
 							</label>
@@ -80,7 +80,7 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 								onChange={(e) =>
 									handleScoreChange(idx, "score2", Number(e.target.value))
 								}
-								className="mt-1 text-gray-900"
+								className="mt-1 text-foreground dark:text-foreground-dark"
 							/>
 						</div>
 					))}
@@ -90,7 +90,7 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 					<Button
 						variant="outline"
 						onClick={onClose}
-						className="rounded-lg border border-gray-300 text-gray-900 bg-white hover:bg-gray-100 shadow-sm"
+						className="rounded-lg border border-gray-300 text-foreground dark:text-foreground-dark shadow-sm"
 					>
 						Annuler
 					</Button>

@@ -292,10 +292,22 @@ export const getAssignedJudgesForCompetition = query({
 						)
 						.first();
 
+					// Find which apparatus(es) this judge is assigned to in this competition
+					const judgeApparatuses = new Set<string>();
+					for (const turnus of competitionTurnuses) {
+						for (const panelId of turnus.judgePanelsId) {
+							const panel = await ctx.db.get(panelId);
+							if (panel?.judgesId.includes(judgeId)) {
+								judgeApparatuses.add(panel.apparatus);
+							}
+						}
+					}
+
 					assignedJudges.push({
 						...judge,
 						active: activeJudgeIds.has(judgeId),
 						accessCode: access?.code,
+						apparatus: Array.from(judgeApparatuses).join(", "),
 					});
 				}
 			}
