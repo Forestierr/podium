@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
+import usePresence from "@convex-dev/presence/react";
 import { RotateCcw, Save, Send, User, Wifi, WifiOff } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -40,6 +41,9 @@ export default function ScoringPage({
 	const [averageScore, setAverageScore] = useState<string>("0.00");
 
 	const { data: session, status } = useSession();
+
+	// Add presence tracking to make the judge appear online in admin dashboard
+	usePresence(api.presence, comp_id, session?.user?.id || "");
 
 	const panelAndTurnusData = useQuery(api.judge.getCurrentPanelForJudge, {
 		judgeId: session?.user.id as Id<"users">,

@@ -80,6 +80,7 @@ export const updateCompetition = mutation({
 		endDate: v.string(),
 		region: v.string(),
 		type: v.string(),
+		bypassTimeCheck: v.optional(v.boolean()),
 	},
 	handler: async (ctx, args) => {
 		const { id, ...data } = args;

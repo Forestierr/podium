@@ -319,7 +319,7 @@ export default function Page({
 	if (!competition) {
 		return <div>Chargement des détails de la compétition...</div>;
 	}
-	const isCompetitionStarted = new Date(competition.startDate) < new Date();
+	const isCompetitionStarted = new Date(competition.startDate) < new Date() && !competition.bypassTimeCheck;
 
 	return (
 		<div className="container mx-auto py-10">

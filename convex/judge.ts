@@ -202,6 +202,10 @@ export const getCurrentPanelForJudge = query({
 	handler: async (ctx, { judgeId, competitionId }) => {
 		const currentTime = new Date().getTime();
 
+		// Fetch competition info to check for bypass
+		const competition = await ctx.db.get(competitionId);
+		const bypass = competition?.bypassTimeCheck ?? false;
+
 		// Find all turnus entries for this competition
 		const allTurnus = await ctx.db
 			.query("turnus")
@@ -212,7 +216,7 @@ export const getCurrentPanelForJudge = query({
 		let currentTurnus: Doc<"turnus"> | null = null;
 
 		for (const turnus of allTurnus) {
-			const isTimeActive = currentTime >= turnus.startTime && currentTime <= turnus.endTime;
+			const isTimeActive = bypass || (currentTime >= turnus.startTime && currentTime <= turnus.endTime);
 
 			if (isTimeActive) {
 				for (const panelId of turnus.judgePanelsId) {
@@ -225,6 +229,8 @@ export const getCurrentPanelForJudge = query({
 						break;
 					}
 				}
+				// If we found something and we are in bypass mode, or if it's naturally active, stop here
+				if (currentPanel) break;
 			}
 		}
 

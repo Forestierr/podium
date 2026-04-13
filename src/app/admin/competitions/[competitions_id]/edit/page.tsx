@@ -19,6 +19,7 @@ import {
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { Switch } from "~/components/ui/switch";
 
 export default function CompetitionEditPage() {
 	const params = useParams();
@@ -36,6 +37,7 @@ export default function CompetitionEditPage() {
 		endDate: "",
 		region: "",
 		type: "",
+		bypassTimeCheck: false,
 	});
 
 	useEffect(() => {
@@ -47,6 +49,7 @@ export default function CompetitionEditPage() {
 				endDate: competition.endDate,
 				region: competition.region,
 				type: competition.type,
+				bypassTimeCheck: competition.bypassTimeCheck ?? false,
 			});
 		}
 	}, [competition]);
@@ -170,6 +173,25 @@ export default function CompetitionEditPage() {
 									value={formData.type}
 									onChange={(e) =>
 										setFormData({ ...formData, type: e.target.value })
+									}
+								/>
+							</div>
+						</div>
+
+						<div className="pt-4 border-t border-border mt-4">
+							<div className="flex items-center justify-between space-x-4 rounded-lg border p-4 bg-muted/30">
+								<div className="space-y-0.5">
+									<Label className="text-base font-semibold">Mode Manuel (Bypass Heures)</Label>
+									<p className="text-sm text-muted-foreground">
+										Activez ceci en cas d'urgence pour permettre aux juges d'accéder à leur notation 
+										même en dehors des heures prévues du tournus.
+									</p>
+								</div>
+								<Switch
+									id="bypass"
+									checked={formData.bypassTimeCheck}
+									onCheckedChange={(checked) =>
+										setFormData({ ...formData, bypassTimeCheck: checked })
 									}
 								/>
 							</div>
