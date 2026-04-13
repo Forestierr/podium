@@ -31,17 +31,19 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	});
 
 	if (competition === undefined) {
-		return <div className="text-black">Loading...</div>;
+		return (
+			<div className="text-foreground dark:text-foreground">Loading...</div>
+		);
 	}
 	if (competition === null) {
-		return <div className="text-black">Compétition non trouvée.</div>;
+		return <div className="text-destructive">Compétition non trouvée.</div>;
 	}
 
 	return (
 		<div className="space-y-6">
-			<div className="flex justify-between items-center text-black">
+			<div className="flex justify-between items-center text-foreground dark:text-foreground">
 				<div>
-					<h1 className="text-3xl text-gray-900 font-bold bg-gradient-to-r bg-clip-text text-transparent from-blue-600 to-purple-600 animate-text">
+					<h1 className="text-3xl text-primary font-bold">
 						Résultats en temps réel
 					</h1>
 					<p className="text-2xl">{competition.name}</p>
@@ -52,7 +54,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 				</div>
 			</div>
 
-			<Card className="hover:shadow-md transition-shadow text-black">
+			<Card className="hover:shadow-md transition-shadow">
 				<CardHeader>
 					<CardTitle className="flex items-center justify-between space-x-2">
 						<div className="flex items-center space-x-2">
@@ -67,7 +69,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 							<SelectTrigger className="w-24">
 								<SelectValue placeholder="Nombre" />
 							</SelectTrigger>
-							<SelectContent className="w-24 text-black bg-white">
+							<SelectContent className="w-24 text-foreground dark:text-foreground bg-background dark:bg-background">
 								<SelectItem value="5">5</SelectItem>
 								<SelectItem value="10">10</SelectItem>
 								<SelectItem value="20">20</SelectItem>
@@ -83,13 +85,13 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								Aucun résultat disponible pour le moment.
 							</div>
 						) : null}
-						{liveResults?.map((result, index) => (
+						{liveResults?.map((result: any, index: number) => (
 							<motion.div
 								key={result._id}
 								initial={{ opacity: 0, y: 15 }}
 								animate={{ opacity: 1, y: 0 }}
 								transition={{ delay: index * 0.1 }}
-								className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+								className="flex items-center justify-between p-3 bg-accent rounded-lg"
 							>
 								<div className="flex items-center space-x-4">
 									<div>

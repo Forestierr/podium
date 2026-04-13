@@ -130,3 +130,49 @@ http://<IP_PUBLIC_DE_LA_VM>:80
 - [a2va](https://github.com/A2va)
 - [forestierr](https://github.com/Forestierr)
 - [mehdibenz0](https://github.com/mehdibenz0)
+
+
+
+L'erreur que vous rencontrez (Verification error) est classique avec Auth.js v5 lorsqu'on tente de générer
+  manuellement des liens de connexion.
+
+  Voici les causes probables et la solution :
+
+   1. Hachage du Token : Par défaut, Auth.js v5 hache le token avant de l'enregistrer dans la base de données pour des
+      raisons de sécurité. Le token que vous récupérez via api.judge.getVerificationToken est donc la version hachée. Si
+      vous l'insérez tel quel dans l'URL, Auth.js va essayer de hacher ce hash, ce qui ne correspondra jamais à l'entrée
+      en base de données.
+   2. State/Cookies : Auth.js peut exiger un cookie de "verification" ou un state qui est normalement défini dans le
+      navigateur au moment où signIn est appelé. Si vous ouvrez le lien dans un autre navigateur (ou sur un autre
+      appareil), ce cookie est absent.
+
+  Solution proposée
+
+  Pour que le lien manuel fonctionne, nous devons contourner le système de token par défaut d'Auth.js pour les juges en
+  utilisant une approche de "Jeton d'accès direct" ou en simplifiant la vérification.
+
+  Cependant, une solution plus simple et robuste consiste à utiliser le Provider Credentials ou à modifier le
+  EmailProvider pour qu'il accepte un token en clair si on le décide, mais c'est complexe à configurer avec l'adaptateur
+  actuel.
+
+  Une alternative efficace : Ajouter un champ accessCode (un code simple à 6 chiffres ou un UUID) sur l'utilisateur
+  judge au moment de l'invitation, et créer une page de login dédiée qui valide ce code.
+
+  Mais si vous voulez absolument utiliser le système Auth.js, voici comment ajuster votre code pour tester si c'est le
+  hachage qui pose problème :
+
+   1. Vérifiez dans votre console Convex le contenu de la table verificationTokens. Si le token ressemble à une longue
+      chaîne hexadécimale (64 caractères), c'est qu'il est haché (SHA-256).
+   2. Si c'est haché, vous ne pouvez pas récupérer le token original depuis la DB.
+
+  La solution recommandée pour votre cas (Gymnastics Scoring) :
+  Puisque vous voulez que les juges puissent se connecter via QR Code sur place :
+
+   1. Générez vous-même un token unique (UUID) au moment de l'invitation du juge.
+   2. Stockez ce token directement sur l'objet user dans Convex.
+   3. Créez une route API simple /api/auth/judge-login?token=... qui :
+       * Recherche le juge par ce token.
+       * S'il existe, utilise les fonctions internes d'Auth.js pour créer une session manuellement.
+
+  Voulez-vous que je mette en place cette solution de "Login par jeton personnalisé" qui est beaucoup plus fiable pour
+  des QR Codes sur place ?

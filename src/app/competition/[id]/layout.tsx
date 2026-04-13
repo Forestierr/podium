@@ -79,7 +79,7 @@ export default function CompetitionLayout({
 	const currentPage = getCurrentPageId();
 
 	return (
-		<div className="min-h-screen bg-white">
+		<div className="min-h-screen">
 			<Header>
 				{menuItems.map((item) => (
 					<motion.button
@@ -91,12 +91,12 @@ export default function CompetitionLayout({
 						}
 						whileHover={{ scale: 1.03 }}
 					>
-						<item.icon className="w-4 h-4 text-black" />
+						<item.icon className="w-4 h-4 text-foreground dark:text-foreground" />
 						<span
-							className={`ml-3 text-black font-medium ${
+							className={`ml-3 text-foreground dark:text-foreground font-medium ${
 								currentPage === item.id
-									? "text-gray-900 font-bold bg-gradient-to-r bg-clip-text text-transparent from-blue-600 to-purple-600 animate-text"
-									: "text-black font-medium"
+									? "text-primary dark:text-primary font-bold "
+									: "text-foreground dark:text-foreground font-medium"
 							}`}
 						>
 							{item.label}

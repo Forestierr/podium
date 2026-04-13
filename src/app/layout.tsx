@@ -49,13 +49,11 @@ export default async function RootLayout({
 				<link rel="manifest" href="/manifest.json" />
 				<meta name="theme-color" content="#000000" />
 			</head>
-			<body
-				className={`${inter.className} bg-white min-h-screen text-[#111111]`}
-			>
+			<body className={`${inter.className} min-h-screen`}>
 				<ConvexClientProvider session={session}>
 					<Toaster />
 					{/* Main content */}
-					<main className="bg-white min-h-screen">{children}</main>
+					<main className="min-h-screen">{children}</main>
 				</ConvexClientProvider>
 			</body>
 		</html>

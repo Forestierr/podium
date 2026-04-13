@@ -20,6 +20,35 @@ export const createJudge = mutation({
 	},
 });
 
+export const updateJudge = mutation({
+	args: {
+		id: v.id("users"),
+		name: v.optional(v.string()),
+		email: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const { id, ...rest } = args;
+		await ctx.db.patch(id, rest);
+	},
+});
+
+export const deleteJudge = mutation({
+	args: { id: v.id("users") },
+	handler: async (ctx, args) => {
+		await ctx.db.delete(args.id);
+	},
+});
+
+export const getVerificationToken = query({
+	args: { identifier: v.string() },
+	handler: async (ctx, args) => {
+		return await ctx.db
+			.query("verificationTokens")
+			.withIndex("identifierToken", (q) => q.eq("identifier", args.identifier))
+			.first();
+	},
+});
+
 export const createJudgePanel = mutation({
 	args: {
 		apparatus: v.string(),
@@ -104,16 +133,30 @@ export const listGymnastsForCompetition = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx: QueryCtx, args) => {
-		const gymnasts = await ctx.db.query("gymnast").collect();
+		// Get all clubCompetitions for this competition
+		const clubCompetitions = await ctx.db
+			.query("clubCompetition")
+			.filter((q) => q.eq(q.field("competitionId"), args.competitionId))
+			.collect();
 
+		const clubCompIds = clubCompetitions.map((cc) => cc._id);
+
+		// Get all participants for these clubCompetitions
+		const participants = await ctx.db.query("participant").collect();
+		const competitionParticipants = participants.filter((p) =>
+			clubCompIds.includes(p.clubCompetitionId),
+		);
+		const participantGymnastIds = competitionParticipants.map(
+			(p) => p.gymnastId,
+		);
+
+		// Also get gymnasts in groups (existing logic)
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) =>
 				q.eq("competitionId", args.competitionId),
 			)
 			.collect();
-
-		const turnusIds = turnusList.map((t) => t._id);
 
 		let groupList: Doc<"group">[] = [];
 		for (const turnus of turnusList) {
@@ -124,25 +167,30 @@ export const listGymnastsForCompetition = query({
 			groupList = groupList.concat(groups);
 		}
 
-		const allGymnastIds = groupList.flatMap((group) => group.gymnastsId);
+		const groupGymnastIds = groupList.flatMap((group) => group.gymnastsId);
+
+		// Combine all gymnast IDs
+		const allGymnastIdsInComp = Array.from(
+			new Set([...participantGymnastIds, ...groupGymnastIds]),
+		);
+
+		const gymnasts = await ctx.db.query("gymnast").collect();
 		const gymnastsInCompetition = gymnasts.filter((g) =>
-			allGymnastIds.includes(g._id),
+			allGymnastIdsInComp.includes(g._id),
 		);
 
-		const category = await ctx.db.query("category").collect();
-		const club = await ctx.db.query("club").collect();
+		const categories = await ctx.db.query("category").collect();
+		const clubs = await ctx.db.query("club").collect();
 
-		return Promise.all(
-			gymnastsInCompetition.map(async (g) => {
-				const cat = category.find((c) => c._id === g.categoryId);
-				const clubName = club.find((c) => c._id === g.clubId);
-				return {
-					...g,
-					category: cat ? cat.name : "Unknown",
-					club: clubName ? clubName.name : "Unknown",
-				};
-			}),
-		);
+		return gymnastsInCompetition.map((g) => {
+			const cat = categories.find((c) => c._id === g.categoryId);
+			const club = clubs.find((c) => c._id === g.clubId);
+			return {
+				...g,
+				category: cat ? cat.name : "Unknown",
+				club: club ? club.name : "Unknown",
+			};
+		});
 	},
 });
 
@@ -154,30 +202,37 @@ export const getCurrentPanelForJudge = query({
 	handler: async (ctx, { judgeId, competitionId }) => {
 		const currentTime = new Date().getTime();
 
-		// Find all turnus entries that *could* be active at the given time
-		const potentialTurnus = await ctx.db
+		// Fetch competition info to check for bypass
+		const competition = await ctx.db.get(competitionId);
+		const bypass = competition?.bypassTimeCheck ?? false;
+
+		// Find all turnus entries for this competition
+		const allTurnus = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (t) => t.eq("competitionId", competitionId))
-			.filter((t) => t.lte(t.field("startTime"), currentTime))
 			.collect();
 
 		let currentPanel: Doc<"judgePanel"> | null = null;
 		let currentTurnus: Doc<"turnus"> | null = null;
 
-		for (const turnus of potentialTurnus) {
-			// Further filter these potential turnus entries to ensure they also
-			// end after or at currentTime
-			if (currentTime <= turnus.endTime) {
-				// For the active turnus, iterate through its judgePanelsId
+		for (const turnus of allTurnus) {
+			const isTimeActive =
+				bypass ||
+				(currentTime >= turnus.startTime && currentTime <= turnus.endTime);
+
+			if (isTimeActive) {
 				for (const panelId of turnus.judgePanelsId) {
 					const judgePanel = await ctx.db.get(panelId);
+					const isJudgeInPanel = judgePanel?.judgesId.includes(judgeId);
 
-					if (judgePanel?.judgesId.includes(judgeId)) {
+					if (isJudgeInPanel) {
 						currentPanel = judgePanel;
 						currentTurnus = turnus;
 						break;
 					}
 				}
+				// If we found something and we are in bypass mode, or if it's naturally active, stop here
+				if (currentPanel) break;
 			}
 		}
 
@@ -231,9 +286,30 @@ export const getAssignedJudgesForCompetition = query({
 			if (judge) {
 				const invited = judge.invitedBy !== undefined;
 				if (invited === args.alreadyInvited) {
+					// Get competition-specific access code
+					const access = await ctx.db
+						.query("judgeCompetitionAccess")
+						.withIndex("by_judge_competition", (q) =>
+							q.eq("judgeId", judgeId).eq("competitionId", args.competitionId),
+						)
+						.first();
+
+					// Find which apparatus(es) this judge is assigned to in this competition
+					const judgeApparatuses = new Set<string>();
+					for (const turnus of competitionTurnuses) {
+						for (const panelId of turnus.judgePanelsId) {
+							const panel = await ctx.db.get(panelId);
+							if (panel?.judgesId.includes(judgeId)) {
+								judgeApparatuses.add(panel.apparatus);
+							}
+						}
+					}
+
 					assignedJudges.push({
 						...judge,
 						active: activeJudgeIds.has(judgeId),
+						accessCode: access?.code,
+						apparatus: Array.from(judgeApparatuses).join(", "),
 					});
 				}
 			}
@@ -259,12 +335,258 @@ export const inviteJudge = mutation({
 
 		// Calculate expiresAt: midnight of the day after the competition's endDate
 		const endDate = new Date(`${competition.endDate}T00:00:00Z`);
-		endDate.setUTCHours(21, 0, 0, 0);
+		// Add 1 day and set to midnight UTC
+		endDate.setUTCDate(endDate.getUTCDate() + 1);
+		endDate.setUTCHours(23, 59, 59, 999);
 		const expiresAtTimestamp = endDate.getTime();
 
 		await ctx.db.patch(args.judgeId, {
 			invitedBy: id ?? undefined,
 			expiresAt: expiresAtTimestamp,
+		});
+
+		// Also generate an access code for this competition if none exists
+		const existingAccess = await ctx.db
+			.query("judgeCompetitionAccess")
+			.withIndex("by_judge_competition", (q) =>
+				q.eq("judgeId", args.judgeId).eq("competitionId", args.competitionId),
+			)
+			.first();
+
+		if (!existingAccess) {
+			const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+			await ctx.db.insert("judgeCompetitionAccess", {
+				judgeId: args.judgeId,
+				competitionId: args.competitionId,
+				code,
+				expiresAt: expiresAtTimestamp,
+			});
+		}
+	},
+});
+
+export const listJudgesWithAssignmentStatus = query({
+	args: {
+		competitionId: v.id("competition"),
+	},
+	handler: async (ctx, args) => {
+		const allJudges = await ctx.db
+			.query("users")
+			.filter((u) => u.eq(u.field("role"), "judge"))
+			.collect();
+
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) =>
+				q.eq("competitionId", args.competitionId),
+			)
+			.collect();
+
+		const judgePanels = await ctx.db.query("judgePanel").collect();
+
+		const judgesWithAssignments = [];
+
+		for (const judge of allJudges) {
+			const assignments = [];
+			for (const turnus of turnuses) {
+				for (const panelId of turnus.judgePanelsId) {
+					const panel = judgePanels.find((p) => p._id === panelId);
+					if (panel?.judgesId.includes(judge._id)) {
+						assignments.push({
+							turnusId: turnus._id,
+							turnusDate: turnus.date,
+							turnusSide: turnus.side,
+							panelId: panel._id,
+							apparatus: panel.apparatus,
+						});
+					}
+				}
+			}
+
+			// Get competition-specific access code
+			const access = await ctx.db
+				.query("judgeCompetitionAccess")
+				.withIndex("by_judge_competition", (q) =>
+					q.eq("judgeId", judge._id).eq("competitionId", args.competitionId),
+				)
+				.first();
+
+			judgesWithAssignments.push({
+				...judge,
+				assignments,
+				accessCode: access?.code,
+				inCompetition:
+					assignments.length > 0 ||
+					(judge.expiresAt !== undefined && judge.invitedBy !== undefined),
+			});
+		}
+
+		return judgesWithAssignments;
+	},
+});
+
+export const assignJudgeToPanel = mutation({
+	args: {
+		judgeId: v.id("users"),
+		panelId: v.id("judgePanel"),
+	},
+	handler: async (ctx, args) => {
+		const panel = await ctx.db.get(args.panelId);
+		if (!panel) throw new Error("Panel not found");
+
+		if (!panel.judgesId.includes(args.judgeId)) {
+			await ctx.db.patch(args.panelId, {
+				judgesId: [...panel.judgesId, args.judgeId],
+			});
+		}
+	},
+});
+
+export const generateJudgeAccessCode = mutation({
+	args: {
+		judgeId: v.id("users"),
+		competitionId: v.optional(v.id("competition")),
+		expiresAt: v.optional(v.number()),
+	},
+	handler: async (ctx, args) => {
+		const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+		let expiration = args.expiresAt;
+
+		if (args.competitionId) {
+			const compId = args.competitionId;
+			// If expiresAt not provided, fetch it from competition
+			if (!expiration) {
+				const competition = await ctx.db.get(compId);
+				if (competition) {
+					const endDate = new Date(`${competition.endDate}T00:00:00Z`);
+					endDate.setUTCDate(endDate.getUTCDate() + 1);
+					endDate.setUTCHours(23, 59, 59, 999);
+					expiration = endDate.getTime();
+				}
+			}
+
+			const existing = await ctx.db
+				.query("judgeCompetitionAccess")
+				.withIndex("by_judge_competition", (q) =>
+					q.eq("judgeId", args.judgeId).eq("competitionId", compId),
+				)
+				.first();
+
+			if (existing) {
+				await ctx.db.patch(existing._id, {
+					code,
+					expiresAt: expiration,
+				});
+			} else {
+				await ctx.db.insert("judgeCompetitionAccess", {
+					judgeId: args.judgeId,
+					competitionId: compId,
+					code,
+					expiresAt: expiration,
+				});
+			}
+		} else {
+			// Global access code (fallback)
+			await ctx.db.patch(args.judgeId, {
+				accessCode: code,
+				accessCodeExpiresAt: expiration,
+			});
+		}
+
+		return code;
+	},
+});
+
+export const getJudgeByAccessCode = query({
+	args: { accessCode: v.string() },
+	handler: async (ctx, args) => {
+		// 1. Check competition-specific codes first
+		const access = await ctx.db
+			.query("judgeCompetitionAccess")
+			.withIndex("by_code", (q) => q.eq("code", args.accessCode))
+			.unique();
+
+		if (access) {
+			const judge = await ctx.db.get(access.judgeId);
+			if (!judge || judge.role !== "judge") return null;
+
+			if (access.expiresAt && access.expiresAt < new Date().getTime()) {
+				return null;
+			}
+
+			return {
+				...judge,
+				competitionId: access.competitionId,
+				expiresAt: access.expiresAt ?? judge.expiresAt,
+			};
+		}
+
+		// 2. Check global codes (fallback)
+		const judge = await ctx.db
+			.query("users")
+			.withIndex("accessCode", (q) => q.eq("accessCode", args.accessCode))
+			.unique();
+
+		if (!judge || judge.role !== "judge") return null;
+
+		if (
+			judge.accessCodeExpiresAt &&
+			judge.accessCodeExpiresAt < new Date().getTime()
+		) {
+			return null;
+		}
+
+		return {
+			...judge,
+			competitionId: undefined,
+		};
+	},
+});
+
+export const getJudgeAccessInfo = query({
+	args: { accessCode: v.string() },
+	handler: async (ctx, args) => {
+		// 1. Check competition-specific codes first
+		const access = await ctx.db
+			.query("judgeCompetitionAccess")
+			.withIndex("by_code", (q) => q.eq("code", args.accessCode))
+			.unique();
+
+		if (access) {
+			return {
+				competitionId: access.competitionId,
+				judgeId: access.judgeId,
+			};
+		}
+
+		// 2. Check global codes (fallback)
+		const judge = await ctx.db
+			.query("users")
+			.withIndex("accessCode", (q) => q.eq("accessCode", args.accessCode))
+			.unique();
+
+		if (judge) {
+			return {
+				competitionId: undefined,
+				judgeId: judge._id,
+			};
+		}
+
+		return null;
+	},
+});
+
+export const unassignJudgeFromPanel = mutation({
+	args: {
+		judgeId: v.id("users"),
+		panelId: v.id("judgePanel"),
+	},
+	handler: async (ctx, args) => {
+		const panel = await ctx.db.get(args.panelId);
+		if (!panel) throw new Error("Panel not found");
+
+		await ctx.db.patch(args.panelId, {
+			judgesId: panel.judgesId.filter((id) => id !== args.judgeId),
 		});
 	},
 });

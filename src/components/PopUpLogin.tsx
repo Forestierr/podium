@@ -41,7 +41,7 @@ export function PopupLogin({ onClose }: PopupLoginProps) {
 									setEmailSent(true);
 								}
 							}}
-							className="w-full bg-purple-600 text-white hover:bg-purple-700 transition-colors"
+							className="w-full bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
 						>
 							Se connecter
 						</Button>
@@ -49,12 +49,12 @@ export function PopupLogin({ onClose }: PopupLoginProps) {
 				</>
 			) : (
 				<div className="text-center py-4">
-					<p className="text-lg font-medium text-gray-800 mb-2">
+					<p className="text-lg font-medium text-foreground dark:text-foreground mb-2">
 						Veuillez vérifier votre boîte de réception !
 					</p>
-					<p className="text-sm text-gray-600">
+					<p className="text-sm text-muted-foreground">
 						Un lien de connexion magique a été envoyé à{" "}
-						<span className="font-semibold text-purple-700">{adminEmail}</span>.
+						<span className="font-semibold text-primary">{adminEmail}</span>.
 						Cliquez dessus pour vous connecter.
 					</p>
 					<DialogClose asChild>

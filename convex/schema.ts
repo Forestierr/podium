@@ -13,6 +13,9 @@ export const userSchema = {
 	invitedBy: v.optional(v.id("users")),
 	expiresAt: v.optional(v.number()),
 	active: v.optional(v.boolean()),
+
+	accessCode: v.optional(v.string()),
+	accessCodeExpiresAt: v.optional(v.number()),
 };
 
 export const sessionSchema = {
@@ -58,7 +61,9 @@ export const authenticatorSchema = {
 };
 
 const authTables = {
-	users: defineTable(userSchema).index("email", ["email"]),
+	users: defineTable(userSchema)
+		.index("email", ["email"])
+		.index("accessCode", ["accessCode"]),
 	sessions: defineTable(sessionSchema)
 		.index("sessionToken", ["sessionToken"])
 		.index("userId", ["userId"]),
@@ -101,6 +106,7 @@ export default defineSchema({
 		endDate: v.string(),
 		region: v.string(),
 		type: v.string(),
+		bypassTimeCheck: v.optional(v.boolean()),
 	}).index("by_date", ["startDate"]),
 
 	club: defineTable({
@@ -172,4 +178,13 @@ export default defineSchema({
 		checked: v.boolean(),
 		final: v.boolean(),
 	}).index("by_competition", ["competitionId"]),
+
+	judgeCompetitionAccess: defineTable({
+		judgeId: v.id("users"),
+		competitionId: v.id("competition"),
+		code: v.string(),
+		expiresAt: v.optional(v.number()),
+	})
+		.index("by_code", ["code"])
+		.index("by_judge_competition", ["judgeId", "competitionId"]),
 });

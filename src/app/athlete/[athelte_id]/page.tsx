@@ -28,7 +28,7 @@ export default function PublicGymnastsPage({
 			transition={{ duration: 0.8 }}
 			className="px-6 py-10 grid gap-6"
 		>
-			{gymnasts?.map((g) => (
+			{gymnasts?.map((g: any) => (
 				<GymnastCard key={g._id} {...g} />
 			))}
 		</motion.div>

@@ -21,7 +21,7 @@ interface GymnastWithScore {
 	firstName: string;
 	lastName: string;
 	scores: Array<{
-		_id: string;
+		_id: Id<"score">;
 		apparatus: string;
 		score1: number;
 		score2: number;
@@ -29,7 +29,12 @@ interface GymnastWithScore {
 	}>;
 }
 
-function ResultStatus({ result, editable }: any) {
+interface ResultStatusProps {
+	result: GymnastWithScore;
+	editable: boolean;
+}
+
+function ResultStatus({ result, editable }: ResultStatusProps) {
 	const [selectedGymnast, setSelectedGymnast] =
 		useState<GymnastWithScore | null>(null);
 
@@ -45,7 +50,7 @@ function ResultStatus({ result, editable }: any) {
 	};
 
 	return (
-		<div className="flex justify-between items-center bg-gray-100 rounded shadow p-4 mb-4 hover:shadow-lg transition-shadow">
+		<div className="flex justify-between items-center bg-accent rounded shadow p-4 mb-4 hover:shadow-lg transition-shadow">
 			<div>
 				<h3 className="text-lg font-semibold">
 					{result?.firstName} {result?.lastName}

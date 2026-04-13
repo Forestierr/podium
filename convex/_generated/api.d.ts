@@ -13,6 +13,7 @@ import type * as authAdapter from "../authAdapter.js";
 import type * as category from "../category.js";
 import type * as competitions from "../competitions.js";
 import type * as group from "../group.js";
+import type * as gymnast from "../gymnast.js";
 import type * as http from "../http.js";
 import type * as judge from "../judge.js";
 import type * as presence from "../presence.js";
@@ -41,6 +42,7 @@ declare const fullApi: ApiFromModules<{
   category: typeof category;
   competitions: typeof competitions;
   group: typeof group;
+  gymnast: typeof gymnast;
   http: typeof http;
   judge: typeof judge;
   presence: typeof presence;

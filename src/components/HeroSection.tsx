@@ -7,10 +7,10 @@ import { Button } from "./ui/button";
 export function HeroSection() {
 	const router = useRouter();
 	return (
-		<section className="bg-gradient-to-br from-blue-50 via-white to-purple-50 py-20 lg:py-32 relative overflow-hidden">
+		<section className="bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 py-20 lg:py-32 relative overflow-hidden">
 			{/* Subtile pulsed background */}
-			<div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow" />
-			<div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow" />
+			<div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-blue-200 dark:bg-blue-900 rounded-full mix-blend-multiply filter blur-3xl opacity-30 dark:opacity-20 animate-pulse-slow" />
+			<div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-purple-200 dark:bg-purple-900 rounded-full mix-blend-multiply filter blur-3xl opacity-30 dark:opacity-20 animate-pulse-slow" />
 
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 				<div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -27,26 +27,26 @@ export function HeroSection() {
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ duration: 1, delay: 0.3 }}
 						>
-							<div className="flex items-center bg-blue-100 rounded-full px-3 py-1 text-sm">
+							<div className="flex items-center bg-blue-100 dark:bg-blue-900/30 rounded-full px-3 py-1 text-sm">
 								<Star className="w-4 h-4 text-yellow-500 mr-1 animate-pulse" />
-								<span className="text-blue-700 font-medium">
+								<span className="text-blue-700 dark:text-blue-300 font-medium">
 									Solution professionnelle #1
 								</span>
 							</div>
 						</motion.div>
 
 						<motion.h1
-							className="text-4xl lg:text-6xl text-gray-900 mb-6 leading-tight font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 animate-text"
+							className="text-4xl lg:text-6xl text-foreground mb-6 leading-tight font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 animate-text"
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
 							transition={{ duration: 1, delay: 0.5 }}
 						>
-							Notation de <span className="text-blue-600">gymnastique</span>{" "}
+							Notation de <span className="text-primary">gymnastique</span>{" "}
 							simplifiée
 						</motion.h1>
 
 						<motion.p
-							className="text-xl text-gray-600 mb-8 leading-relaxed"
+							className="text-xl text-muted-foreground mb-8 leading-relaxed"
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
 							transition={{ duration: 1, delay: 0.7 }}
@@ -64,7 +64,7 @@ export function HeroSection() {
 						>
 							<Button
 								size="lg"
-								className="px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105 transition-transform"
+								className="px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg transform hover:scale-105 transition-transform"
 								onClick={() => router.push("/competition")}
 							>
 								Voir les compétitions
@@ -84,7 +84,7 @@ export function HeroSection() {
 						</motion.div>
 
 						<motion.div
-							className="flex items-center justify-center lg:justify-start space-x-8 text-sm text-gray-500"
+							className="flex items-center justify-center lg:justify-start space-x-8 text-sm text-muted-foreground"
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
 							transition={{ duration: 1, delay: 1.1 }}

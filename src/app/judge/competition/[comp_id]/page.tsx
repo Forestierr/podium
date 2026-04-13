@@ -1,5 +1,6 @@
 "use client";
 
+import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
 import { RotateCcw, Save, Send, User, Wifi, WifiOff } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -15,7 +16,7 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 
 import { api } from "convex/_generated/api";
-import type { Id } from "convex/_generated/dataModel";
+import type { Doc, Id } from "convex/_generated/dataModel";
 
 import { checkTolerance } from "~/lib/score";
 
@@ -24,6 +25,7 @@ import { db } from "~/lib/db";
 type ActiveGymnast = {
 	id: Id<"gymnast">;
 	name: string;
+	category: string;
 };
 
 export default function ScoringPage({
@@ -39,6 +41,9 @@ export default function ScoringPage({
 	const [averageScore, setAverageScore] = useState<string>("0.00");
 
 	const { data: session, status } = useSession();
+
+	// Add presence tracking to make the judge appear online in admin dashboard
+	usePresence(api.presence, comp_id, session?.user?.id || "");
 
 	const panelAndTurnusData = useQuery(api.judge.getCurrentPanelForJudge, {
 		judgeId: session?.user.id as Id<"users">,
@@ -84,6 +89,7 @@ export default function ScoringPage({
 			setActiveGymnast({
 				id: gymnastsData[0]._id,
 				name: `${gymnastsData[0].firstName} ${gymnastsData[0].lastName}`,
+				category: gymnastsData[0].categoryName,
 			});
 		}
 	}, [gymnastsData, activeGymnast]);
@@ -154,6 +160,7 @@ export default function ScoringPage({
 			);
 
 			for (const score of unsynced) {
+				if (score.id === undefined) continue;
 				try {
 					await upsertScore({
 						gymnastId: score.gymnastId as Id<"gymnast">,
@@ -161,7 +168,7 @@ export default function ScoringPage({
 						score1: score.score1,
 						score2: score.score2,
 					});
-					await db.scores.update(score.id!, { synced: true });
+					await db.scores.update(score.id, { synced: true });
 					console.log("Score synchronisé:", score);
 				} catch (error) {
 					// If an error occurs, it means the connection has likely dropped again
@@ -234,7 +241,7 @@ export default function ScoringPage({
 		if (savedLocally) {
 			if (gymnastsData && activeGymnast) {
 				const currentIndex = gymnastsData.findIndex(
-					(g) => g._id === activeGymnast.id,
+					(g: { _id: Id<"gymnast"> }) => g._id === activeGymnast.id,
 				);
 				if (currentIndex !== -1 && currentIndex < gymnastsData.length - 1) {
 					const nextGymnast = gymnastsData[currentIndex + 1];
@@ -242,6 +249,7 @@ export default function ScoringPage({
 						setActiveGymnast({
 							id: nextGymnast._id,
 							name: `${nextGymnast.firstName} ${nextGymnast.lastName}`,
+							category: nextGymnast.categoryName,
 						});
 					}
 				} else {
@@ -255,8 +263,58 @@ export default function ScoringPage({
 	};
 
 	// Refined loading condition
-	if (!panelAndTurnusData || !gymnastsData) {
-		return <div>Loading scoring page...</div>;
+	if (
+		panelAndTurnusData === undefined ||
+		(turnusId && gymnastsData === undefined)
+	) {
+		return (
+			<div className="flex h-screen items-center justify-center">
+				<div className="text-center">
+					<RotateCcw className="h-10 w-10 animate-spin text-primary mx-auto mb-4" />
+					<p className="text-xl font-medium text-muted-foreground">
+						Chargement de la page de notation...
+					</p>
+				</div>
+			</div>
+		);
+	}
+
+	if (!judgePanel || !turnus) {
+		return (
+			<div className="flex h-screen items-center justify-center p-6">
+				<Card className="max-w-md w-full border-2 border-dashed">
+					<CardHeader className="text-center">
+						<CardTitle className="text-2xl text-destructive">
+							Aucune session active
+						</CardTitle>
+					</CardHeader>
+					<CardContent className="text-center space-y-4">
+						<p className="text-muted-foreground">
+							Vous n'êtes actuellement affecté à aucun jury actif pour cette
+							compétition.
+						</p>
+
+						<div className="bg-muted p-4 rounded-lg text-sm text-left">
+							<p>
+								<strong>Vérifications possibles :</strong>
+							</p>
+							<ul className="list-disc ml-5 mt-2 space-y-1">
+								<li>Le tournus a-t-il bien commencé ?</li>
+								<li>Êtes-vous bien affecté à un engin dans ce tournus ?</li>
+								<li>L'heure de votre ordinateur est-elle correcte ?</li>
+							</ul>
+						</div>
+						<Button
+							onClick={() => window.location.reload()}
+							variant="outline"
+							className="w-full"
+						>
+							<RotateCcw className="mr-2 h-4 w-4" /> Actualiser
+						</Button>
+					</CardContent>
+				</Card>
+			</div>
+		);
 	}
 
 	const displayApparatus = judgePanel?.apparatus;
@@ -268,9 +326,9 @@ export default function ScoringPage({
 	};
 
 	return (
-		<div className="space-y-8 p-6 md:p-10 bg-gray-50 min-h-screen">
+		<div className="space-y-8 p-6 md:p-10 min-h-screen">
 			{/* Session Info */}
-			<Card className="rounded-2xl shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+			<Card className="rounded-2xl shadow-lg border-0 backdrop-blur-sm">
 				<CardHeader className="pb-6">
 					<div className="flex flex-col md:flex-row md:justify-between md:items-start space-y-4 md:space-y-0">
 						<div>
@@ -279,7 +337,7 @@ export default function ScoringPage({
 							</CardTitle>
 							<div className="flex flex-wrap items-center gap-4 text-base text-muted-foreground">
 								<span>
-									Appareil:{" "}
+									Engin:{" "}
 									<strong className="text-primary">
 										{currentSession.apparatus}
 									</strong>
@@ -302,36 +360,52 @@ export default function ScoringPage({
 
 			<div className="grid lg:grid-cols-5 gap-8">
 				{/* Gymnasts List */}
-				<Card className="lg:col-span-2 rounded-2xl shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+				<Card className="lg:col-span-2 rounded-2xl shadow-lg border-0 backdrop-blur-sm">
 					<CardHeader className="pb-4">
 						<CardTitle className="text-xl">Ordre de passage</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<ScrollArea className="h-120 w-full rounded-md border p-4">
 							<div className="space-y-4">
-								{gymnastsData.map((gymnast, index: number) => (
-									<div
-										key={gymnast._id}
-										className={`p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md ${
-											activeGymnast?.id === gymnast._id
-												? "border-blue-500 bg-blue-50 shadow-md"
-												: "border-gray-200 hover:border-gray-300"
-										}`}
-									>
-										<div className="flex items-center justify-between">
-											<div className="flex items-center space-x-4">
-												<div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-base font-medium">
-													{index + 1}
+								{gymnastsData?.map(
+									(
+										gymnast: Doc<"gymnast"> & { categoryName: string },
+										index: number,
+									) => (
+										<button
+											type="button"
+											key={gymnast._id}
+											className={`p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md w-full text-left ${
+												activeGymnast?.id === gymnast._id
+													? "border-blue-500 bg-accent shadow-md"
+													: "border-gray-200 hover:border-gray-300"
+											}`}
+											onClick={() =>
+												setActiveGymnast({
+													id: gymnast._id,
+													name: `${gymnast.firstName} ${gymnast.lastName}`,
+													category: gymnast.categoryName,
+												})
+											}
+										>
+											<div className="flex items-center justify-between">
+												<div className="flex items-center space-x-4">
+													<div className="w-12 h-12 bg-ring/50 rounded-full flex items-center justify-center text-accent-foreground font-medium">
+														{index + 1}
+													</div>
+													<div>
+														<p className="font-medium text-base">
+															{gymnast.firstName} {gymnast.lastName}
+														</p>
+													</div>
 												</div>
-												<div>
-													<p className="font-medium text-base">
-														{gymnast.firstName} {gymnast.lastName}
-													</p>
-												</div>
+												<Badge variant="outline" className="text-xs">
+													{gymnast.categoryName}
+												</Badge>
 											</div>
-										</div>
-									</div>
-								))}
+										</button>
+									),
+								)}
 							</div>
 						</ScrollArea>
 					</CardContent>
@@ -349,12 +423,6 @@ export default function ScoringPage({
 					</CardHeader>
 					<CardContent>
 						<Tabs defaultValue="scoring" className="space-y-6">
-							<TabsList className="grid w-full grid-cols-1 h-14">
-								<TabsTrigger value="scoring" className="text-base">
-									Notation
-								</TabsTrigger>
-							</TabsList>
-
 							<TabsContent value="scoring" className="space-y-8">
 								<div className="grid md:grid-cols-2 gap-6">
 									<div>
@@ -403,13 +471,13 @@ export default function ScoringPage({
 									</div>
 								</div>
 								{/* Total Score Display (Average) */}
-								<Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 rounded-2xl">
+								<Card className="bg-muted border-2 border-primary rounded-2xl">
 									<CardContent className="pt-8 pb-8">
 										<div className="text-center">
 											<p className="text-lg text-muted-foreground mb-3">
 												Note Moyenne
 											</p>
-											<p className="text-5xl font-bold text-blue-600">
+											<p className="text-5xl font-bold text-primary">
 												{averageScore}
 											</p>
 										</div>

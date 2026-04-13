@@ -67,17 +67,14 @@ export default function Page({
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.5 }}
-			className="min-h-screen p-10 text-gray-900"
+			className="min-h-screen p-10 text-foreground dark:text-foreground-dark"
 		>
 			<div className="flex justify-between items-center mb-4">
 				<h1 className="text-4xl font-bold mb-8 tracking-tight">
 					Résultats de la catégorie : {category?.name}
 				</h1>
 				{!allResultsChecked ? (
-					<Button
-						className="bg-blue-500 text-white py-2 px-4 rounded"
-						onClick={validateResults}
-					>
+					<Button className="py-2 px-4 rounded" onClick={validateResults}>
 						Valider
 					</Button>
 				) : !allResultsFinal ? (
