@@ -4,7 +4,7 @@ import { useQuery } from "convex/react";
 import Image from "next/image";
 import React, { useState } from "react";
 
-import type { Id } from "convex/_generated/dataModel";
+import type { Doc, Id } from "convex/_generated/dataModel";
 import { motion } from "framer-motion";
 import {
 	ChevronDown,
