@@ -105,8 +105,18 @@ export const getGymnastsForTurnus = query({
 			gymnastIds.map((gymnastId) => ctx.db.get(gymnastId)),
 		);
 
-		return gymnasts.filter(
+		const validGymnasts = gymnasts.filter(
 			(gymnast): gymnast is Doc<"gymnast"> => gymnast !== null,
 		);
+
+		const categories = await ctx.db.query("category").collect();
+
+		return validGymnasts.map((gymnast) => {
+			const category = categories.find((c) => c._id === gymnast.categoryId);
+			return {
+				...gymnast,
+				categoryName: category?.name ?? "Inconnue",
+			};
+		});
 	},
 });

@@ -11,7 +11,11 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	});
 
 	if (schedule === undefined) {
-		return <div className="p-6 text-foreground dark:text-foreground">Chargement...</div>;
+		return (
+			<div className="p-6 text-foreground dark:text-foreground">
+				Chargement...
+			</div>
+		);
 	}
 
 	if (schedule === null || schedule.length === 0) {
@@ -67,8 +71,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 							<thead className="text-2xl font-bold text-primary dark:text-primary bg-background dark:bg-background">
 								<tr>
 									<th className="px-3 py-2 border">Heure</th>
-									<th className="px-3 py-2 border">Catégorie</th>
+									<th className="px-3 py-2 border">Engin</th>
 									<th className="px-3 py-2 border">Gymnastes</th>
+									<th className="px-3 py-2 border">Catégorie</th>
 									<th className="px-3 py-2 border">Société</th>
 								</tr>
 							</thead>
@@ -76,7 +81,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								{turnus.groups.map((group) => {
 									const gymnasts = group.gymnastsId
 										.map((id) => turnus.gymnasts.find((g) => g._id === id))
-										.filter(Boolean);
+										.filter((g) => g !== undefined);
 									return (
 										<tr key={group._id} className="odd:bg-muted">
 											<td className="px-3 py-2 border text-center">
@@ -97,6 +102,14 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 														<li key={g?._id}>
 															{g?.firstName} {g?.lastName} ({g?.birthYear})
 														</li>
+													))}
+												</ul>
+											</td>
+											<td className="px-3 py-2 border">
+												<ul>
+													{gymnasts.map((g) => (
+														// @ts-ignore - category is added in the query
+														<li key={g?._id}>{g?.category || "?"}</li>
 													))}
 												</ul>
 											</td>

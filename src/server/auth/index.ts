@@ -3,7 +3,10 @@ import { cache } from "react";
 import { authConfig } from "./config";
 
 import EmailProvider from "next-auth/providers/nodemailer";
+import CredentialsProvider from "next-auth/providers/credentials";
 import { env } from "~/env";
+import { fetchQuery } from "convex/nextjs";
+import { api } from "convex/_generated/api";
 
 const {
 	auth: uncachedAuth,
@@ -41,8 +44,35 @@ const {
 			// Token lifetime for judges: 5 days
 			maxAge: 5 * 24 * 60 * 60,
 		}),
+		CredentialsProvider({
+			id: "judge-code",
+			name: "Code de Juge",
+			credentials: {
+				code: { label: "Code", type: "text" },
+			},
+			async authorize(credentials) {
+				if (!credentials?.code) return null;
+
+				const result = await fetchQuery(api.judge.getJudgeByAccessCode, {
+					accessCode: credentials.code as string,
+				});
+
+				if (result) {
+					return {
+						id: result._id,
+						email: result.email,
+						name: result.name,
+						role: result.role,
+						active: result.active,
+						expiresAt: result.expiresAt,
+						competitionId: result.competitionId,
+					};
+				}
+				return null;
+			},
+		}),
 	],
-	session: { strategy: "database" },
+	session: { strategy: "jwt" },
 });
 
 const auth = cache(uncachedAuth);

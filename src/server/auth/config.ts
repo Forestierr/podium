@@ -20,34 +20,61 @@ const CONVEX_SITE_URL = env.NEXT_PUBLIC_CONVEX_URL?.replace(/.cloud$/, ".site");
 export const authConfig = {
 	adapter: ConvexAdapter,
 	providers: [],
+	session: { strategy: "jwt" },
 	callbacks: {
-		async signIn({ user }) {
-			// Only allow seeded admins to log in
+		async signIn({ user, account }) {
+			// Always allow admins from database
 			if (user.role === "admin") {
 				return true;
 			}
 
+			// For judge credentials login
+			if (account?.provider === "judge-code") {
+				if (user.role === "judge") {
+					const now = Date.now();
+					// Use a safe check for expiresAt
+					const expiresAt = user.expiresAt as number | undefined;
+					if (!expiresAt || expiresAt >= now) {
+						return true;
+					}
+				}
+				return false;
+			}
+
+			// For judge email login
 			if (user.role === "judge") {
 				const now = Date.now();
-
-				// Check if the judge account is active and not expired.
-				// We assume 'active' is set to true by the admin when inviting,
-				// and 'expiresAt' defines when their access is revoked.
-				if (!user.expiresAt || user.expiresAt >= now) {
-					return true; // Judge is allowed to sign in
+				const expiresAt = user.expiresAt as number | undefined;
+				if (!expiresAt || expiresAt >= now) {
+					return true;
 				}
-				// TODO Disable active, set time to undefined
+				return false;
 			}
-			return false;
+
+			// Fallback for email-admin or new users (handled by ConvexAdapter)
+			// If we want to be strict, only allow if they already have a role
+			return !!user.role;
+		},
+
+		async jwt({ token, user }) {
+			if (user) {
+				token.id = user.id;
+				token.role = user.role;
+				token.active = user.active;
+				token.expiresAt = user.expiresAt;
+			}
+			return token;
 		},
 
 		// Attach a JWT
 		// for authenticating with Convex
-		async session({ user, session }) {
-			session.user.role = user.role;
-			session.user.active = user.active;
-			session.user.expiresAt = user.expiresAt;
-			session.user.allowedSignInAfter = user.allowedSignInAfter;
+		async session({ session, token }) {
+			if (token) {
+				session.user.id = token.id as string;
+				session.user.role = token.role as "admin" | "judge";
+				session.user.active = token.active as boolean;
+				session.user.expiresAt = token.expiresAt as number;
+			}
 
 			const privateKey = await importPKCS8(
 				// biome-ignore lint/style/noNonNullAssertion: We know this is defined
@@ -59,7 +86,7 @@ export const authConfig = {
 			const convexToken = await new SignJWT({
 				// These fields will be available on `ctx.auth.getUserIdentity()`
 				// in Convex functions:
-				sub: session.userId,
+				sub: session.user.id,
 			})
 				.setProtectedHeader({ alg: "RS256" })
 				.setIssuedAt()

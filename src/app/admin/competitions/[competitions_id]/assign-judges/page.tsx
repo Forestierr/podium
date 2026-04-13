@@ -3,8 +3,19 @@
 import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { CheckCircle, Clock, Plus, User, XCircle } from "lucide-react";
+import {
+	Check,
+	CheckCircle,
+	Clock,
+	Copy,
+	Link as LinkIcon,
+	Plus,
+	QrCode,
+	User,
+	XCircle,
+} from "lucide-react";
 import { signIn, useSession } from "next-auth/react";
+import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useMemo, useState } from "react";
 import React from "react";
 import { toast } from "sonner";
@@ -75,25 +86,20 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 				return;
 			}
 
-			// Modify the user to set invitedBy
+			// Modify the user to set invitedBy and set expiresAt based on competition end date
 			await inviteJudgeMutation({
 				judgeId: judgeId,
 				competitionId: competitionId,
 			}).catch((error) =>
 				console.error(`Failed to invite judge ${judgeId}:`, error),
 			);
-
-			// Send the email to the judge
-			await signIn("email-judge", {
-				email: judgeToInvite.email,
-				redirect: false,
-			});
 		});
 
 		await Promise.all(invitationPromises);
 
 		setIsDialogOpen(false); // Close the dialog
 		setSelectedJudgeIds([]); // Reset selected judges
+		toast.success("Juges ajoutés à la compétition.");
 	};
 
 	if (availableJudges === null) {
@@ -164,6 +170,118 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 	);
 }
 
+function ConnectionLinkDialog({
+	judgeId,
+	judgeEmail,
+	judgeName,
+	initialAccessCode,
+	competitionId,
+}: {
+	judgeId: Id<"users">;
+	judgeEmail: string;
+	judgeName: string;
+	initialAccessCode?: string;
+	competitionId: Id<"competition">;
+}) {
+	const generateAccessCode = useMutation(api.judge.generateJudgeAccessCode);
+	const [copied, setCopied] = useState(false);
+	const [accessCode, setAccessCode] = useState(initialAccessCode);
+
+	const handleGenerateCode = async () => {
+		try {
+			const code = await generateAccessCode({ judgeId, competitionId });
+			setAccessCode(code);
+			toast.success("Code d'accès généré.");
+		} catch (error) {
+			toast.error("Erreur lors de la génération du code.");
+		}
+	};
+
+	const connectionUrl = useMemo(() => {
+		if (!accessCode) return "";
+		const baseUrl = window.location.origin;
+		return `${baseUrl}/judge/login/${accessCode}`;
+	}, [accessCode]);
+
+	const copyToClipboard = () => {
+		navigator.clipboard.writeText(connectionUrl);
+		setCopied(true);
+		setTimeout(() => setCopied(false), 2000);
+		toast.success("Lien copié dans le presse-papier");
+	};
+
+	return (
+		<Dialog>
+			<DialogTrigger asChild>
+				<Button variant="outline" size="sm" className="w-full">
+					<QrCode className="w-4 h-4 mr-2" />
+					Lien / QR Code
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="sm:max-w-md">
+				<DialogHeader>
+					<DialogTitle>Lien de connexion pour {judgeName}</DialogTitle>
+					<DialogDescription>
+						Utilisez ce lien ou scannez le QR code pour connecter le juge sans email.
+					</DialogDescription>
+				</DialogHeader>
+				<div className="flex flex-col items-center space-y-4 py-4">
+					{accessCode ? (
+						<>
+							<div className="bg-white p-4 rounded-lg shadow-inner border">
+								<QRCodeSVG value={connectionUrl} size={200} />
+							</div>
+							<div className="flex w-full items-center space-x-2">
+								<div className="grid flex-1 gap-2">
+									<Label htmlFor="link" className="sr-only">
+										Lien
+									</Label>
+									<Input
+										id="link"
+										value={connectionUrl}
+										readOnly
+										className="h-9"
+									/>
+								</div>
+								<Button size="sm" className="px-3" onClick={copyToClipboard}>
+									<span className="sr-only">Copier</span>
+									{copied ? (
+										<Check className="h-4 w-4" />
+									) : (
+										<Copy className="h-4 w-4" />
+									)}
+								</Button>
+							</div>
+							<Button variant="ghost" size="sm" onClick={handleGenerateCode} className="text-xs">
+								Régénérer un nouveau code
+							</Button>
+						</>
+					) : (
+						<div className="flex flex-col items-center justify-center py-8 text-center">
+							<Clock className="h-12 w-12 text-muted-foreground mb-4" />
+							<p className="text-muted-foreground mb-4">
+								Aucun code d'accès n'a encore été généré pour ce juge.
+							</p>
+							<Button onClick={handleGenerateCode}>
+								Générer un lien d'accès
+							</Button>
+						</div>
+					)}
+				</div>
+				<DialogFooter className="sm:justify-start">
+					<DialogClose asChild>
+						<Button type="button" variant="secondary">
+							Fermer
+						</Button>
+					</DialogClose>
+				</DialogFooter>
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+import { Input } from "~/components/ui/input";
+
 function AssignJudgesView({
 	competitionId,
 	userId,
@@ -230,7 +348,7 @@ function AssignJudgesView({
 					hidden: {},
 					visible: { transition: { staggerChildren: 0.1 } },
 				}}
-				className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+				className="grid md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5"
 			>
 				{judgesWithLiveStatus === undefined ? (
 					<p>Chargement des juges assignés...</p>
@@ -258,14 +376,18 @@ function AssignJudgesView({
 								</CardHeader>
 								<CardContent className="space-y-4">
 									<div className="flex items-center justify-between">
-										<span className="text-base text-foreground dark:text-foreground">Email :</span>
+										<span className="text-base text-foreground dark:text-foreground">
+											Email :
+										</span>
 										<Badge variant="secondary" className="text-base px-4 py-2">
 											{judge.email}
 										</Badge>
 									</div>
 
 									<div className="flex items-center justify-between">
-										<span className="text-base text-foreground dark:text-foreground">Statut :</span>
+										<span className="text-base text-foreground dark:text-foreground">
+											Statut :
+										</span>
 										<div className="flex items-center space-x-3">
 											{judge.active ? (
 												<CheckCircle className="w-6 h-6 text-green-500" />
@@ -279,12 +401,24 @@ function AssignJudgesView({
 									</div>
 
 									<div className="flex items-center justify-between">
-										<span className="text-base text-foreground dark:text-foreground">Connexion :</span>
+										<span className="text-base text-foreground dark:text-foreground">
+											Connexion :
+										</span>
 										<Badge
 											className={`text-base px-4 py-2 ${judge.connected ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
 										>
 											{judge.connected ? "En ligne" : "Hors ligne"}
 										</Badge>
+									</div>
+
+									<div className="pt-2">
+										<ConnectionLinkDialog
+											judgeId={judge._id}
+											judgeEmail={judge.email}
+											judgeName={judge.name ?? "Juge"}
+											initialAccessCode={judge.accessCode}
+											competitionId={competitionId}
+										/>
 									</div>
 								</CardContent>
 							</Card>

@@ -182,6 +182,16 @@ export const getUserByEmail = adapterQuery({
 	},
 });
 
+export const getUserByAccessCode = adapterQuery({
+	args: { accessCode: v.string() },
+	handler: async (ctx, { accessCode }) => {
+		return await ctx.db
+			.query("users")
+			.withIndex("accessCode", (q) => q.eq("accessCode", accessCode))
+			.unique();
+	},
+});
+
 export const linkAccount = adapterMutation({
 	args: { account: v.object(accountSchema) },
 	handler: async (ctx, { account }) => {
