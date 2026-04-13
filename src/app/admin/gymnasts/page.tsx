@@ -1,11 +1,12 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
-import { Plus, Search, User, Trash2, Edit } from "lucide-react";
+import type { Id } from "convex/_generated/dataModel";
+import { useMutation, useQuery } from "convex/react";
+import { Edit, Plus, Search, Trash2, User } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import {
 	Dialog,
@@ -16,6 +17,8 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -23,23 +26,28 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "~/components/ui/select";
-import { Label } from "~/components/ui/label";
-import { toast } from "sonner";
-import type { Id } from "convex/_generated/dataModel";
 
 export default function GymnastsPage() {
 	const gymnasts = useQuery(api.gymnast.listGymnasts);
 	const categories = useQuery(api.category.listCategory);
 	const clubs = useQuery(api.gymnast.listClubs);
-	
+
 	const createGymnast = useMutation(api.gymnast.createGymnast);
 	const updateGymnast = useMutation(api.gymnast.updateGymnast);
 	const deleteGymnast = useMutation(api.gymnast.deleteGymnast);
-	
+
 	const [searchTerm, setSearchTerm] = useState("");
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
-	const [editingGymnast, setEditingGymnast] = useState<any>(null);
-	
+	const [editingGymnast, setEditingGymnast] = useState<{
+		_id: Id<"gymnast">;
+		firstName: string;
+		lastName: string;
+		birthYear: string;
+		gender: string;
+		clubId: Id<"club">;
+		categoryId: Id<"category">;
+	} | null>(null);
+
 	const [formData, setFormData] = useState({
 		firstName: "",
 		lastName: "",
@@ -69,7 +77,15 @@ export default function GymnastsPage() {
 		setIsDialogOpen(true);
 	};
 
-	const handleOpenEdit = (gymnast: any) => {
+	const handleOpenEdit = (gymnast: {
+		_id: Id<"gymnast">;
+		firstName: string;
+		lastName: string;
+		birthYear: string;
+		gender: string;
+		clubId: Id<"club">;
+		categoryId: Id<"category">;
+	}) => {
 		setEditingGymnast(gymnast);
 		setFormData({
 			firstName: gymnast.firstName,
@@ -83,7 +99,12 @@ export default function GymnastsPage() {
 	};
 
 	const handleSubmit = async () => {
-		if (!formData.firstName || !formData.lastName || !formData.clubId || !formData.categoryId) {
+		if (
+			!formData.firstName ||
+			!formData.lastName ||
+			!formData.clubId ||
+			!formData.categoryId
+		) {
 			toast.error("Veuillez remplir tous les champs obligatoires.");
 			return;
 		}
@@ -122,9 +143,11 @@ export default function GymnastsPage() {
 			<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
 				<div>
 					<h1 className="text-3xl font-bold tracking-tight">Gymnastes</h1>
-					<p className="text-muted-foreground">Gérez la base de données des gymnastes.</p>
+					<p className="text-muted-foreground">
+						Gérez la base de données des gymnastes.
+					</p>
 				</div>
-				
+
 				<Button onClick={handleOpenCreate}>
 					<Plus className="mr-2 h-4 w-4" /> Ajouter un gymnaste
 				</Button>
@@ -157,12 +180,29 @@ export default function GymnastsPage() {
 							</thead>
 							<tbody className="divide-y divide-border">
 								{gymnasts === undefined ? (
-									<tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Chargement...</td></tr>
+									<tr>
+										<td
+											colSpan={6}
+											className="px-4 py-8 text-center text-muted-foreground"
+										>
+											Chargement...
+										</td>
+									</tr>
 								) : filteredGymnasts?.length === 0 ? (
-									<tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Aucun gymnaste trouvé.</td></tr>
+									<tr>
+										<td
+											colSpan={6}
+											className="px-4 py-8 text-center text-muted-foreground"
+										>
+											Aucun gymnaste trouvé.
+										</td>
+									</tr>
 								) : (
 									filteredGymnasts?.map((g) => (
-										<tr key={g._id} className="hover:bg-muted/30 transition-colors">
+										<tr
+											key={g._id}
+											className="hover:bg-muted/30 transition-colors"
+										>
 											<td className="px-4 py-3 font-bold">{g.lastName}</td>
 											<td className="px-4 py-3">{g.firstName}</td>
 											<td className="px-4 py-3">{g.birthYear}</td>
@@ -173,10 +213,19 @@ export default function GymnastsPage() {
 												</span>
 											</td>
 											<td className="px-4 py-3 text-right space-x-2">
-												<Button variant="ghost" size="icon" onClick={() => handleOpenEdit(g)}>
+												<Button
+													variant="ghost"
+													size="icon"
+													onClick={() => handleOpenEdit(g)}
+												>
 													<Edit className="h-4 w-4" />
 												</Button>
-												<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(g._id)}>
+												<Button
+													variant="ghost"
+													size="icon"
+													className="text-destructive hover:text-destructive hover:bg-destructive/10"
+													onClick={() => handleDelete(g._id)}
+												>
 													<Trash2 className="h-4 w-4" />
 												</Button>
 											</td>
@@ -192,7 +241,9 @@ export default function GymnastsPage() {
 			<Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
 				<DialogContent className="sm:max-w-[500px]">
 					<DialogHeader>
-						<DialogTitle>{editingGymnast ? "Modifier le gymnaste" : "Ajouter un gymnaste"}</DialogTitle>
+						<DialogTitle>
+							{editingGymnast ? "Modifier le gymnaste" : "Ajouter un gymnaste"}
+						</DialogTitle>
 						<DialogDescription>
 							Remplissez les informations ci-dessous.
 						</DialogDescription>
@@ -204,7 +255,9 @@ export default function GymnastsPage() {
 								<Input
 									id="firstName"
 									value={formData.firstName}
-									onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+									onChange={(e) =>
+										setFormData({ ...formData, firstName: e.target.value })
+									}
 								/>
 							</div>
 							<div className="grid gap-2">
@@ -212,7 +265,9 @@ export default function GymnastsPage() {
 								<Input
 									id="lastName"
 									value={formData.lastName}
-									onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+									onChange={(e) =>
+										setFormData({ ...formData, lastName: e.target.value })
+									}
 								/>
 							</div>
 						</div>
@@ -223,13 +278,15 @@ export default function GymnastsPage() {
 									id="birthYear"
 									type="number"
 									value={formData.birthYear}
-									onChange={(e) => setFormData({ ...formData, birthYear: e.target.value })}
+									onChange={(e) =>
+										setFormData({ ...formData, birthYear: e.target.value })
+									}
 								/>
 							</div>
 							<div className="grid gap-2">
 								<Label htmlFor="gender">Genre</Label>
-								<Select 
-									value={formData.gender} 
+								<Select
+									value={formData.gender}
 									onValueChange={(v) => setFormData({ ...formData, gender: v })}
 								>
 									<SelectTrigger id="gender">
@@ -244,40 +301,52 @@ export default function GymnastsPage() {
 						</div>
 						<div className="grid gap-2">
 							<Label htmlFor="club">Club</Label>
-							<Select 
-								value={formData.clubId} 
-								onValueChange={(v) => setFormData({ ...formData, clubId: v as Id<"club"> })}
+							<Select
+								value={formData.clubId}
+								onValueChange={(v) =>
+									setFormData({ ...formData, clubId: v as Id<"club"> })
+								}
 							>
 								<SelectTrigger id="club">
 									<SelectValue placeholder="Sélectionnez un club" />
 								</SelectTrigger>
 								<SelectContent>
 									{clubs?.map((c) => (
-										<SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
+										<SelectItem key={c._id} value={c._id}>
+											{c.name}
+										</SelectItem>
 									))}
 								</SelectContent>
 							</Select>
 						</div>
 						<div className="grid gap-2">
 							<Label htmlFor="category">Catégorie</Label>
-							<Select 
-								value={formData.categoryId} 
-								onValueChange={(v) => setFormData({ ...formData, categoryId: v as Id<"category"> })}
+							<Select
+								value={formData.categoryId}
+								onValueChange={(v) =>
+									setFormData({ ...formData, categoryId: v as Id<"category"> })
+								}
 							>
 								<SelectTrigger id="category">
 									<SelectValue placeholder="Sélectionnez une catégorie" />
 								</SelectTrigger>
 								<SelectContent>
 									{categories?.map((c) => (
-										<SelectItem key={c._id} value={c._id}>{c.name} ({c.sex})</SelectItem>
+										<SelectItem key={c._id} value={c._id}>
+											{c.name} ({c.sex})
+										</SelectItem>
 									))}
 								</SelectContent>
 							</Select>
 						</div>
 					</div>
 					<DialogFooter>
-						<Button variant="outline" onClick={() => setIsDialogOpen(false)}>Annuler</Button>
-						<Button onClick={handleSubmit}>{editingGymnast ? "Enregistrer" : "Créer"}</Button>
+						<Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+							Annuler
+						</Button>
+						<Button onClick={handleSubmit}>
+							{editingGymnast ? "Enregistrer" : "Créer"}
+						</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

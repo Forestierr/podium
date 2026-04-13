@@ -88,7 +88,10 @@ export const updateCompetition = mutation({
 		await ctx.db.patch(id, data);
 
 		// If dates have changed, sync judge access and turnus dates
-		if (oldComp?.endDate !== data.endDate || oldComp?.startDate !== data.startDate) {
+		if (
+			oldComp?.endDate !== data.endDate ||
+			oldComp?.startDate !== data.startDate
+		) {
 			const endDate = new Date(`${data.endDate}T00:00:00Z`);
 			endDate.setUTCDate(endDate.getUTCDate() + 1);
 			endDate.setUTCHours(23, 59, 59, 999);
@@ -111,7 +114,9 @@ export const updateCompetition = mutation({
 			// 2. Synchronize Turnus dates
 			// If the competition's start date moved, we should shift the turnus dates accordingly
 			if (oldComp?.startDate !== data.startDate) {
-				const oldStartDate = new Date(`${oldComp?.startDate}T00:00:00Z`).getTime();
+				const oldStartDate = new Date(
+					`${oldComp?.startDate}T00:00:00Z`,
+				).getTime();
 				const newStartDate = new Date(`${data.startDate}T00:00:00Z`).getTime();
 				const timeShift = newStartDate - oldStartDate;
 
@@ -122,7 +127,10 @@ export const updateCompetition = mutation({
 
 				for (const turnus of turnuses) {
 					// We only shift if they have valid numbers
-					if (typeof turnus.startTime === "number" && typeof turnus.endTime === "number") {
+					if (
+						typeof turnus.startTime === "number" &&
+						typeof turnus.endTime === "number"
+					) {
 						await ctx.db.patch(turnus._id, {
 							startTime: turnus.startTime + timeShift,
 							endTime: turnus.endTime + timeShift,

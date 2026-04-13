@@ -21,7 +21,7 @@ interface GymnastWithScore {
 	firstName: string;
 	lastName: string;
 	scores: Array<{
-		_id: string;
+		_id: Id<"score">;
 		apparatus: string;
 		score1: number;
 		score2: number;
@@ -29,7 +29,12 @@ interface GymnastWithScore {
 	}>;
 }
 
-function ResultStatus({ result, editable }: any) {
+interface ResultStatusProps {
+	result: GymnastWithScore;
+	editable: boolean;
+}
+
+function ResultStatus({ result, editable }: ResultStatusProps) {
 	const [selectedGymnast, setSelectedGymnast] =
 		useState<GymnastWithScore | null>(null);
 

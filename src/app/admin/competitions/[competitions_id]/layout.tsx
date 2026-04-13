@@ -1,18 +1,18 @@
 "use client";
 
-import { usePathname, useRouter, useParams } from "next/navigation";
-import React from "react";
 import { motion } from "framer-motion";
 import {
 	CalendarCheck,
-	Trophy,
+	ChevronLeft,
 	Medal,
+	Settings,
+	Trophy,
 	UserCheck,
 	Users,
-	Settings,
-	ChevronLeft
 } from "lucide-react";
 import Link from "next/link";
+import { useParams, usePathname, useRouter } from "next/navigation";
+import type React from "react";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
@@ -78,7 +78,7 @@ export default function AdminCompetitionLayout({
 						</Link>
 					</Button>
 				</div>
-				
+
 				<div className="border-b border-border">
 					<nav className="flex space-x-1 overflow-x-auto pb-px">
 						{menuItems.map((item) => {
@@ -91,7 +91,7 @@ export default function AdminCompetitionLayout({
 										"flex items-center px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
 										isActive
 											? "border-primary text-primary"
-											: "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+											: "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
 									)}
 								>
 									<item.icon className="w-4 h-4 mr-2" />

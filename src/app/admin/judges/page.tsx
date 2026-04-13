@@ -4,9 +4,9 @@ import { api } from "convex/_generated/api";
 import type { Doc } from "convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { Mail, Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { QRCodeSVG } from "qrcode.react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -52,7 +52,7 @@ export default function JudgesPage() {
 	const [editingJudge, setEditingJudge] = useState<Doc<"users"> | null>(null);
 
 	const filteredJudges = judges?.filter(
-		(judge) =>
+		(judge: Doc<"users">) =>
 			judge.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
 			judge.email.toLowerCase().includes(searchTerm.toLowerCase()),
 	);
@@ -251,7 +251,7 @@ export default function JudgesPage() {
 							</p>
 						) : (
 							<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-								{filteredJudges?.map((judge) => (
+								{filteredJudges?.map((judge: Doc<"users">) => (
 									<Card
 										key={judge._id}
 										className="overflow-hidden border-border bg-card/50"

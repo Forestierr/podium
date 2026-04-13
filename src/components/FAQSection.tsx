@@ -44,7 +44,10 @@ export function FAQSection() {
 	};
 
 	return (
-		<section id="faq" className="py-20 bg-gradient-to-b from-white to-gray-50 dark:from-slate-950 dark:to-slate-900">
+		<section
+			id="faq"
+			className="py-20 bg-gradient-to-b from-white to-gray-50 dark:from-slate-950 dark:to-slate-900"
+		>
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 				{/* Header */}
 				<div className="text-center mb-16">
@@ -112,7 +115,9 @@ export function FAQSection() {
 
 				{/* CTA */}
 				<div className="text-center mt-12">
-					<p className="text-gray-600 dark:text-gray-400 mb-4">Vous avez d'autres questions ?</p>
+					<p className="text-gray-600 dark:text-gray-400 mb-4">
+						Vous avez d'autres questions ?
+					</p>
 					<button
 						type="button"
 						onClick={() => {

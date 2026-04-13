@@ -1,24 +1,31 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { 
-	Eye, 
-	Scale, 
-	Settings, 
-	UserCheck, 
-	Users, 
-	Calendar, 
-	MapPin,
+import {
+	Calendar,
 	CalendarCheck,
-	Trophy
+	Eye,
+	MapPin,
+	Scale,
+	Settings,
+	Trophy,
+	UserCheck,
+	Users,
 } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "~/components/ui/card";
-import { Button } from "~/components/ui/button";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
+import { Button } from "~/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 
 export default function CompetitionDashboardPage() {
 	const router = useRouter();
@@ -30,11 +37,19 @@ export default function CompetitionDashboardPage() {
 	});
 
 	if (competition === undefined) {
-		return <div className="text-center py-12 text-muted-foreground italic">Chargement...</div>;
+		return (
+			<div className="text-center py-12 text-muted-foreground italic">
+				Chargement...
+			</div>
+		);
 	}
 
 	if (!competition) {
-		return <div className="text-center py-12 text-destructive font-bold">Compétition introuvable.</div>;
+		return (
+			<div className="text-center py-12 text-destructive font-bold">
+				Compétition introuvable.
+			</div>
+		);
 	}
 
 	const sections = [
@@ -45,7 +60,7 @@ export default function CompetitionDashboardPage() {
 			description: "Gérer les participants et les clubs.",
 			href: `/admin/competitions/${competitionId}/athletes`,
 			color: "text-blue-600",
-			bg: "bg-blue-100 dark:bg-blue-900/20"
+			bg: "bg-blue-100 dark:bg-blue-900/20",
 		},
 		{
 			id: "judges",
@@ -54,7 +69,7 @@ export default function CompetitionDashboardPage() {
 			description: "Assigner les juges aux agrès.",
 			href: `/admin/competitions/${competitionId}/assign-judges`,
 			color: "text-purple-600",
-			bg: "bg-purple-100 dark:bg-purple-900/20"
+			bg: "bg-purple-100 dark:bg-purple-900/20",
 		},
 		{
 			id: "results",
@@ -63,7 +78,7 @@ export default function CompetitionDashboardPage() {
 			description: "Consulter et valider les scores.",
 			href: `/admin/competitions/${competitionId}/results`,
 			color: "text-emerald-600",
-			bg: "bg-emerald-100 dark:bg-emerald-900/20"
+			bg: "bg-emerald-100 dark:bg-emerald-900/20",
 		},
 		{
 			id: "schedule",
@@ -72,7 +87,7 @@ export default function CompetitionDashboardPage() {
 			description: "Gérer le planning et les passages.",
 			href: `/admin/competitions/${competitionId}/schedule`,
 			color: "text-orange-600",
-			bg: "bg-orange-100 dark:bg-orange-900/20"
+			bg: "bg-orange-100 dark:bg-orange-900/20",
 		},
 	];
 
@@ -82,10 +97,13 @@ export default function CompetitionDashboardPage() {
 				<CardHeader className="bg-primary/5 border-b border-border">
 					<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
 						<div className="space-y-1">
-							<CardTitle className="text-2xl font-bold">{competition.name}</CardTitle>
+							<CardTitle className="text-2xl font-bold">
+								{competition.name}
+							</CardTitle>
 							<div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-2">
 								<div className="flex items-center">
-									<Calendar className="mr-1 h-4 w-4" /> {new Date(competition.startDate).toLocaleDateString("fr-FR")}
+									<Calendar className="mr-1 h-4 w-4" />{" "}
+									{new Date(competition.startDate).toLocaleDateString("fr-FR")}
 								</div>
 								<div className="flex items-center">
 									<MapPin className="mr-1 h-4 w-4" /> {competition.location}
@@ -106,18 +124,28 @@ export default function CompetitionDashboardPage() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 				{sections.map((section) => (
-					<Card key={section.id} className="hover:border-primary/50 transition-all flex flex-col h-full">
+					<Card
+						key={section.id}
+						className="hover:border-primary/50 transition-all flex flex-col h-full"
+					>
 						<CardHeader>
-							<div className={`${section.bg} w-12 h-12 rounded-xl flex items-center justify-center mb-4`}>
+							<div
+								className={`${section.bg} w-12 h-12 rounded-xl flex items-center justify-center mb-4`}
+							>
 								<section.icon className={`h-6 w-6 ${section.color}`} />
 							</div>
 							<CardTitle>{section.label}</CardTitle>
 							<CardDescription>{section.description}</CardDescription>
 						</CardHeader>
 						<CardFooter className="mt-auto">
-							<Button variant="ghost" className="w-full justify-between group" asChild>
+							<Button
+								variant="ghost"
+								className="w-full justify-between group"
+								asChild
+							>
 								<Link href={section.href}>
-									Accéder <Eye className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+									Accéder{" "}
+									<Eye className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
 								</Link>
 							</Button>
 						</CardFooter>

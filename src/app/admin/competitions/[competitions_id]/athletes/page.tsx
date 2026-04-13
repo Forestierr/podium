@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "convex/_generated/api";
-import type { Id } from "convex/_generated/dataModel";
+import type { Doc, Id } from "convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { Plus, Search, Trash2, UserCircle, UserPlus } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -60,7 +60,7 @@ export default function AdminGymnastsPage() {
 	});
 
 	const filteredGymnasts = competitionGymnasts?.filter(
-		(g) =>
+		(g: { firstName: string; lastName: string; club: string }) =>
 			g.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
 			g.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
 			g.club.toLowerCase().includes(searchTerm.toLowerCase()),
@@ -128,7 +128,10 @@ export default function AdminGymnastsPage() {
 
 	// Filter out gymnasts already in competition for the "Add Existing" dropdown
 	const availableGymnasts = allGymnasts?.filter(
-		(g) => !competitionGymnasts?.some((cg) => cg._id === g._id),
+		(g: { _id: Id<"gymnast"> }) =>
+			!competitionGymnasts?.some(
+				(cg: { _id: Id<"gymnast"> }) => cg._id === g._id,
+			),
 	);
 
 	return (
@@ -197,38 +200,47 @@ export default function AdminGymnastsPage() {
 										</td>
 									</tr>
 								) : (
-									filteredGymnasts?.map((g) => (
-										<tr
-											key={g._id}
-											className="hover:bg-muted/30 transition-colors"
-										>
-											<td className="px-4 py-3 flex items-center">
-												<div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mr-3">
-													<UserCircle className="h-4 w-4 text-primary" />
-												</div>
-												<span className="font-bold">
-													{g.lastName} {g.firstName}
-												</span>
-											</td>
-											<td className="px-4 py-3">{g.birthYear}</td>
-											<td className="px-4 py-3">{g.club}</td>
-											<td className="px-4 py-3">
-												<span className="bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-xs">
-													{g.category}
-												</span>
-											</td>
-											<td className="px-4 py-3 text-right">
-												<Button
-													variant="ghost"
-													size="icon"
-													className="text-destructive hover:bg-destructive/10"
-													onClick={() => handleRemove(g._id)}
-												>
-													<Trash2 className="h-4 w-4" />
-												</Button>
-											</td>
-										</tr>
-									))
+									filteredGymnasts?.map(
+										(g: {
+											_id: Id<"gymnast">;
+											lastName: string;
+											firstName: string;
+											birthYear: string;
+											club: string;
+											category: string;
+										}) => (
+											<tr
+												key={g._id}
+												className="hover:bg-muted/30 transition-colors"
+											>
+												<td className="px-4 py-3 flex items-center">
+													<div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+														<UserCircle className="h-4 w-4 text-primary" />
+													</div>
+													<span className="font-bold">
+														{g.lastName} {g.firstName}
+													</span>
+												</td>
+												<td className="px-4 py-3">{g.birthYear}</td>
+												<td className="px-4 py-3">{g.club}</td>
+												<td className="px-4 py-3">
+													<span className="bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-xs">
+														{g.category}
+													</span>
+												</td>
+												<td className="px-4 py-3 text-right">
+													<Button
+														variant="ghost"
+														size="icon"
+														className="text-destructive hover:bg-destructive/10"
+														onClick={() => handleRemove(g._id)}
+													>
+														<Trash2 className="h-4 w-4" />
+													</Button>
+												</td>
+											</tr>
+										),
+									)
 								)}
 							</tbody>
 						</table>
@@ -255,11 +267,18 @@ export default function AdminGymnastsPage() {
 								<SelectValue placeholder="Sélectionnez un gymnaste" />
 							</SelectTrigger>
 							<SelectContent>
-								{availableGymnasts?.map((g) => (
-									<SelectItem key={g._id} value={g._id}>
-										{g.lastName} {g.firstName} ({g.clubName})
-									</SelectItem>
-								))}
+								{availableGymnasts?.map(
+									(g: {
+										_id: Id<"gymnast">;
+										lastName: string;
+										firstName: string;
+										clubName: string;
+									}) => (
+										<SelectItem key={g._id} value={g._id}>
+											{g.lastName} {g.firstName} ({g.clubName})
+										</SelectItem>
+									),
+								)}
 							</SelectContent>
 						</Select>
 					</div>
@@ -363,7 +382,7 @@ export default function AdminGymnastsPage() {
 									<SelectValue placeholder="Sélectionnez un club" />
 								</SelectTrigger>
 								<SelectContent>
-									{clubs?.map((c) => (
+									{clubs?.map((c: Doc<"club">) => (
 										<SelectItem key={c._id} value={c._id}>
 											{c.name}
 										</SelectItem>
@@ -386,7 +405,7 @@ export default function AdminGymnastsPage() {
 									<SelectValue placeholder="Sélectionnez une catégorie" />
 								</SelectTrigger>
 								<SelectContent>
-									{categories?.map((c) => (
+									{categories?.map((c: Doc<"category">) => (
 										<SelectItem key={c._id} value={c._id}>
 											{c.name} ({c.sex})
 										</SelectItem>

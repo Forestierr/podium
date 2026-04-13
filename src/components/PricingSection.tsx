@@ -125,7 +125,9 @@ export function PricingSection() {
 										{plan.features.map((feature, featureIndex) => (
 											<li key={feature} className="flex items-center">
 												<Check className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
-												<span className="text-gray-700 dark:text-gray-300">{feature}</span>
+												<span className="text-gray-700 dark:text-gray-300">
+													{feature}
+												</span>
 											</li>
 										))}
 									</ul>

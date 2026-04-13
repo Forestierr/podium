@@ -1,12 +1,12 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, useRef } from "react";
-import { Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import { useMutation, useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
+import { useMutation, useQuery } from "convex/react";
 
 export default function JudgeLoginPage() {
 	const params = useParams();

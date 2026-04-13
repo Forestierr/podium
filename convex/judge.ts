@@ -216,7 +216,9 @@ export const getCurrentPanelForJudge = query({
 		let currentTurnus: Doc<"turnus"> | null = null;
 
 		for (const turnus of allTurnus) {
-			const isTimeActive = bypass || (currentTime >= turnus.startTime && currentTime <= turnus.endTime);
+			const isTimeActive =
+				bypass ||
+				(currentTime >= turnus.startTime && currentTime <= turnus.endTime);
 
 			if (isTimeActive) {
 				for (const panelId of turnus.judgePanelsId) {
@@ -451,9 +453,10 @@ export const generateJudgeAccessCode = mutation({
 		let expiration = args.expiresAt;
 
 		if (args.competitionId) {
+			const compId = args.competitionId;
 			// If expiresAt not provided, fetch it from competition
 			if (!expiration) {
-				const competition = await ctx.db.get(args.competitionId);
+				const competition = await ctx.db.get(compId);
 				if (competition) {
 					const endDate = new Date(`${competition.endDate}T00:00:00Z`);
 					endDate.setUTCDate(endDate.getUTCDate() + 1);
@@ -465,7 +468,7 @@ export const generateJudgeAccessCode = mutation({
 			const existing = await ctx.db
 				.query("judgeCompetitionAccess")
 				.withIndex("by_judge_competition", (q) =>
-					q.eq("judgeId", args.judgeId).eq("competitionId", args.competitionId!),
+					q.eq("judgeId", args.judgeId).eq("competitionId", compId),
 				)
 				.first();
 
@@ -477,7 +480,7 @@ export const generateJudgeAccessCode = mutation({
 			} else {
 				await ctx.db.insert("judgeCompetitionAccess", {
 					judgeId: args.judgeId,
-					competitionId: args.competitionId!,
+					competitionId: compId,
 					code,
 					expiresAt: expiration,
 				});

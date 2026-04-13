@@ -319,7 +319,9 @@ export default function Page({
 	if (!competition) {
 		return <div>Chargement des détails de la compétition...</div>;
 	}
-	const isCompetitionStarted = new Date(competition.startDate) < new Date() && !competition.bypassTimeCheck;
+	const isCompetitionStarted =
+		new Date(competition.startDate) < new Date() &&
+		!competition.bypassTimeCheck;
 
 	return (
 		<div className="container mx-auto py-10">
@@ -399,7 +401,7 @@ export default function Page({
 														</SelectTrigger>
 													</FormControl>
 													<SelectContent>
-														{availableJudges?.map((judge) => (
+														{availableJudges?.map((judge: Doc<"users">) => (
 															<SelectItem key={judge._id} value={judge._id}>
 																{judge.name || judge.email}{" "}
 																{field.value.includes(judge._id) &&
@@ -413,8 +415,9 @@ export default function Page({
 													{field.value
 														.map(
 															(id) =>
-																availableJudges?.find((j) => j._id === id)
-																	?.name || id,
+																availableJudges?.find(
+																	(j: Doc<"users">) => j._id === id,
+																)?.name || id,
 														)
 														.join(", ")}
 												</div>
@@ -495,7 +498,7 @@ export default function Page({
 														</SelectTrigger>
 													</FormControl>
 													<SelectContent>
-														{turnusList?.map((turnus) => (
+														{turnusList?.map((turnus: Doc<"turnus">) => (
 															<SelectItem key={turnus._id} value={turnus._id}>
 																{turnus.date}{" "}
 																{formatMillisToHHMM(turnus.startTime)} -{" "}
@@ -533,26 +536,33 @@ export default function Page({
 														</SelectTrigger>
 													</FormControl>
 													<SelectContent>
-														{availableGymnasts?.map((gymnast) => (
-															<SelectItem key={gymnast._id} value={gymnast._id}>
-																{gymnast.firstName} {gymnast.lastName}{" "}
-																{field.value.includes(gymnast._id) &&
-																	"(Selected)"}
-															</SelectItem>
-														))}
+														{availableGymnasts?.map(
+															(gymnast: Doc<"gymnast">) => (
+																<SelectItem
+																	key={gymnast._id}
+																	value={gymnast._id}
+																>
+																	{gymnast.firstName} {gymnast.lastName}{" "}
+																	{field.value.includes(gymnast._id) &&
+																		"(Selected)"}
+																</SelectItem>
+															),
+														)}
 													</SelectContent>
 												</Select>
 												<div className="mt-2 text-sm text-foreground dark:text-foreground">
 													Gymnastes sélectionnés:{" "}
 													{field.value
 														.map(
-															(id) =>
+															(id: string) =>
 																// biome-ignore lint/style/useTemplate: <explanation>
-																availableGymnasts?.find((g) => g._id === id)
-																	?.firstName +
+																availableGymnasts?.find(
+																	(g: Doc<"gymnast">) => g._id === id,
+																)?.firstName +
 																	" " +
-																	availableGymnasts?.find((g) => g._id === id)
-																		?.lastName || id,
+																	availableGymnasts?.find(
+																		(g: Doc<"gymnast">) => g._id === id,
+																	)?.lastName || id,
 														)
 														.join(", ")}
 												</div>
@@ -691,14 +701,14 @@ export default function Page({
 															</SelectTrigger>
 														</FormControl>
 														<SelectContent>
-															{judgePanels?.map((panel) => (
+															{judgePanels?.map((panel: Doc<"judgePanel">) => (
 																<SelectItem key={panel._id} value={panel._id}>
 																	{panel.apparatus} –{" "}
 																	{panel.judgesId
 																		.map(
-																			(id) =>
+																			(id: string) =>
 																				availableJudges?.find(
-																					(j) => j._id === id,
+																					(j: Doc<"users">) => j._id === id,
 																				)?.name || "Unknown Judge",
 																		)
 																		.join(", ")}
@@ -710,9 +720,10 @@ export default function Page({
 														Panels sélectionnés:{" "}
 														{field.value
 															.map(
-																(id) =>
-																	judgePanels?.find((p) => p._id === id)
-																		?.apparatus || id,
+																(id: string) =>
+																	judgePanels?.find(
+																		(p: Doc<"judgePanel">) => p._id === id,
+																	)?.apparatus || id,
 															)
 															.join(", ")}
 													</div>
@@ -744,15 +755,16 @@ export default function Page({
 							</TableRow>
 						</TableHeader>
 						<TableBody>
-							{judgePanels.map((panel) => (
+							{judgePanels.map((panel: Doc<"judgePanel">) => (
 								<TableRow key={panel._id}>
 									<TableCell>{panel.apparatus}</TableCell>
 									<TableCell>
 										{panel.judgesId
 											.map(
-												(id) =>
-													availableJudges?.find((j) => j._id === id)?.name ||
-													"Unknown Judge",
+												(id: string) =>
+													availableJudges?.find(
+														(j: Doc<"users">) => j._id === id,
+													)?.name || "Unknown Judge",
 											)
 											.join(", ")}
 									</TableCell>
@@ -790,7 +802,7 @@ export default function Page({
 				<h2 className="text-2xl font-semibold mb-4">Horaire Actuel</h2>
 				{turnusList && turnusList.length > 0 ? (
 					<div className="space-y-6">
-						{turnusList.map((turnus) => (
+						{turnusList.map((turnus: any) => (
 							<TurnusCard
 								key={turnus._id}
 								turnus={turnus}

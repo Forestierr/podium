@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import type { Id } from "convex/_generated/dataModel";
 import { Button } from "~/components/ui/button";
 import {
 	Dialog,
@@ -12,11 +13,32 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 
-export function ScoreEditModal({ result, onClose, onSave }: any) {
+interface ScoreItem {
+	_id: Id<"score">;
+	apparatus: string;
+	score1: number;
+	score2: number;
+}
+
+interface ScoreEditModalProps {
+	result: {
+		firstName: string;
+		lastName: string;
+		scores: ScoreItem[];
+	};
+	onClose: () => void;
+	onSave: (scoreId: Id<"score">, score1: number, score2: number) => void;
+}
+
+export function ScoreEditModal({
+	result,
+	onClose,
+	onSave,
+}: ScoreEditModalProps) {
 	const scores = Array.isArray(result?.scores) ? result.scores : [];
 
 	const [editedScores, setEditedScores] = useState(
-		scores.map((score: any) => ({
+		scores.map((score) => ({
 			score1: score.score1,
 			score2: score.score2,
 		})),
@@ -42,12 +64,12 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 						Modifier les scores
 					</DialogTitle>
 					<p className="text-sm text-muted-foreground">
-						{result?.gymnast?.firstName} {result?.gymnast?.lastName}
+						{result.firstName} {result.lastName}
 					</p>
 				</DialogHeader>
 
 				<div className="space-y-4 mt-4">
-					{scores.map((score: any, idx: number) => (
+					{scores.map((score, idx: number) => (
 						<div key={score._id} className="border-b pb-4 mb-4">
 							<p className="font-semibold mb-2">{score.apparatus}</p>
 							<label
@@ -59,7 +81,7 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 							<Input
 								type="number"
 								id={`score1-${score._id}`}
-								value={editedScores[idx].score1}
+								value={editedScores[idx]?.score1 ?? 0}
 								step={0.1}
 								onChange={(e) =>
 									handleScoreChange(idx, "score1", Number(e.target.value))
@@ -75,7 +97,7 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 							<Input
 								type="number"
 								id={`score2-${score._id}`}
-								value={editedScores[idx].score2}
+								value={editedScores[idx]?.score2 ?? 0}
 								step={0.1}
 								onChange={(e) =>
 									handleScoreChange(idx, "score2", Number(e.target.value))
@@ -96,23 +118,12 @@ export function ScoreEditModal({ result, onClose, onSave }: any) {
 					</Button>
 					<Button
 						onClick={() => {
-							scores.forEach(
-								(
-									score: {
-										_id: string;
-										score1: number;
-										score2: number;
-										apparatus: string;
-									},
-									idx: number,
-								) => {
-									onSave(
-										score._id,
-										editedScores[idx].score1,
-										editedScores[idx].score2,
-									);
-								},
-							);
+							scores.forEach((score, idx: number) => {
+								const edited = editedScores[idx];
+								if (edited) {
+									onSave(score._id, edited.score1, edited.score2);
+								}
+							});
 							onClose();
 						}}
 						className="bg-blue-600 hover:bg-blue-700 text-white"

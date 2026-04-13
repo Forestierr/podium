@@ -1,20 +1,27 @@
 "use client";
 
-import { useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
-import { 
-	Trophy, 
-	Users, 
-	UserCircle, 
+import type { Doc } from "convex/_generated/dataModel";
+import { useQuery } from "convex/react";
+import {
+	Activity,
 	ArrowRight,
 	PlusCircle,
-	Activity,
+	Send,
+	Trophy,
+	UserCircle,
 	UserPlus,
-	Send
+	Users,
 } from "lucide-react";
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 
 export default function AdminDashboard() {
 	const competitions = useQuery(api.competitions.listCompetitions);
@@ -22,37 +29,41 @@ export default function AdminDashboard() {
 	const gymnasts = useQuery(api.gymnast.listGymnasts);
 
 	const stats = [
-		{ 
-			name: "Compétitions", 
-			value: competitions?.length ?? "...", 
-			icon: Trophy, 
+		{
+			name: "Compétitions",
+			value: competitions?.length ?? "...",
+			icon: Trophy,
 			color: "text-blue-600",
 			bg: "bg-blue-100 dark:bg-blue-900/20",
-			href: "/admin/competitions"
+			href: "/admin/competitions",
 		},
-		{ 
-			name: "Juges", 
-			value: judges?.length ?? "...", 
-			icon: Users, 
+		{
+			name: "Juges",
+			value: judges?.length ?? "...",
+			icon: Users,
 			color: "text-purple-600",
 			bg: "bg-purple-100 dark:bg-purple-900/20",
-			href: "/admin/judges"
+			href: "/admin/judges",
 		},
-		{ 
-			name: "Gymnastes", 
-			value: gymnasts?.length ?? "...", 
-			icon: UserCircle, 
+		{
+			name: "Gymnastes",
+			value: gymnasts?.length ?? "...",
+			icon: UserCircle,
 			color: "text-emerald-600",
 			bg: "bg-emerald-100 dark:bg-emerald-900/20",
-			href: "/admin/gymnasts"
+			href: "/admin/gymnasts",
 		},
 	];
 
 	return (
 		<div className="space-y-8">
 			<div>
-				<h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
-				<p className="text-muted-foreground">Bienvenue dans l'interface d'administration de Podium.</p>
+				<h1 className="text-3xl font-bold tracking-tight text-foreground">
+					Dashboard
+				</h1>
+				<p className="text-muted-foreground">
+					Bienvenue dans l'interface d'administration de Podium.
+				</p>
 			</div>
 
 			{/* Stats Grid */}
@@ -67,7 +78,11 @@ export default function AdminDashboard() {
 						</CardHeader>
 						<CardContent>
 							<div className="text-2xl font-bold">{stat.value}</div>
-							<Button variant="link" asChild className="p-0 h-auto mt-2 text-xs">
+							<Button
+								variant="link"
+								asChild
+								className="p-0 h-auto mt-2 text-xs"
+							>
 								<Link href={stat.href} className="flex items-center">
 									Gérer <ArrowRight className="ml-1 h-3 w-3" />
 								</Link>
@@ -89,15 +104,26 @@ export default function AdminDashboard() {
 					<CardContent>
 						<div className="space-y-4">
 							{competitions === undefined ? (
-								<p className="text-sm text-muted-foreground text-center py-4">Chargement...</p>
+								<p className="text-sm text-muted-foreground text-center py-4">
+									Chargement...
+								</p>
 							) : competitions.length === 0 ? (
-								<p className="text-sm text-muted-foreground text-center py-4">Aucune compétition.</p>
+								<p className="text-sm text-muted-foreground text-center py-4">
+									Aucune compétition.
+								</p>
 							) : (
-								competitions.slice(0, 5).map((comp) => (
-									<div key={comp._id} className="flex items-center justify-between border-b border-border pb-2 last:border-0 last:pb-0">
+								competitions.slice(0, 5).map((comp: Doc<"competition">) => (
+									<div
+										key={comp._id}
+										className="flex items-center justify-between border-b border-border pb-2 last:border-0 last:pb-0"
+									>
 										<div className="space-y-1">
-											<p className="text-sm font-medium leading-none">{comp.name}</p>
-											<p className="text-xs text-muted-foreground">{comp.location} • {comp.startDate}</p>
+											<p className="text-sm font-medium leading-none">
+												{comp.name}
+											</p>
+											<p className="text-xs text-muted-foreground">
+												{comp.location} • {comp.startDate}
+											</p>
 										</div>
 										<Button variant="ghost" size="sm" asChild>
 											<Link href={`/admin/competitions/${comp._id}`}>Voir</Link>
@@ -107,7 +133,9 @@ export default function AdminDashboard() {
 							)}
 						</div>
 						<Button className="w-full mt-6" variant="outline" asChild>
-							<Link href="/admin/competitions">Voir toutes les compétitions</Link>
+							<Link href="/admin/competitions">
+								Voir toutes les compétitions
+							</Link>
 						</Button>
 					</CardContent>
 				</Card>
@@ -116,9 +144,7 @@ export default function AdminDashboard() {
 				<Card className="col-span-4 md:col-span-4 lg:col-span-3">
 					<CardHeader>
 						<CardTitle>Actions rapides</CardTitle>
-						<CardDescription>
-							Gérer les ressources courantes.
-						</CardDescription>
+						<CardDescription>Gérer les ressources courantes.</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-2">
 						<Button className="w-full justify-start" variant="outline" asChild>

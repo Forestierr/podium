@@ -54,7 +54,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 			</h2>
 			<hr />
 
-			{schedule.map((turnus) => (
+			{schedule.map((turnus: any) => (
 				<div key={turnus._id} className="mb-10">
 					<h2 className="text-xl font-semibold mb-4">
 						Tournus –{" "}
@@ -78,56 +78,79 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								</tr>
 							</thead>
 							<tbody>
-								{turnus.groups.map((group) => {
-									const gymnasts = group.gymnastsId
-										.map((id) => turnus.gymnasts.find((g) => g._id === id))
-										.filter((g) => g !== undefined);
-									return (
-										<tr key={group._id} className="odd:bg-muted">
-											<td className="px-3 py-2 border text-center">
-												{new Date(turnus.startTime).toLocaleTimeString(
-													"fr-CH",
-													{
-														hour: "2-digit",
-														minute: "2-digit",
-													},
-												)}
-											</td>
-											<td className="px-3 py-2 border text-center">
-												{group.apparatusCurrent}
-											</td>
-											<td className="px-3 py-2 border">
-												<ul>
-													{gymnasts.map((g) => (
-														<li key={g?._id}>
-															{g?.firstName} {g?.lastName} ({g?.birthYear})
-														</li>
-													))}
-												</ul>
-											</td>
-											<td className="px-3 py-2 border">
-												<ul>
-													{gymnasts.map((g) => (
-														// @ts-ignore - category is added in the query
-														<li key={g?._id}>{g?.category || "?"}</li>
-													))}
-												</ul>
-											</td>
-											<td className="px-3 py-2 border">
-												<ul>
-													{gymnasts.map((g) => {
-														const club = turnus.societies.find(
-															(s) => s._id === g?.clubId,
-														);
-														return (
-															<li key={g?._id}>{club ? club.name : "?"}</li>
-														);
-													})}
-												</ul>
-											</td>
-										</tr>
-									);
-								})}
+								{turnus.groups.map(
+									(group: {
+										_id: Id<"group">;
+										gymnastsId: string[];
+										apparatusCurrent: string;
+									}) => {
+										const gymnasts = group.gymnastsId
+											.map((id: string) =>
+												turnus.gymnasts.find(
+													(g: { _id: string }) => g._id === id,
+												),
+											)
+											.filter(
+												(g: { _id: string } | undefined) => g !== undefined,
+											);
+										return (
+											<tr key={group._id} className="odd:bg-muted">
+												<td className="px-3 py-2 border text-center">
+													{new Date(turnus.startTime).toLocaleTimeString(
+														"fr-CH",
+														{
+															hour: "2-digit",
+															minute: "2-digit",
+														},
+													)}
+												</td>
+												<td className="px-3 py-2 border text-center">
+													{group.apparatusCurrent}
+												</td>
+												<td className="px-3 py-2 border">
+													<ul>
+														{gymnasts.map(
+															(g: {
+																_id: string;
+																firstName: string;
+																lastName: string;
+																birthYear: string;
+															}) => (
+																<li key={g._id}>
+																	{g.firstName} {g.lastName} ({g.birthYear})
+																</li>
+															),
+														)}
+													</ul>
+												</td>
+												<td className="px-3 py-2 border">
+													<ul>
+														{gymnasts.map(
+															(g: { _id: string; category?: string }) => (
+																// @ts-ignore - category is added in the query
+																<li key={g._id}>{g.category || "?"}</li>
+															),
+														)}
+													</ul>
+												</td>
+												<td className="px-3 py-2 border">
+													<ul>
+														{gymnasts.map(
+															(g: { _id: string; clubId: string }) => {
+																const club = turnus.societies.find(
+																	(s: { _id: string }) => s._id === g.clubId,
+																);
+																return (
+																	<li key={g._id}>{club ? club.name : "?"}</li>
+																);
+															},
+														)}
+													</ul>
+												</td>
+											</tr>
+										);
+									},
+								)}
 							</tbody>
 						</table>
 					</div>

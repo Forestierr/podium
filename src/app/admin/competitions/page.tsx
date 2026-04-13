@@ -1,14 +1,21 @@
 "use client";
 
 import { api } from "convex/_generated/api";
+import type { Doc, Id } from "convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { Plus, MapPin, Calendar, Edit, Trash2, Trophy } from "lucide-react";
+import { Calendar, Edit, MapPin, Plus, Trash2, Trophy } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 
 export default function AdminCompetitionsPage() {
 	const router = useRouter();
@@ -22,14 +29,17 @@ export default function AdminCompetitionsPage() {
 	const handleCreateCompetition = () => {
 		router.push("/admin/competitions/new/");
 	};
-
-	const handleDeleteCompetition = async (e: React.MouseEvent, id: any) => {
+	const handleDeleteCompetition = async (
+		e: React.MouseEvent,
+		id: Id<"competition">,
+	) => {
 		e.stopPropagation();
 		if (confirm("Êtes-vous sûr de vouloir supprimer cette compétition ?")) {
 			try {
 				await deleteCompetition({ competitionId: id });
 				toast.success("Compétition supprimée.");
 			} catch (error) {
+				console.error(error);
 				toast.error("Erreur lors de la suppression.");
 			}
 		}
@@ -66,7 +76,7 @@ export default function AdminCompetitionsPage() {
 						Aucune compétition trouvée.
 					</p>
 				) : (
-					competitions.map((competition, i) => (
+					competitions.map((competition: Doc<"competition">, i: number) => (
 						<motion.div
 							key={competition._id}
 							initial={{ opacity: 0, y: 20 }}
@@ -84,19 +94,23 @@ export default function AdminCompetitionsPage() {
 											<Trophy className="h-5 w-5" />
 										</div>
 										<div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-											<Button 
-												variant="ghost" 
-												size="icon" 
+											<Button
+												variant="ghost"
+												size="icon"
 												className="h-8 w-8"
-												onClick={(e) => handleEditCompetition(e, competition._id)}
+												onClick={(e) =>
+													handleEditCompetition(e, competition._id)
+												}
 											>
 												<Edit className="h-4 w-4" />
 											</Button>
-											<Button 
-												variant="ghost" 
-												size="icon" 
+											<Button
+												variant="ghost"
+												size="icon"
 												className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-												onClick={(e) => handleDeleteCompetition(e, competition._id)}
+												onClick={(e) =>
+													handleDeleteCompetition(e, competition._id)
+												}
 											>
 												<Trash2 className="h-4 w-4" />
 											</Button>
@@ -129,7 +143,10 @@ export default function AdminCompetitionsPage() {
 									</div>
 								</CardContent>
 								<CardFooter className="p-6 pt-0">
-									<Button variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+									<Button
+										variant="outline"
+										className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+									>
 										Gérer la compétition
 									</Button>
 								</CardFooter>

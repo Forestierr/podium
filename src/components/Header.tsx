@@ -79,7 +79,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 							{status === "unauthenticated" ? (
 								<Dialog open={showLogin} onOpenChange={setShowLogin}>
 									<DialogTrigger asChild>
-										<Button 
+										<Button
 											variant="outline"
 											className="items-center transition-colors"
 										>

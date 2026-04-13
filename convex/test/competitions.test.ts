@@ -2,12 +2,13 @@ import { convexTest } from "convex-test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
 import schema from "../schema";
 
 let t: ReturnType<typeof convexTest>;
 let mockCompetitionId: Id<"competition">;
 let mockCompetition2Id: Id<"competition">;
-let ctx: any;
+let ctx: QueryCtx | MutationCtx;
 
 beforeEach(async () => {
 	t = convexTest(schema);

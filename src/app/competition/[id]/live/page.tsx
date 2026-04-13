@@ -31,7 +31,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	});
 
 	if (competition === undefined) {
-		return <div className="text-foreground dark:text-foreground">Loading...</div>;
+		return (
+			<div className="text-foreground dark:text-foreground">Loading...</div>
+		);
 	}
 	if (competition === null) {
 		return <div className="text-destructive">Compétition non trouvée.</div>;
@@ -83,7 +85,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								Aucun résultat disponible pour le moment.
 							</div>
 						) : null}
-						{liveResults?.map((result, index) => (
+						{liveResults?.map((result: any, index: number) => (
 							<motion.div
 								key={result._id}
 								initial={{ opacity: 0, y: 15 }}

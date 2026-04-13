@@ -34,16 +34,18 @@ export const schedule = query({
 		const gymnastList: Doc<"gymnast">[] = [];
 		for (const id of allGymnastIds) {
 			const gymnast = await ctx.db.get(id);
-
-			gymnastList.push(gymnast!);
+			if (gymnast) {
+				gymnastList.push(gymnast);
+			}
 		}
 
 		const allClubIds = [...new Set(gymnastList.map((g) => g.clubId))];
 		const ClubList: Doc<"club">[] = [];
 		for (const id of allClubIds) {
 			const club = await ctx.db.get(id);
-
-			ClubList.push(club!);
+			if (club) {
+				ClubList.push(club);
+			}
 		}
 
 		const categoryList = await ctx.db.query("category").collect();
@@ -73,9 +75,7 @@ export const schedule = query({
 				.map((gymnastId) => gymnastMap.get(gymnastId))
 				.filter((g) => g !== undefined);
 
-			const turnusSocieties = [
-				...new Set(turnusGymnasts.map((g) => g.clubId)),
-			]
+			const turnusSocieties = [...new Set(turnusGymnasts.map((g) => g.clubId))]
 				.map((clubId) => ClubMap.get(clubId))
 				.filter((s): s is Doc<"club"> => s !== undefined);
 

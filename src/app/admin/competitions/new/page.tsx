@@ -73,10 +73,7 @@ export default function NewCompetitionPage() {
 					<CardContent className="space-y-10 pt-10">
 						{/* Nom */}
 						<div className="space-y-2">
-							<Label
-								htmlFor="name"
-								className="text-lg font-medium"
-							>
+							<Label htmlFor="name" className="text-lg font-medium">
 								Nom
 							</Label>
 							<Input
@@ -91,10 +88,7 @@ export default function NewCompetitionPage() {
 
 						{/* Lieu */}
 						<div className="space-y-2">
-							<Label
-								htmlFor="location"
-								className="text-lg font-medium"
-							>
+							<Label htmlFor="location" className="text-lg font-medium">
 								Lieu
 							</Label>
 							<Input
@@ -110,10 +104,7 @@ export default function NewCompetitionPage() {
 						{/* Dates */}
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 							<div className="space-y-2">
-								<Label
-									htmlFor="startDate"
-									className="text-lg font-medium"
-								>
+								<Label htmlFor="startDate" className="text-lg font-medium">
 									Date début
 								</Label>
 								<Input
@@ -126,10 +117,7 @@ export default function NewCompetitionPage() {
 								/>
 							</div>
 							<div className="space-y-2">
-								<Label
-									htmlFor="endDate"
-									className="text-lg font-medium"
-								>
+								<Label htmlFor="endDate" className="text-lg font-medium">
 									Date fin
 								</Label>
 								<Input
@@ -145,9 +133,7 @@ export default function NewCompetitionPage() {
 
 						{/* Région */}
 						<div className="space-y-2">
-							<Label className="text-lg font-medium">
-								Région
-							</Label>
+							<Label className="text-lg font-medium">Région</Label>
 							<Select onValueChange={(v) => handleChange("region", v)} required>
 								<SelectTrigger className="rounded-xl border-gray-300">
 									<SelectValue placeholder="Choisir une région" />

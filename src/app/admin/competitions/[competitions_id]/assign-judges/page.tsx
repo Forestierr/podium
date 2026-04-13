@@ -78,9 +78,9 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 
 		const invitationPromises = selectedJudgeIds.map(async (judgeId) => {
 			// Find the full judge object from the availableJudges list
-			const judgeToInvite = availableJudges?.find(
-				(judge) => judge._id === judgeId,
-			);
+			const judgeToInvite = (
+				availableJudges as Doc<"users">[] | undefined
+			)?.find((judge: Doc<"users">) => judge._id === judgeId);
 
 			if (!judgeToInvite) {
 				console.warn(`Judge with ID ${judgeId} not found in available judges.`);
@@ -223,7 +223,8 @@ function ConnectionLinkDialog({
 				<DialogHeader>
 					<DialogTitle>Lien de connexion pour {judgeName}</DialogTitle>
 					<DialogDescription>
-						Utilisez ce lien ou scannez le QR code pour connecter le juge sans email.
+						Utilisez ce lien ou scannez le QR code pour connecter le juge sans
+						email.
 					</DialogDescription>
 				</DialogHeader>
 				<div className="flex flex-col items-center space-y-4 py-4">
@@ -253,7 +254,12 @@ function ConnectionLinkDialog({
 									)}
 								</Button>
 							</div>
-							<Button variant="ghost" size="sm" onClick={handleGenerateCode} className="text-xs">
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={handleGenerateCode}
+								className="text-xs"
+							>
 								Régénérer un nouveau code
 							</Button>
 						</>
@@ -304,7 +310,7 @@ function AssignJudgesView({
 		}
 
 		if (onlineJudgesPresence === undefined) {
-			return assignedJudges.map((judge) => ({
+			return assignedJudges.map((judge: Doc<"users">) => ({
 				...judge,
 				connected: false, // Default to false if presence data isn't ready
 			}));
@@ -314,7 +320,7 @@ function AssignJudgesView({
 			onlineJudgesPresence.filter((p) => p.online).map((p) => p.userId),
 		);
 
-		return assignedJudges.map((judge) => ({
+		return assignedJudges.map((judge: Doc<"users">) => ({
 			...judge,
 			connected: onlineUserIds.has(judge._id), // Add the live status
 		}));

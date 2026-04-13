@@ -1,7 +1,7 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
 import usePresence from "@convex-dev/presence/react";
+import { useMutation, useQuery } from "convex/react";
 import { RotateCcw, Save, Send, User, Wifi, WifiOff } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -241,7 +241,7 @@ export default function ScoringPage({
 		if (savedLocally) {
 			if (gymnastsData && activeGymnast) {
 				const currentIndex = gymnastsData.findIndex(
-					(g) => g._id === activeGymnast.id,
+					(g: { _id: Id<"gymnast"> }) => g._id === activeGymnast.id,
 				);
 				if (currentIndex !== -1 && currentIndex < gymnastsData.length - 1) {
 					const nextGymnast = gymnastsData[currentIndex + 1];
@@ -263,12 +263,17 @@ export default function ScoringPage({
 	};
 
 	// Refined loading condition
-	if (panelAndTurnusData === undefined || (turnusId && gymnastsData === undefined)) {
+	if (
+		panelAndTurnusData === undefined ||
+		(turnusId && gymnastsData === undefined)
+	) {
 		return (
 			<div className="flex h-screen items-center justify-center">
 				<div className="text-center">
 					<RotateCcw className="h-10 w-10 animate-spin text-primary mx-auto mb-4" />
-					<p className="text-xl font-medium text-muted-foreground">Chargement de la page de notation...</p>
+					<p className="text-xl font-medium text-muted-foreground">
+						Chargement de la page de notation...
+					</p>
 				</div>
 			</div>
 		);
@@ -279,22 +284,31 @@ export default function ScoringPage({
 			<div className="flex h-screen items-center justify-center p-6">
 				<Card className="max-w-md w-full border-2 border-dashed">
 					<CardHeader className="text-center">
-						<CardTitle className="text-2xl text-destructive">Aucune session active</CardTitle>
+						<CardTitle className="text-2xl text-destructive">
+							Aucune session active
+						</CardTitle>
 					</CardHeader>
 					<CardContent className="text-center space-y-4">
 						<p className="text-muted-foreground">
-							Vous n'êtes actuellement affecté à aucun jury actif pour cette compétition.
+							Vous n'êtes actuellement affecté à aucun jury actif pour cette
+							compétition.
 						</p>
 
 						<div className="bg-muted p-4 rounded-lg text-sm text-left">
-							<p><strong>Vérifications possibles :</strong></p>
+							<p>
+								<strong>Vérifications possibles :</strong>
+							</p>
 							<ul className="list-disc ml-5 mt-2 space-y-1">
 								<li>Le tournus a-t-il bien commencé ?</li>
 								<li>Êtes-vous bien affecté à un engin dans ce tournus ?</li>
 								<li>L'heure de votre ordinateur est-elle correcte ?</li>
 							</ul>
 						</div>
-						<Button onClick={() => window.location.reload()} variant="outline" className="w-full">
+						<Button
+							onClick={() => window.location.reload()}
+							variant="outline"
+							className="w-full"
+						>
 							<RotateCcw className="mr-2 h-4 w-4" /> Actualiser
 						</Button>
 					</CardContent>
@@ -353,40 +367,45 @@ export default function ScoringPage({
 					<CardContent>
 						<ScrollArea className="h-120 w-full rounded-md border p-4">
 							<div className="space-y-4">
-								{gymnastsData.map((gymnast, index: number) => (
-									<button
-										type="button"
-										key={gymnast._id}
-										className={`p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md w-full text-left ${
-											activeGymnast?.id === gymnast._id
-												? "border-blue-500 bg-accent shadow-md"
-												: "border-gray-200 hover:border-gray-300"
-										}`}
-										onClick={() =>
-											setActiveGymnast({
-												id: gymnast._id,
-												name: `${gymnast.firstName} ${gymnast.lastName}`,
-												category: gymnast.categoryName,
-											})
-										}
-									>
-										<div className="flex items-center justify-between">
-											<div className="flex items-center space-x-4">
-												<div className="w-12 h-12 bg-ring/50 rounded-full flex items-center justify-center text-accent-foreground font-medium">
-													{index + 1}
+								{gymnastsData?.map(
+									(
+										gymnast: Doc<"gymnast"> & { categoryName: string },
+										index: number,
+									) => (
+										<button
+											type="button"
+											key={gymnast._id}
+											className={`p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md w-full text-left ${
+												activeGymnast?.id === gymnast._id
+													? "border-blue-500 bg-accent shadow-md"
+													: "border-gray-200 hover:border-gray-300"
+											}`}
+											onClick={() =>
+												setActiveGymnast({
+													id: gymnast._id,
+													name: `${gymnast.firstName} ${gymnast.lastName}`,
+													category: gymnast.categoryName,
+												})
+											}
+										>
+											<div className="flex items-center justify-between">
+												<div className="flex items-center space-x-4">
+													<div className="w-12 h-12 bg-ring/50 rounded-full flex items-center justify-center text-accent-foreground font-medium">
+														{index + 1}
+													</div>
+													<div>
+														<p className="font-medium text-base">
+															{gymnast.firstName} {gymnast.lastName}
+														</p>
+													</div>
 												</div>
-												<div>
-													<p className="font-medium text-base">
-														{gymnast.firstName} {gymnast.lastName}
-													</p>
-												</div>
+												<Badge variant="outline" className="text-xs">
+													{gymnast.categoryName}
+												</Badge>
 											</div>
-											<Badge variant="outline" className="text-xs">
-												{gymnast.categoryName}
-											</Badge>
-										</div>
-									</button>
-								))}
+										</button>
+									),
+								)}
 							</div>
 						</ScrollArea>
 					</CardContent>

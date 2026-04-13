@@ -2,13 +2,13 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
+import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import React from "react";
-import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
-import { Card } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
 
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
@@ -51,7 +51,8 @@ export default function Page({
 					Résultats : {competition?.name}
 				</h1>
 				<Button onClick={handleGenerateResults}>
-					<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser les catégories
+					<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser les
+					catégories
 				</Button>
 			</div>
 
@@ -59,7 +60,9 @@ export default function Page({
 				<p>Chargement des résultats...</p>
 			) : results.length === 0 ? (
 				<div className="text-center py-20 border-2 border-dashed rounded-xl">
-					<p className="text-muted-foreground mb-4">Aucun résultat trouvé pour cette compétition.</p>
+					<p className="text-muted-foreground mb-4">
+						Aucun résultat trouvé pour cette compétition.
+					</p>
 					<Button onClick={handleGenerateResults} variant="outline">
 						Générer les catégories de résultats
 					</Button>
@@ -79,8 +82,8 @@ export default function Page({
 									<div className="flex flex-col items-end gap-1">
 										<div
 											className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-												result.checked 
-													? "bg-green-100 text-green-700" 
+												result.checked
+													? "bg-green-100 text-green-700"
 													: "bg-red-100 text-red-700"
 											}`}
 										>
@@ -88,8 +91,8 @@ export default function Page({
 										</div>
 										<div
 											className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-												result.final 
-													? "bg-blue-100 text-blue-700" 
+												result.final
+													? "bg-blue-100 text-blue-700"
 													: "bg-gray-100 text-gray-700"
 											}`}
 										>

@@ -74,10 +74,7 @@ export default function Page({
 					Résultats de la catégorie : {category?.name}
 				</h1>
 				{!allResultsChecked ? (
-					<Button
-						className="py-2 px-4 rounded"
-						onClick={validateResults}
-					>
+					<Button className="py-2 px-4 rounded" onClick={validateResults}>
 						Valider
 					</Button>
 				) : !allResultsFinal ? (

@@ -181,10 +181,13 @@ export default function CompetitionEditPage() {
 						<div className="pt-4 border-t border-border mt-4">
 							<div className="flex items-center justify-between space-x-4 rounded-lg border p-4 bg-muted/30">
 								<div className="space-y-0.5">
-									<Label className="text-base font-semibold">Mode Manuel (Bypass Heures)</Label>
+									<Label className="text-base font-semibold">
+										Mode Manuel (Bypass Heures)
+									</Label>
 									<p className="text-sm text-muted-foreground">
-										Activez ceci en cas d'urgence pour permettre aux juges d'accéder à leur notation 
-										même en dehors des heures prévues du tournus.
+										Activez ceci en cas d'urgence pour permettre aux juges
+										d'accéder à leur notation même en dehors des heures prévues
+										du tournus.
 									</p>
 								</div>
 								<Switch

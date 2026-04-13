@@ -2,11 +2,11 @@ import NextAuth from "next-auth";
 import { cache } from "react";
 import { authConfig } from "./config";
 
-import EmailProvider from "next-auth/providers/nodemailer";
-import CredentialsProvider from "next-auth/providers/credentials";
-import { env } from "~/env";
-import { fetchQuery } from "convex/nextjs";
 import { api } from "convex/_generated/api";
+import { fetchQuery } from "convex/nextjs";
+import CredentialsProvider from "next-auth/providers/credentials";
+import EmailProvider from "next-auth/providers/nodemailer";
+import { env } from "~/env";
 
 const {
 	auth: uncachedAuth,
