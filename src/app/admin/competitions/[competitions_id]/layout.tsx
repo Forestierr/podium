@@ -87,15 +87,16 @@ export default function AdminCompetitionLayout({
 								<Link
 									key={item.id}
 									href={item.href}
+									title={item.label}
 									className={cn(
-										"flex items-center px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
+										"flex items-center justify-center px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
 										isActive
 											? "border-primary text-primary"
 											: "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
 									)}
 								>
-									<item.icon className="w-4 h-4 mr-2" />
-									{item.label}
+									<item.icon className="w-5 h-5" />
+									<span className="sr-only">{item.label}</span>
 								</Link>
 							);
 						})}

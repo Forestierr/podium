@@ -55,15 +55,14 @@ export default function Page({
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.5 }}
-			className="min-h-screen p-10 text-foreground dark:text-foreground-dark"
+			className="min-h-screen p-4 md:p-8 text-foreground dark:text-foreground-dark"
 		>
 			<div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-				<h1 className="text-4xl font-bold tracking-tight">
+				<h1 className="text-2xl font-bold tracking-tight">
 					Résultats : {competition?.name}
 				</h1>
-				<Button onClick={handleGenerateResults}>
-					<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser les
-					catégories
+				<Button size="sm" onClick={handleGenerateResults}>
+					<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser
 				</Button>
 			</div>
 

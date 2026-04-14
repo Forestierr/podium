@@ -129,7 +129,7 @@ export default function CompetitionEditPage() {
 								required
 							/>
 						</div>
-						<div className="grid grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div className="grid gap-2">
 								<Label htmlFor="startDate">Date de début</Label>
 								<Input
@@ -155,7 +155,7 @@ export default function CompetitionEditPage() {
 								/>
 							</div>
 						</div>
-						<div className="grid grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div className="grid gap-2">
 								<Label htmlFor="region">Région</Label>
 								<Input
@@ -179,7 +179,7 @@ export default function CompetitionEditPage() {
 						</div>
 
 						<div className="pt-4 border-t border-border mt-4">
-							<div className="flex items-center justify-between space-x-4 rounded-lg border p-4 bg-muted/30">
+							<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-lg border p-4 bg-muted/30">
 								<div className="space-y-0.5">
 									<Label className="text-base font-semibold">
 										Mode Manuel (Bypass Heures)
@@ -200,11 +200,21 @@ export default function CompetitionEditPage() {
 							</div>
 						</div>
 					</CardContent>
-					<CardFooter className="flex justify-between border-t border-border pt-6">
-						<Button type="button" variant="destructive" onClick={handleDelete}>
+					<CardFooter className="flex flex-col sm:flex-row justify-between gap-4 border-t border-border pt-6">
+						<Button
+							type="button"
+							variant="destructive"
+							size="sm"
+							onClick={handleDelete}
+							className="w-full sm:w-auto order-2 sm:order-1"
+						>
 							<Trash2 className="mr-2 h-4 w-4" /> Supprimer
 						</Button>
-						<Button type="submit">
+						<Button
+							type="submit"
+							size="sm"
+							className="w-full sm:w-auto order-1 sm:order-2"
+						>
 							<Save className="mr-2 h-4 w-4" /> Enregistrer les modifications
 						</Button>
 					</CardFooter>

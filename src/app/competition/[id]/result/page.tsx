@@ -161,20 +161,20 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 												>
 													{getRankIcon(gymnast?.rank)}
 												</div>
-												<p className="font-semibold mt-2">
+												<p className="font-semibold mt-2 text-center">
 													{gymnast?.lastName} {gymnast?.firstName}
 												</p>
-												<p className="text-sm text-muted-foreground dark:text-muted-foreground">
+												<p className="text-sm text-muted-foreground dark:text-muted-foreground text-center">
 													{gymnast?.club}
 												</p>
-												<p className="text-xl font-bold text-primary mt-1">
+												<p className="text-xl font-bold text-primary mt-1 text-center">
 													{gymnast?.total.toFixed(2)}
 												</p>
 											</motion.div>
 										))}
 									</div>
 
-									<div className="grid grid-cols-20 gap-4 w-full p-4 text-sm font-medium text-foreground dark:text-foreground border-b pb-2 mb-4 sticky top-0 bg-background dark:bg-background z-10">
+									<div className="hidden sm:grid grid-cols-20 gap-4 w-full p-4 text-sm font-medium text-foreground dark:text-foreground border-b pb-2 mb-4 sticky top-0 bg-background dark:bg-background z-10">
 										<p>Dist</p>
 										<p>Rang</p>
 										<p className="col-span-4">Nom</p>
@@ -230,73 +230,89 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 													initial={{ opacity: 0, x: 30 }}
 													animate={{ opacity: 1, x: 0 }}
 													transition={{ delay: i * 0.15 }}
-													className="flex items-center justify-between p-4 bg-muted rounded-lg hover:shadow-md"
+													className="p-4 bg-muted rounded-lg hover:shadow-md"
 												>
-													<div className="grid grid-cols-20 gap-4 w-full">
-														{i === 0 && <p>OR</p>}
-														{i === 1 && <p>AG</p>}
-														{i === 2 && <p>BR</p>}
-														{/* 30% first get a Dist. */}
-														{i > 2 &&
-															i <= Math.ceil(result.results.length * 0.3) && (
-																<p>Dist.</p>
-															)}
-														{i > Math.ceil(result.results.length * 0.3) && (
-															<p />
-														)}
-														<p>{gymnast?.rank}</p>
-														<p className="font-semibold col-span-4">
-															{gymnast?.lastName} {gymnast?.firstName}
-														</p>
-														<p className="text-sm text-muted-foreground col-span-4">
-															{gymnast?.club}
-														</p>
-														<p className="text-sm text-muted-foreground">
-															{gymnast?.birthYear}
-														</p>
-														<p className="text-center col-start-15">
-															{gymnast.scores
-																.find(
-																	(s: {
-																		apparatus: string;
-																		average?: number;
-																	}) => s.apparatus === "AB",
-																)
-																?.average?.toFixed(2) || "0.00"}
-														</p>
-														<p>
-															{gymnast.scores
-																.find(
-																	(s: {
-																		apparatus: string;
-																		average?: number;
-																	}) => s.apparatus === "RE",
-																)
-																?.average?.toFixed(2) || "0.00"}
-														</p>
-														<p>
-															{gymnast.scores
-																.find(
-																	(s: {
-																		apparatus: string;
-																		average?: number;
-																	}) => s.apparatus === "ST",
-																)
-																?.average?.toFixed(2) || "0.00"}
-														</p>
-														<p>
-															{gymnast.scores
-																.find(
-																	(s: {
-																		apparatus: string;
-																		average?: number;
-																	}) => s.apparatus === "SOL",
-																)
-																?.average?.toFixed(2) || "0.00"}
-														</p>
-														<p className="text-xl font-bold text-primary col-span-2 col-start-19 text-right">
-															{gymnast.total?.toFixed(2)}
-														</p>
+													<div className="flex flex-col space-y-3 sm:space-y-0 sm:grid sm:grid-cols-20 sm:gap-4 w-full items-center">
+														{/* Ligne 1 sur Mobile / Partie gauche sur Desktop */}
+														<div className="flex flex-col sm:flex-row sm:items-center justify-between w-full sm:contents gap-1">
+															<div className="flex items-center gap-3 sm:contents">
+																<div className="flex items-center gap-2 sm:contents">
+																	<div className="w-8 sm:w-auto text-xs font-bold text-primary sm:col-span-1">
+																		{i === 0 && <p>OR</p>}
+																		{i === 1 && <p>AG</p>}
+																		{i === 2 && <p>BR</p>}
+																		{i > 2 &&
+																			i <=
+																				Math.ceil(
+																					result.results.length * 0.3,
+																				) && <p>Dist.</p>}
+																	</div>
+																	<p className="font-bold sm:font-normal w-6 sm:w-auto sm:col-span-1">
+																		{gymnast?.rank}
+																	</p>
+																	<p className="font-semibold sm:col-span-4">
+																		{gymnast?.lastName} {gymnast?.firstName}
+																	</p>
+																</div>
+															</div>
+															<div className="flex items-center gap-2 sm:contents justify-between sm:justify-start">
+																<p className="text-sm text-muted-foreground sm:col-span-4">
+																	{gymnast?.club}
+																</p>
+																<p className="text-sm text-muted-foreground sm:col-span-1">
+																	{gymnast?.birthYear}
+																</p>
+															</div>
+														</div>
+
+														{/* Ligne 2 sur Mobile / Partie droite sur Desktop */}
+														<div className="flex items-center justify-between w-full sm:contents border-t sm:border-0 pt-2 sm:pt-0 mt-1 sm:mt-0">
+															<div className="flex justify-between flex-1 sm:contents gap-1">
+																<div className="flex flex-col items-center sm:block sm:col-start-15">
+																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																		AB
+																	</span>
+																	<p className="text-sm sm:text-base">
+																		{gymnast.scores
+																			.find((s: any) => s.apparatus === "AB")
+																			?.average?.toFixed(2) || "0.00"}
+																	</p>
+																</div>
+																<div className="flex flex-col items-center sm:block sm:col-span-1">
+																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																		RE
+																	</span>
+																	<p className="text-sm sm:text-base">
+																		{gymnast.scores
+																			.find((s: any) => s.apparatus === "RE")
+																			?.average?.toFixed(2) || "0.00"}
+																	</p>
+																</div>
+																<div className="flex flex-col items-center sm:block sm:col-span-1">
+																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																		ST
+																	</span>
+																	<p className="text-sm sm:text-base">
+																		{gymnast.scores
+																			.find((s: any) => s.apparatus === "ST")
+																			?.average?.toFixed(2) || "0.00"}
+																	</p>
+																</div>
+																<div className="flex flex-col items-center sm:block sm:col-span-1">
+																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																		SOL
+																	</span>
+																	<p className="text-sm sm:text-base">
+																		{gymnast.scores
+																			.find((s: any) => s.apparatus === "SOL")
+																			?.average?.toFixed(2) || "0.00"}
+																	</p>
+																</div>
+															</div>
+															<p className="text-xl font-bold text-primary sm:col-span-2 sm:col-start-19 text-right ml-4">
+																{gymnast.total?.toFixed(2)}
+															</p>
+														</div>
 													</div>
 												</motion.div>
 											),

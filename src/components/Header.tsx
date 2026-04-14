@@ -99,7 +99,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 										variant="default"
 										className="items-center "
 										onClick={() => {
-											redirect("/admin");
+											router.push("/admin");
 										}}
 									>
 										Espace Admin
@@ -180,7 +180,19 @@ export function Header({ children }: { children?: React.ReactNode }) {
 								<line x1="6" y1="6" x2="18" y2="18" />
 							</svg>
 						</button>
-						<nav className="flex flex-col space-y-4 mb-6">{children}</nav>
+						{children && (
+							<nav
+								className="flex flex-col space-y-4 mb-6"
+								onClick={() => setShowSidebar(false)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" || e.key === " ") {
+										setShowSidebar(false);
+									}
+								}}
+							>
+								{children}
+							</nav>
+						)}
 						{/* Connection button in sidebar */}
 						{pathname === "/" && (
 							<Button
@@ -209,16 +221,28 @@ export function Header({ children }: { children?: React.ReactNode }) {
 								</DialogContent>
 							</Dialog>
 						) : (
-							<Button
-								variant="outline"
-								className="w-full"
-								onClick={() => {
-									setShowSidebar(false);
-									signOut();
-								}}
-							>
-								Déconnexion
-							</Button>
+							<div className="flex flex-col space-y-4">
+								<Button
+									variant="default"
+									className="w-full"
+									onClick={() => {
+										setShowSidebar(false);
+										router.push("/admin");
+									}}
+								>
+									Espace Admin
+								</Button>
+								<Button
+									variant="outline"
+									className="w-full"
+									onClick={() => {
+										setShowSidebar(false);
+										signOut();
+									}}
+								>
+									Déconnexion
+								</Button>
+							</div>
 						)}
 					</div>
 					{/* Click outside to close */}

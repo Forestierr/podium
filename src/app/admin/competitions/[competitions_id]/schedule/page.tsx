@@ -326,17 +326,17 @@ export default function Page({
 		!competition.bypassTimeCheck;
 
 	return (
-		<div className="container mx-auto py-10">
-			<h1 className="text-3xl font-bold mb-6">
+		<div className="container mx-auto py-6">
+			<h1 className="text-2xl font-bold mb-4">
 				Horaire pour {competition?.name}
 			</h1>
-			<p className="mb-4">
+			<p className="mb-6 text-sm text-muted-foreground">
 				Dates de la compétition: {competition?.startDate} à{" "}
 				{competition?.endDate}
 			</p>
 
 			{!isCompetitionStarted && (
-				<div className="flex gap-2">
+				<div className="flex flex-col sm:flex-row gap-2">
 					<Dialog
 						open={isJudgePanelDialogOpen}
 						onOpenChange={setIsJudgePanelDialogOpen}
@@ -344,6 +344,7 @@ export default function Page({
 						<DialogTrigger asChild>
 							<Button
 								variant="outline"
+								size="sm"
 								onClick={() => {
 									setEditingJudgePanel(null);
 									judgePanelForm.reset();
@@ -436,6 +437,7 @@ export default function Page({
 						<DialogTrigger asChild>
 							<Button
 								variant="outline"
+								size="sm"
 								onClick={() => {
 									setEditingGroup(null);
 									groupForm.reset();
@@ -585,6 +587,7 @@ export default function Page({
 						<DialogTrigger asChild>
 							<Button
 								variant="outline"
+								size="sm"
 								onClick={() => {
 									setEditingTurnus(null);
 									turnusForm.reset();
@@ -772,7 +775,7 @@ export default function Page({
 									</TableCell>
 									<TableCell>
 										{!isCompetitionStarted && (
-											<div className="flex gap-2">
+											<div className="flex flex-col gap-2">
 												<Button
 													variant="outline"
 													size="sm"
@@ -975,7 +978,7 @@ function TurnusCard({
 										</p>
 									</div>
 									{!isReadOnly && (
-										<div className="flex gap-1">
+										<div className="flex flex-col gap-1">
 											<Button
 												variant="ghost"
 												size="sm"

@@ -2,7 +2,20 @@
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+	Building2,
+	Calendar,
+	ChevronDown,
+	Clock,
+	LayoutGrid,
+	MapPin,
+	User,
+} from "lucide-react";
 import React, { useState } from "react";
+import { Badge } from "~/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { cn } from "~/lib/utils";
 
 interface ScheduleGymnast extends Doc<"gymnast"> {
 	category?: string;
@@ -14,102 +27,129 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 		competitionId: id as Id<"competition">,
 	});
 
+	// State to track which groups are expanded
+	const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
+		{},
+	);
+
+	const toggleGroup = (groupId: string) => {
+		setExpandedGroups((prev) => ({
+			...prev,
+			[groupId]: !prev[groupId],
+		}));
+	};
+
 	if (schedule === undefined) {
 		return (
-			<div className="p-6 text-foreground dark:text-foreground">
-				Chargement...
+			<div className="flex items-center justify-center min-h-[50vh]">
+				<div className="animate-pulse flex flex-col items-center">
+					<div className="h-12 w-12 rounded-full bg-primary/20 mb-4" />
+					<div className="h-4 w-48 bg-muted rounded mb-2" />
+				</div>
 			</div>
 		);
 	}
 
 	if (schedule === null || schedule.length === 0) {
-		return <div className="p-6 text-destructive">Aucun planning trouvé.</div>;
+		return (
+			<div className="flex flex-col items-center justify-center min-h-[40vh] text-center p-6">
+				<Calendar className="w-16 h-16 text-muted-foreground mb-4 opacity-20" />
+				<h2 className="text-xl font-semibold">Aucun planning trouvé</h2>
+				<p className="text-muted-foreground">
+					Le planning n'a pas encore été publié pour cette compétition.
+				</p>
+			</div>
+		);
 	}
 
+	const competition = schedule[0]?.competition;
+
 	return (
-		<div className="p-6">
-			<h1 className="text-3xl font-bold text-center mb-6">
-				{schedule[0]?.competition?.name || "Planning de la compétition"}
-			</h1>
-			<hr />
-			<h2 className="text-xl font-semibold text-center m-4">
-				{schedule[0]?.competition?.location || "Emplacement inconnu"} <br />
-				{schedule[0]?.competition?.startDate
-					? new Date(schedule[0].competition.startDate).toLocaleDateString(
-							"fr-CH",
-							{
-								day: "numeric",
-								month: "long",
-								year: "numeric",
-							},
-						)
-					: "Date inconnue"}{" "}
-				au{" "}
-				{schedule[0]?.competition?.endDate
-					? new Date(schedule[0].competition.endDate).toLocaleDateString(
-							"fr-CH",
-							{
-								day: "numeric",
-								month: "long",
-								year: "numeric",
-							},
-						)
-					: "Date inconnue"}
-			</h2>
-			<hr />
+		<div className="max-w-5xl mx-auto pb-12 px-4 sm:px-0">
+			{/* Header Section */}
+			<motion.div
+				initial={{ opacity: 0, y: -20 }}
+				animate={{ opacity: 1, y: 0 }}
+				className="text-center mb-10 space-y-4"
+			>
+				<h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+					{competition?.name || "Planning de la compétition"}
+				</h1>
 
-			{schedule.map(
-				(turnus: {
-					_id: Id<"turnus">;
-					date: string;
-					startTime: number;
-					groups: any[];
-					gymnasts: ScheduleGymnast[];
-					societies: Doc<"club">[];
-				}) => (
-					<div key={turnus._id} className="mb-10">
-						<h2 className="text-xl font-semibold mb-4">
-							Tournus –{" "}
-							{new Date(turnus.date).toLocaleDateString("fr-CH", {
-								weekday: "long",
-								day: "numeric",
-								month: "long",
-								year: "numeric",
-							})}
-						</h2>
+				<div className="flex flex-wrap justify-center gap-4 text-sm font-medium text-muted-foreground">
+					<div className="flex items-center gap-1.5 bg-muted/50 px-3 py-1.5 rounded-full">
+						<MapPin className="w-4 h-4 text-primary" />
+						{competition?.location || "Emplacement inconnu"}
+					</div>
+					<div className="flex items-center gap-1.5 bg-muted/50 px-3 py-1.5 rounded-full">
+						<Calendar className="w-4 h-4 text-primary" />
+						{competition?.startDate
+							? new Date(competition.startDate).toLocaleDateString("fr-CH")
+							: "?"}
+						{" au "}
+						{competition?.endDate
+							? new Date(competition.endDate).toLocaleDateString("fr-CH")
+							: "?"}
+					</div>
+				</div>
+			</motion.div>
 
-						<div className="overflow-x-auto rounded-lg border-gray-300 shadow-md">
-							<table className="min-w-full border text-sm">
-								<thead className="text-2xl font-bold text-primary dark:text-primary bg-background dark:bg-background">
-									<tr>
-										<th className="px-3 py-2 border">Heure</th>
-										<th className="px-3 py-2 border">Engin</th>
-										<th className="px-3 py-2 border">Gymnastes</th>
-										<th className="px-3 py-2 border">Catégorie</th>
-										<th className="px-3 py-2 border">Société</th>
-									</tr>
-								</thead>
-								<tbody>
-									{turnus.groups.map(
-										(group: {
-											_id: Id<"group">;
-											gymnastsId: string[];
-											apparatusCurrent: string;
-										}) => {
-											const gymnasts = group.gymnastsId
-												.map((id: string) =>
-													turnus.gymnasts.find(
-														(g: ScheduleGymnast) => g._id === id,
-													),
-												)
-												.filter(
-													(
-														g: ScheduleGymnast | undefined,
-													): g is ScheduleGymnast => g !== undefined,
-												);
-											return (
-												<tr key={group._id} className="odd:bg-muted">
-													<td className="px-3 py-2 border text-center">
+			<div className="space-y-12">
+				{schedule.map((turnus: any, index: number) => (
+					<motion.section
+						key={turnus._id}
+						initial={{ opacity: 0, y: 20 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ delay: index * 0.1 }}
+						className="space-y-6"
+					>
+						<div className="flex items-center gap-4">
+							<div className="h-px flex-1 bg-border" />
+							<Badge
+								variant="outline"
+								className="text-lg py-1 px-4 font-bold bg-background shadow-sm border-primary/20"
+							>
+								Tournus –{" "}
+								{new Date(turnus.date).toLocaleDateString("fr-CH", {
+									weekday: "long",
+									day: "numeric",
+									month: "long",
+								})}
+							</Badge>
+							<div className="h-px flex-1 bg-border" />
+						</div>
+
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							{turnus.groups.map((group: any) => {
+								const gymnasts = group.gymnastsId
+									.map((id: string) =>
+										turnus.gymnasts.find((g: any) => g._id === id),
+									)
+									.filter((g: any) => g !== undefined);
+
+								const isExpanded = expandedGroups[group._id] || false;
+
+								return (
+									<Card
+										key={group._id}
+										className="overflow-hidden hover:shadow-md transition-shadow border-slate-200 dark:border-slate-800"
+									>
+										<CardHeader
+											className="bg-muted/30 pb-3 border-b cursor-pointer select-none"
+											onClick={() => toggleGroup(group._id)}
+										>
+											<div className="flex justify-between items-center">
+												<div className="flex items-center gap-2">
+													<div className="p-2 rounded-lg bg-primary/10 text-primary">
+														<LayoutGrid className="w-4 h-4" />
+													</div>
+													<CardTitle className="text-lg">
+														{group.apparatusCurrent}
+													</CardTitle>
+												</div>
+												<div className="flex items-center gap-4">
+													<div className="flex items-center gap-1.5 text-sm font-bold text-primary">
+														<Clock className="w-4 h-4" />
 														{new Date(turnus.startTime).toLocaleTimeString(
 															"fr-CH",
 															{
@@ -117,49 +157,75 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 																minute: "2-digit",
 															},
 														)}
-													</td>
-													<td className="px-3 py-2 border text-center">
-														{group.apparatusCurrent}
-													</td>
-													<td className="px-3 py-2 border">
-														<ul>
-															{gymnasts.map((g: ScheduleGymnast) => (
-																<li key={g._id}>
-																	{g.firstName} {g.lastName} ({g.birthYear})
-																</li>
-															))}
-														</ul>
-													</td>
-													<td className="px-3 py-2 border">
-														<ul>
-															{gymnasts.map((g: ScheduleGymnast) => (
-																// @ts-ignore - category is added in the query
-																<li key={g._id}>{g.category || "?"}</li>
-															))}
-														</ul>
-													</td>
-													<td className="px-3 py-2 border">
-														<ul>
-															{gymnasts.map((g: ScheduleGymnast) => {
+													</div>
+													<ChevronDown
+														className={cn(
+															"w-5 h-5 text-muted-foreground transition-transform duration-200",
+															isExpanded && "rotate-180",
+														)}
+													/>
+												</div>
+											</div>
+										</CardHeader>
+										<AnimatePresence>
+											{isExpanded && (
+												<motion.div
+													initial={{ height: 0, opacity: 0 }}
+													animate={{ height: "auto", opacity: 1 }}
+													exit={{ height: 0, opacity: 0 }}
+													transition={{ duration: 0.2 }}
+												>
+													<CardContent className="pt-4 px-4 pb-4">
+														<div className="space-y-3">
+															{gymnasts.map((g: any) => {
 																const club = turnus.societies.find(
-																	(s: Doc<"club">) => s._id === g.clubId,
+																	(s: any) => s._id === g.clubId,
 																);
 																return (
-																	<li key={g._id}>{club ? club.name : "?"}</li>
+																	<div
+																		key={g._id}
+																		className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
+																	>
+																		<div className="mt-0.5">
+																			<User className="w-4 h-4 text-muted-foreground" />
+																		</div>
+																		<div className="flex-1 min-w-0">
+																			<p className="text-sm font-bold truncate">
+																				{g.firstName} {g.lastName}
+																			</p>
+																			<div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
+																				<span className="text-xs text-muted-foreground flex items-center gap-1">
+																					<Badge
+																						variant="secondary"
+																						className="text-[10px] px-1.5 py-0 leading-none h-4"
+																					>
+																						{g.category || "?"}
+																					</Badge>
+																				</span>
+																				<span className="text-xs text-muted-foreground flex items-center gap-1 uppercase tracking-wider">
+																					{" "}
+																					{club ? club.name : "?"}
+																				</span>
+																			</div>
+																		</div>
+																		<div className="text-[10px] font-medium text-muted-foreground opacity-50">
+																			{g.birthYear}
+																		</div>
+																	</div>
 																);
 															})}
-														</ul>
-													</td>
-												</tr>
-											);
-										},
-									)}
-								</tbody>
-							</table>
+														</div>
+													</CardContent>
+												</motion.div>
+											)}
+										</AnimatePresence>
+									</Card>
+								);
+							})}
 						</div>
-					</div>
-				),
-			)}
+					</motion.section>
+				))}
+			</div>
 		</div>
 	);
 }
