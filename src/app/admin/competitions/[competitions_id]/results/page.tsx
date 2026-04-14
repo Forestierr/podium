@@ -2,16 +2,25 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { RefreshCw } from "lucide-react";
+import { Check, Globe, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
+import { Progress } from "~/components/ui/progress";
 
 import { api } from "convex/_generated/api";
-import type { Id } from "convex/_generated/dataModel";
+import type { Doc, Id } from "convex/_generated/dataModel";
+
+type ResultWithStats = Doc<"result"> & {
+	category: Doc<"category"> | null;
+	stats: {
+		totalGymnasts: number;
+		fullyScoredGymnasts: number;
+	};
+};
 
 export default function Page({
 	params,
@@ -25,7 +34,9 @@ export default function Page({
 
 	const results = useQuery(api.results.listResults, {
 		competitionId,
-	});
+	}) as ResultWithStats[] | undefined;
+
+	console.log("Fetched results:", results);
 
 	const generateResults = useMutation(api.results.generateResults);
 
@@ -69,43 +80,72 @@ export default function Page({
 				</div>
 			) : (
 				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{results.map((result) => (
-						<Link
-							key={result._id}
-							href={`/admin/competitions/${competitions_id}/results/category/${result.categoryId}`}
-						>
-							<Card className="rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border-border hover:border-primary/50 group">
-								<div className="flex justify-between items-start mb-4">
-									<span className="font-bold text-lg group-hover:text-primary transition-colors">
-										{result.category?.name}
-									</span>
-									<div className="flex flex-col items-end gap-1">
-										<div
-											className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-												result.checked
-													? "bg-green-100 text-green-700"
-													: "bg-red-100 text-red-700"
-											}`}
-										>
-											{result.checked ? "Vérifié" : "Non vérifié"}
-										</div>
-										<div
-											className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-												result.final
-													? "bg-blue-100 text-blue-700"
-													: "bg-gray-100 text-gray-700"
-											}`}
-										>
-											{result.final ? "Publié" : "En ligne"}
+					{results.map((result: ResultWithStats) => {
+						const stats = result.stats || {
+							totalGymnasts: 0,
+							fullyScoredGymnasts: 0,
+						};
+						const progressValue =
+							stats.totalGymnasts > 0
+								? (stats.fullyScoredGymnasts / stats.totalGymnasts) * 100
+								: 0;
+
+						console.log(
+							`Result ID: ${result._id}, Total Gymnasts: ${stats.totalGymnasts}, Fully Scored Gymnasts: ${stats.fullyScoredGymnasts}, Progress Value: ${progressValue}%`,
+						);
+
+						return (
+							<Link
+								key={result._id}
+								href={`/admin/competitions/${competitions_id}/results/category/${result.categoryId}`}
+							>
+								<Card className="rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border-border hover:border-primary/50 group flex flex-col h-full">
+									<div className="flex justify-between items-start mb-4">
+										<span className="font-bold text-lg group-hover:text-primary transition-colors">
+											{result.category?.name}
+										</span>
+										<div className="flex flex-col items-end gap-1.5">
+											<div
+												className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full flex items-center gap-1 ${
+													result.checked
+														? "bg-green-100 text-green-700"
+														: "bg-amber-100 text-amber-700"
+												}`}
+											>
+												<Check className="w-3 h-3" />
+												{result.checked ? "Validé" : "À vérifier"}
+											</div>
+											<div
+												className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full flex items-center gap-1 ${
+													result.final
+														? "bg-blue-100 text-blue-700"
+														: "bg-slate-100 text-slate-500"
+												}`}
+											>
+												<Globe className="w-3 h-3" />
+												{result.final ? "Publié" : "Brouillon"}
+											</div>
 										</div>
 									</div>
-								</div>
-								<div className="text-sm text-muted-foreground">
-									Cliquez pour voir le classement détaillé
-								</div>
-							</Card>
-						</Link>
-					))}
+
+									<div className="mt-auto space-y-3">
+										<div className="flex justify-between text-xs font-medium">
+											<span className="text-muted-foreground">
+												Progression des notes
+											</span>
+											<span>
+												{stats.fullyScoredGymnasts} / {stats.totalGymnasts}
+											</span>
+										</div>
+										<Progress value={progressValue} className="h-2" />
+										<p className="text-[10px] text-muted-foreground italic text-right">
+											Cliquez pour voir le classement détaillé
+										</p>
+									</div>
+								</Card>
+							</Link>
+						);
+					})}
 				</div>
 			)}
 		</motion.div>

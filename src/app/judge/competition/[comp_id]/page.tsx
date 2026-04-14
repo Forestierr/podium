@@ -69,7 +69,9 @@ export default function ScoringPage({
 	const turnusId = turnus?._id;
 	const gymnastsData = useQuery(
 		api.turnus.getGymnastsForTurnus,
-		turnusId ? { turnusId } : "skip",
+		turnusId && judgePanel
+			? { turnusId, apparatus: judgePanel.apparatus }
+			: "skip",
 	);
 
 	const scoresForPanel = useQuery(
@@ -585,7 +587,9 @@ export default function ScoringPage({
 							<div className="flex items-center space-x-3">
 								<Button
 									className="h-12 px-8 text-base rounded-xl"
-									variant={(!activeGymnast || !isToleranceOk) ? "outline" : "default"}
+									variant={
+										!activeGymnast || !isToleranceOk ? "outline" : "default"
+									}
 									onClick={handleValidateAndNext}
 									disabled={!activeGymnast || !isToleranceOk}
 								>

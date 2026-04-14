@@ -127,6 +127,8 @@ export default defineSchema({
 		side: v.string(),
 		competitionId: v.id("competition"),
 		judgePanelsId: v.array(v.id("judgePanel")),
+		rotationIndex: v.optional(v.number()),
+		isFinished: v.optional(v.boolean()),
 	})
 		.index("by_competition", ["competitionId"])
 		.index("by_start_time", ["startTime"])

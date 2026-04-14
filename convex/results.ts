@@ -343,15 +343,71 @@ export const listResults = query({
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		const resultsWithCategory = [];
-		for (const result of results) {
-			const category = await ctx.db.get(result.categoryId);
-			resultsWithCategory.push({
-				...result,
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		const resultsWithStats = [];
+
+		for (const res of results) {
+			const category = await ctx.db.get(res.categoryId);
+			let totalGymnasts = 0;
+			let fullyScoredGymnasts = 0;
+			const processedGymnastIds = new Set<string>();
+
+			for (const turnus of turnuses) {
+				const groups = await ctx.db
+					.query("group")
+					.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+					.collect();
+
+				for (const group of groups) {
+					for (const gymnastId of group.gymnastsId) {
+						const gIdStr = String(gymnastId);
+						if (processedGymnastIds.has(gIdStr)) continue;
+
+						const gymnast = await ctx.db.get(gymnastId);
+						if (
+							gymnast &&
+							String(gymnast.categoryId) === String(res.categoryId)
+						) {
+							processedGymnastIds.add(gIdStr);
+							totalGymnasts++;
+
+							// Vérification des notes
+							const expectedScores = turnus.judgePanelsId.length;
+							if (expectedScores > 0) {
+								const scores = await ctx.db
+									.query("score")
+									.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
+									.collect();
+
+								const turnusScoresCount = scores.filter((s) =>
+									turnus.judgePanelsId.some(
+										(pid) => String(pid) === String(s.judgesPanelId),
+									),
+								).length;
+
+								if (turnusScoresCount >= expectedScores) {
+									fullyScoredGymnasts++;
+								}
+							}
+						}
+					}
+				}
+			}
+
+			resultsWithStats.push({
+				...res,
 				category,
+				stats: {
+					totalGymnasts,
+					fullyScoredGymnasts,
+				},
 			});
 		}
-		return resultsWithCategory;
+		return resultsWithStats;
 	},
 });
 
