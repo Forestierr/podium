@@ -21,6 +21,19 @@ export const getScoreForGymnastAndPanel = query({
 	},
 });
 
+export const getScoresForPanel = query({
+	args: {
+		judgesPanelId: v.id("judgePanel"),
+	},
+	handler: async (ctx, { judgesPanelId }) => {
+		const scores = await ctx.db
+			.query("score")
+			.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", judgesPanelId))
+			.collect();
+		return scores;
+	},
+});
+
 export const upsertGymnastScore = mutation({
 	args: {
 		gymnastId: v.id("gymnast"),

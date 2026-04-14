@@ -2,12 +2,21 @@
 
 import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
-import { RotateCcw, Save, Send, User, Wifi, WifiOff } from "lucide-react";
+import {
+	Check,
+	RotateCcw,
+	Save,
+	Send,
+	User,
+	Wifi,
+	WifiOff,
+} from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import React from "react";
 import { toast } from "sonner";
 
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -63,6 +72,11 @@ export default function ScoringPage({
 		turnusId ? { turnusId } : "skip",
 	);
 
+	const scoresForPanel = useQuery(
+		api.scores.getScoresForPanel,
+		judgePanel?._id ? { judgesPanelId: judgePanel._id } : "skip",
+	);
+
 	const judgesPanelId = judgePanel;
 	const gymnastId = activeGymnast?.id;
 
@@ -77,6 +91,18 @@ export default function ScoringPage({
 	);
 
 	const upsertScore = useMutation(api.scores.upsertGymnastScore);
+
+	const activeGymnastRef = useRef<HTMLButtonElement | null>(null);
+
+	// Auto-scroll when active gymnast changes
+	useEffect(() => {
+		if (activeGymnast?.id && activeGymnastRef.current) {
+			activeGymnastRef.current.scrollIntoView({
+				behavior: "smooth",
+				block: "center",
+			});
+		}
+	}, [activeGymnast?.id]);
 
 	// Effect to set the first active gymnast when gymnastsData loads
 	useEffect(() => {
@@ -106,16 +132,18 @@ export default function ScoringPage({
 		}
 	}, [getScore, activeGymnast]);
 
-	useEffect(() => {
-		const s1 = Number.parseFloat(scoreInput1);
-		const s2 = Number.parseFloat(scoreInput2);
+	const s1 = Number.parseFloat(scoreInput1);
+	const s2 = Number.parseFloat(scoreInput2);
+	const isToleranceOk =
+		!Number.isNaN(s1) && !Number.isNaN(s2) && checkTolerance(s1, s2);
 
+	useEffect(() => {
 		if (!Number.isNaN(s1) && !Number.isNaN(s2)) {
 			setAverageScore(((s1 + s2) / 2).toFixed(2));
 		} else {
 			setAverageScore("0.00");
 		}
-	}, [scoreInput1, scoreInput2]);
+	}, [s1, s2]);
 
 	const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -375,6 +403,11 @@ export default function ScoringPage({
 										<button
 											type="button"
 											key={gymnast._id}
+											ref={
+												activeGymnast?.id === gymnast._id
+													? activeGymnastRef
+													: null
+											}
 											className={`p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md w-full text-left ${
 												activeGymnast?.id === gymnast._id
 													? "border-blue-500 bg-accent shadow-md"
@@ -390,8 +423,15 @@ export default function ScoringPage({
 										>
 											<div className="flex items-center justify-between">
 												<div className="flex items-center space-x-4">
-													<div className="w-12 h-12 bg-ring/50 rounded-full flex items-center justify-center text-accent-foreground font-medium">
+													<div className="relative w-12 h-12 bg-ring/50 rounded-full flex items-center justify-center text-accent-foreground font-medium">
 														{index + 1}
+														{scoresForPanel?.some(
+															(s) => s.gymnastId === gymnast._id,
+														) && (
+															<div className="absolute inset-0 flex items-center justify-center bg-green-500/20 rounded-full">
+																<Check className="text-green-600 w-8 h-8" />
+															</div>
+														)}
 													</div>
 													<div>
 														<p className="font-medium text-base">
@@ -483,6 +523,37 @@ export default function ScoringPage({
 										</div>
 									</CardContent>
 								</Card>
+
+								{!isToleranceOk && scoreInput1 !== "" && scoreInput2 !== "" && (
+									<Alert variant="destructive" className="rounded-2xl border-2">
+										<AlertTitle className="text-lg font-bold">
+											Tolérance non respectée
+										</AlertTitle>
+										<AlertDescription className="text-base space-y-2 mt-2">
+											<p>
+												L'écart entre les deux notes est trop important pour la
+												note la plus haute ({Math.max(s1, s2).toFixed(1)}).
+											</p>
+											<div className="bg-destructive/10 p-4 rounded-xl space-y-1">
+												<p className="font-semibold">Rappel des règles :</p>
+												<ul className="list-disc ml-5">
+													<li>
+														Entre <strong>10.0</strong> et <strong>9.5</strong>{" "}
+														: max <strong>0.2</strong> d'écart
+													</li>
+													<li>
+														Entre <strong>9.4</strong> et <strong>8.8</strong> :
+														max <strong>0.3</strong> d'écart
+													</li>
+													<li>
+														Moins de <strong>8.8</strong> : max{" "}
+														<strong>0.5</strong> d'écart
+													</li>
+												</ul>
+											</div>
+										</AlertDescription>
+									</Alert>
+								)}
 							</TabsContent>
 						</Tabs>
 
@@ -505,9 +576,7 @@ export default function ScoringPage({
 									variant="outline"
 									className="h-12 px-6 text-base rounded-xl"
 									onClick={() => handleSaveScore(true)}
-									disabled={
-										!activeGymnast || (scoreInput1 === "" && scoreInput2 === "")
-									}
+									disabled={!activeGymnast || !isToleranceOk}
 								>
 									<Save className="w-5 h-5 mr-2" />
 									Sauvegarder
@@ -515,11 +584,10 @@ export default function ScoringPage({
 							</div>
 							<div className="flex items-center space-x-3">
 								<Button
-									className="h-12 px-8 text-base rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+									className="h-12 px-8 text-base rounded-xl"
+									variant={(!activeGymnast || !isToleranceOk) ? "outline" : "default"}
 									onClick={handleValidateAndNext}
-									disabled={
-										!activeGymnast || (scoreInput1 === "" && scoreInput2 === "")
-									}
+									disabled={!activeGymnast || !isToleranceOk}
 								>
 									<Send className="w-5 h-5 mr-2" />
 									Valider & Suivant
