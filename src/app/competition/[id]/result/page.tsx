@@ -29,6 +29,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = React.use(params);
 
 	const [openCards, setOpenCards] = useState<Record<number, boolean>>({});
+	const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
 
 	const toggleCard = (cardIndex: number) => {
 		setOpenCards((prevState) => ({
@@ -87,7 +88,10 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 						</h1>
 						<p className="text-1xl">{competition?.name}</p>
 					</div>
-					<Select value={"all"} onValueChange={(v) => console.log(v)}>
+					<Select
+						value={selectedCategoryId}
+						onValueChange={setSelectedCategoryId}
+					>
 						<SelectTrigger className="w-48">
 							<SelectValue placeholder="Catégorie" />
 						</SelectTrigger>
@@ -97,7 +101,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								(result: { category?: Doc<"category"> | null }) => (
 									<SelectItem
 										key={result.category?._id || "no-category"}
-										value={result.category?.name || "no-category"}
+										value={result.category?._id || "no-category"}
 									>
 										{result.category?.name || "Sans catégorie"}
 									</SelectItem>
@@ -114,8 +118,13 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 				</p>
 			)}
 
-			{categoryResults.length > 0 &&
-				categoryResults.map(
+			{categoryResults
+				.filter(
+					(result) =>
+						selectedCategoryId === "all" ||
+						result.category?._id === selectedCategoryId,
+				)
+				.map(
 					(
 						result: { category?: Doc<"category"> | null; results: any[] },
 						index: number,
