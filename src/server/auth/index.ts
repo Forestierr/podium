@@ -8,6 +8,11 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import EmailProvider from "next-auth/providers/nodemailer";
 import { env } from "~/env";
 
+// Ensure AUTH_URL is set for NextAuth, using PODIUM_PUBLIC_SITE_URL as fallback
+if (!process.env.AUTH_URL && env.PODIUM_PUBLIC_SITE_URL) {
+	process.env.AUTH_URL = env.PODIUM_PUBLIC_SITE_URL;
+}
+
 const {
 	auth: uncachedAuth,
 	handlers,

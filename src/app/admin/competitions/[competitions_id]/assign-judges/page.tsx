@@ -19,6 +19,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useMemo, useState } from "react";
 import React from "react";
 import { toast } from "sonner";
+import { env } from "~/env";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -200,7 +201,7 @@ function ConnectionLinkDialog({
 
 	const connectionUrl = useMemo(() => {
 		if (!accessCode) return "";
-		const baseUrl = window.location.origin;
+		const baseUrl = env.NEXT_PUBLIC_PODIUM_SITE_URL || window.location.origin;
 		return `${baseUrl}/judge/login/${accessCode}`;
 	}, [accessCode]);
 
