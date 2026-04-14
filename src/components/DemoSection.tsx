@@ -75,6 +75,7 @@ export function DemoSection() {
 								controls={true}
 								autoPlay={true}
 								playsInline
+								muted
 							>
 								<track
 									kind="captions"

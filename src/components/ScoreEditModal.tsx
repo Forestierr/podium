@@ -108,7 +108,7 @@ export function ScoreEditModal({
 					))}
 				</div>
 
-				<DialogFooter className="mt-6 flex justify-end space-x-3">
+				<DialogFooter className="mt-6">
 					<Button
 						variant="outline"
 						onClick={onClose}

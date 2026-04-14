@@ -332,12 +332,12 @@ function AssignJudgesView({
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.8 }}
-			className="relative min-h-screen text-foreground dark:text-foreground px-6 py-10 overflow-hidden"
+			className="relative min-h-screen text-foreground dark:text-foreground px-4 py-6 overflow-hidden"
 		>
 			{/* Header */}
-			<div className="flex flex-col md:flex-row md:justify-between md:items-center mb-10">
+			<div className="flex flex-col md:flex-row md:justify-between md:items-center mb-8">
 				<div>
-					<h1 className="text-3xl font-bold text-foreground dark:text-foreground">
+					<h1 className="text-2xl font-bold text-foreground dark:text-foreground">
 						Gestion des juges
 					</h1>
 					<p className="text-muted-foreground dark:text-muted-foreground text-sm mt-1">
@@ -356,7 +356,7 @@ function AssignJudgesView({
 					hidden: {},
 					visible: { transition: { staggerChildren: 0.1 } },
 				}}
-				className="grid md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5"
+				className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
 			>
 				{judgesWithLiveStatus === undefined ? (
 					<p>Chargement des juges assignés...</p>
@@ -373,10 +373,10 @@ function AssignJudgesView({
 							transition={{ delay: index * 0.1 }}
 							whileHover={{ scale: 1.02 }}
 						>
-							<Card className="border border-gray-200">
-								<CardHeader className="relative">
+							<Card className="border border-gray-200 shadow-sm">
+								<CardHeader className="relative p-4">
 									{judge.apparatus && (
-										<div className="absolute top-4 right-4">
+										<div className="absolute top-3 right-3">
 											<Badge
 												variant="outline"
 												className="text-[10px] font-semibold border-blue-200"
@@ -385,51 +385,48 @@ function AssignJudgesView({
 											</Badge>
 										</div>
 									)}
-									<CardTitle className="flex items-center space-x-4 text-xl">
-										<div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
-											<User className="w-7 h-7 text-blue-500" />
+									<CardTitle className="flex items-center space-x-3 text-lg">
+										<div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+											<User className="w-5 h-5 text-blue-500" />
 										</div>
-										<span>{judge.name}</span>
+										<span className="truncate">{judge.name}</span>
 									</CardTitle>
 								</CardHeader>
-								<CardContent className="space-y-4">
-									<div className="flex items-center justify-between">
-										<span className="text-base text-foreground dark:text-foreground">
-											Email :
-										</span>
-										<Badge variant="secondary" className="text-base px-4 py-2">
+								<CardContent className="space-y-3 p-4 pt-0">
+									<div className="flex items-center justify-between text-sm">
+										<span className="text-muted-foreground">Email :</span>
+										<Badge
+											variant="secondary"
+											className="text-[10px] px-2 py-0.5 max-w-[120px] truncate"
+										>
 											{judge.email}
 										</Badge>
 									</div>
 
-									<div className="flex items-center justify-between">
-										<span className="text-base text-foreground dark:text-foreground">
-											Statut :
-										</span>
-										<div className="flex items-center space-x-3">
+									<div className="flex items-center justify-between text-sm">
+										<span className="text-muted-foreground">Statut :</span>
+										<div className="flex items-center space-x-2">
 											{judge.active ? (
-												<CheckCircle className="w-6 h-6 text-green-500" />
+												<CheckCircle className="w-4 h-4 text-green-500" />
 											) : (
-												<XCircle className="w-6 h-6 text-red-500" />
+												<XCircle className="w-4 h-4 text-red-500" />
 											)}
-											<span className="text-foreground dark:text-foreground text-base font-medium">
+											<span className="text-foreground dark:text-foreground text-xs font-medium">
 												{judge.active ? "Actif" : "Inactif"}
 											</span>
 										</div>
 									</div>
 
-									<div className="flex items-center justify-between">
-										<span className="text-base text-foreground dark:text-foreground">
-											Connexion :
-										</span>
+									<div className="flex items-center justify-between text-sm">
+										<span className="text-muted-foreground">Connexion :</span>
 										<Badge
-											className={`text-base px-4 py-2 ${judge.connected ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+											className={`text-[10px] px-2 py-0.5 ${judge.connected ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
 										>
 											{judge.connected ? "En ligne" : "Hors ligne"}
 										</Badge>
 									</div>
 
-									<div className="pt-2">
+									<div className="pt-1">
 										<ConnectionLinkDialog
 											judgeId={judge._id}
 											judgeEmail={judge.email}

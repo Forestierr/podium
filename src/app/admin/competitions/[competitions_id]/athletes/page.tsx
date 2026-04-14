@@ -146,11 +146,15 @@ export default function AdminGymnastsPage() {
 					</p>
 				</div>
 
-				<div className="flex gap-2">
-					<Button variant="outline" onClick={() => setIsAddExistingOpen(true)}>
+				<div className="flex flex-col sm:flex-row gap-2">
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => setIsAddExistingOpen(true)}
+					>
 						<UserPlus className="mr-2 h-4 w-4" /> Ajouter existant
 					</Button>
-					<Button onClick={() => setIsCreateNewOpen(true)}>
+					<Button size="sm" onClick={() => setIsCreateNewOpen(true)}>
 						<Plus className="mr-2 h-4 w-4" /> Nouveau gymnaste
 					</Button>
 				</div>

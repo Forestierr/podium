@@ -3,17 +3,10 @@
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { useMutation } from "convex/react";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "~/components/ui/dialog";
-import { Input } from "~/components/ui/input";
 import { ScoreEditModal } from "./ScoreEditModal";
 
 interface GymnastWithScore {
@@ -50,30 +43,47 @@ function ResultStatus({ result, editable }: ResultStatusProps) {
 	};
 
 	return (
-		<div className="flex justify-between items-center bg-accent rounded shadow p-4 mb-4 hover:shadow-lg transition-shadow">
+		<div className="relative bg-card text-card-foreground border rounded-xl shadow-sm p-5 mb-4 hover:shadow-md transition-all">
 			<div>
-				<h3 className="text-lg font-semibold">
-					{result?.firstName} {result?.lastName}
+				<h3 className="text-xl font-bold mb-4 flex items-center gap-2 pr-10">
+					<span className="text-primary">{result?.lastName}</span>
+					<span className="font-medium">{result?.firstName}</span>
 				</h3>
-				{result.scores.map((score: GymnastWithScore["scores"][number]) => (
-					<div key={score._id} className="flex">
-						<p>
-							{score.apparatus} : {score.score1?.toFixed(2)} &{" "}
-							{score.score2?.toFixed(2)} ={" "}
-						</p>
-						<p className="font-bold ml-1"> {score.average?.toFixed(2)}</p>
-					</div>
-				))}
+
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+					{result.scores.map((score) => (
+						<div
+							key={score._id}
+							className="bg-muted/50 p-3 rounded-lg border border-border/50"
+						>
+							<p className="text-s font-bold uppercase text-muted-foreground mb-1 tracking-wider">
+								{score.apparatus}
+							</p>
+							<div className="flex justify-between items-baseline">
+								<div className="text-[14px] text-muted-foreground">
+									{score.score1?.toFixed(2)} & {score.score2?.toFixed(2)}
+								</div>
+								<p className="font-bold text-lg text-foreground">
+									{score.average?.toFixed(2)}
+								</p>
+							</div>
+						</div>
+					))}
+				</div>
 			</div>
+
 			{editable && (
 				<Button
-					variant="outline"
-					size="sm"
+					variant="ghost"
+					size="icon"
+					className="absolute top-4 right-4 h-8 w-8 rounded-full hover:bg-primary/10 hover:text-primary transition-colors"
 					onClick={() => setSelectedGymnast(result)}
 				>
-					Edit
+					<Pencil className="h-4 w-4" />
+					<span className="sr-only">Modifier</span>
 				</Button>
 			)}
+
 			{selectedGymnast && (
 				<ScoreEditModal
 					result={selectedGymnast}

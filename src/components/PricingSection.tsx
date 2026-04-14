@@ -89,7 +89,9 @@ export function PricingSection() {
 						>
 							<Card
 								className={`relative bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-2 hover:shadow-xl hover:-translate-y-1 transform transition-all duration-300 ${
-									plan.popular ? "ring-2 ring-blue-600 shadow-lg scale-105" : ""
+									plan.popular
+										? "ring-2 ring-blue-600 shadow-lg md:scale-105"
+										: ""
 								}`}
 							>
 								{/* Badge Pro */}
