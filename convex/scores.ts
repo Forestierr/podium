@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { internalRotateIfComplete } from "./turnus";
+import { requireJudge } from "./auth_helpers";
 
 export const getScoreForGymnastAndPanel = query({
 	args: {
@@ -43,6 +44,8 @@ export const upsertGymnastScore = mutation({
 		score2: v.number(),
 	},
 	handler: async (ctx, { gymnastId, judgesPanelId, score1, score2 }) => {
+		await requireJudge(ctx);
+
 		const existingScore = await ctx.db
 			.query("score")
 			.filter((q) =>

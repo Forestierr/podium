@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import type { Doc } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
+import { requireAdmin } from "./auth_helpers";
 
 // Create competition
 export const createCompetition = mutation({
@@ -13,31 +14,16 @@ export const createCompetition = mutation({
 		region: v.string(),
 		type: v.string(),
 	},
-	handler: async (
-		ctx,
-		{
-			name,
-			location,
-			startDate,
-			endDate,
-			region,
-			type,
-		}: {
-			name: string;
-			location: string;
-			startDate: string;
-			endDate: string;
-			region: string;
-			type: string;
-		},
-	) => {
+	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
+
 		const competition = await ctx.db.insert("competition", {
-			name,
-			location,
-			startDate,
-			endDate,
-			region,
-			type,
+			name: args.name,
+			location: args.location,
+			startDate: args.startDate,
+			endDate: args.endDate,
+			region: args.region,
+			type: args.type,
 		});
 		return competition;
 	},
@@ -61,10 +47,8 @@ export const deleteCompetition = mutation({
 	args: {
 		competitionId: v.id("competition"),
 	},
-	handler: async (
-		ctx,
-		{ competitionId }: { competitionId: Id<"competition"> },
-	) => {
+	handler: async (ctx, { competitionId }) => {
+		await requireAdmin(ctx);
 		await ctx.db.delete(competitionId);
 		return true;
 	},
@@ -83,6 +67,8 @@ export const updateCompetition = mutation({
 		bypassTimeCheck: v.optional(v.boolean()),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
+
 		const { id, ...data } = args;
 		const oldComp = await ctx.db.get(id);
 		await ctx.db.patch(id, data);
