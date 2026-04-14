@@ -3,11 +3,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "convex/react";
 import { format } from "date-fns";
-import { CalendarIcon, MoreVertical } from "lucide-react";
+import { CalendarIcon, MoreVertical, RefreshCw } from "lucide-react";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -273,6 +274,7 @@ export default function Page({
 	const createGroup = useMutation(api.group.createGroup);
 	const updateGroup = useMutation(api.group.updateGroup);
 	const deleteGroup = useMutation(api.group.deleteGroup);
+	const rotateTurnus = useMutation(api.turnus.rotateTurnus);
 
 	const groupForm = useForm<z.infer<typeof groupFormSchema>>({
 		resolver: zodResolver(groupFormSchema),
@@ -813,6 +815,7 @@ export default function Page({
 								isReadOnly={isCompetitionStarted}
 								onEditGroup={handleEditGroup}
 								onDeleteGroup={(id) => deleteGroup({ id })}
+								onRotate={(id) => rotateTurnus({ turnusId: id })}
 							/>
 						))}
 					</div>
@@ -833,6 +836,7 @@ function TurnusCard({
 	isReadOnly,
 	onEditGroup,
 	onDeleteGroup,
+	onRotate,
 }: {
 	turnus: ScheduleData;
 	judgePanels: Doc<"judgePanel">[] | undefined;
@@ -842,35 +846,113 @@ function TurnusCard({
 	isReadOnly: boolean;
 	onEditGroup: (g: Doc<"group">) => void;
 	onDeleteGroup: (id: Id<"group">) => void;
+	onRotate: (id: Id<"turnus">) => void;
 }) {
+	const [isRotating, setIsRotating] = useState(false);
+	const turnusData = useQuery(api.turnus.getTurnusStatus, {
+		turnusId: turnus._id,
+	});
+
+	const turnusStatus = turnusData?.status;
+	const isFinished = turnusData?.isFinished ?? false;
+
+	const totalMissing =
+		turnusStatus?.reduce((acc, curr) => acc + curr.missing, 0) ?? 0;
+	const isAllScored =
+		turnusStatus && turnusStatus.length > 0 && totalMissing === 0;
+
+	const handleRotate = async () => {
+		if (isFinished) return;
+		if (totalMissing > 0) {
+			const confirmRotation = window.confirm(
+				`Attention: Il manque encore ${totalMissing} note(s) pour cette rotation. Voulez-vous vraiment passer à la rotation suivante ?`,
+			);
+			if (!confirmRotation) return;
+		}
+
+		setIsRotating(true);
+		try {
+			await onRotate(turnus._id);
+		} finally {
+			setIsRotating(false);
+		}
+	};
+
 	return (
 		<Card>
 			<CardHeader className="flex flex-row items-center justify-between">
-				<CardTitle>
-					Tournus du {turnus.date} ({turnus.side}) -{" "}
-					{formatMillisToHHMM(turnus.startTime)} à{" "}
-					{formatMillisToHHMM(turnus.endTime)}
-				</CardTitle>
-				{!isReadOnly && (
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button variant="ghost" size="icon">
-								<MoreVertical className="h-4 w-4" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent>
-							<DropdownMenuItem onClick={() => onEdit(turnus)}>
-								Editer
-							</DropdownMenuItem>
-							<DropdownMenuItem
-								onClick={() => onDelete(turnus._id)}
-								className="text-red-600"
-							>
-								Supprimer
-							</DropdownMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
-				)}
+				<div className="flex flex-col">
+					<CardTitle>
+						Tournus du {turnus.date} ({turnus.side}) -{" "}
+						{formatMillisToHHMM(turnus.startTime)} à{" "}
+						{formatMillisToHHMM(turnus.endTime)}
+					</CardTitle>
+					<div className="flex flex-wrap gap-2 mt-2">
+						{isFinished ? (
+							<Badge className="bg-blue-600 text-white border-blue-700">
+								Tournus terminé
+							</Badge>
+						) : (
+							<>
+								{turnus.rotationIndex !== undefined && (
+									<Badge variant="secondary" className="text-xs">
+										Rotation: {turnus.rotationIndex + 1}
+									</Badge>
+								)}
+								{turnusStatus?.map((status) => (
+									<Badge
+										key={status.apparatus}
+										variant={status.missing === 0 ? "secondary" : "outline"}
+										className={`text-xs ${status.missing > 0 ? "border-amber-500 text-amber-600" : "bg-green-100 text-green-700 border-green-200"}`}
+									>
+										{status.apparatus}: {status.scored}/{status.total} notes
+									</Badge>
+								))}
+							</>
+						)}
+					</div>
+				</div>
+				<div className="flex items-center gap-2">
+					{!isFinished && (
+						<Button
+							variant={isAllScored ? "default" : "outline"}
+							size="sm"
+							onClick={handleRotate}
+							disabled={isRotating}
+							className={
+								isAllScored
+									? "bg-green-600 hover:bg-green-700 text-white border-green-600"
+									: ""
+							}
+						>
+							<RefreshCw
+								className={`h-4 w-4 mr-2 ${isRotating ? "animate-spin" : ""}`}
+							/>
+							Prochaine Rotation
+						</Button>
+					)}
+
+					{!isReadOnly && (
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="ghost" size="icon">
+									<MoreVertical className="h-4 w-4" />
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent>
+								<DropdownMenuItem onClick={() => onEdit(turnus)}>
+									Editer
+								</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={() => onDelete(turnus._id)}
+									className="text-red-600"
+								>
+									Supprimer
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					)}
+				</div>
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<div>

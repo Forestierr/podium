@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import { internalRotateIfComplete } from "./turnus";
 
 export const getScoreForGymnastAndPanel = query({
 	args: {
@@ -18,6 +19,19 @@ export const getScoreForGymnastAndPanel = query({
 			)
 			.first();
 		return score;
+	},
+});
+
+export const getScoresForPanel = query({
+	args: {
+		judgesPanelId: v.id("judgePanel"),
+	},
+	handler: async (ctx, { judgesPanelId }) => {
+		const scores = await ctx.db
+			.query("score")
+			.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", judgesPanelId))
+			.collect();
+		return scores;
 	},
 });
 
@@ -52,23 +66,36 @@ export const upsertGymnastScore = mutation({
 		}
 		const average = count > 0 ? sum / count : 0;
 
+		let scoreId: Id<"score">;
 		if (existingScore) {
 			await ctx.db.patch(existingScore._id, {
 				score1,
 				score2,
 				average,
 			});
-			return existingScore._id;
+			scoreId = existingScore._id;
+		} else {
+			scoreId = await ctx.db.insert("score", {
+				gymnastId,
+				judgesPanelId,
+				score1,
+				score2,
+				average,
+				validated: false,
+			});
 		}
 
-		const newScoreId = await ctx.db.insert("score", {
-			gymnastId,
-			judgesPanelId,
-			score1,
-			score2,
-			average,
-			validated: false,
-		});
-		return newScoreId;
+		// Check for auto-rotation
+		// Find turnus by checking if judgesPanelId is in judgePanelsId array
+		const allTurnus = await ctx.db.query("turnus").collect();
+		const relatedTurnus = allTurnus.find((t) =>
+			t.judgePanelsId.includes(judgesPanelId),
+		);
+
+		if (relatedTurnus) {
+			await internalRotateIfComplete(ctx, relatedTurnus._id);
+		}
+
+		return scoreId;
 	},
 });
