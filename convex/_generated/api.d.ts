@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as authAdapter from "../authAdapter.js";
+import type * as auth_helpers from "../auth_helpers.js";
 import type * as category from "../category.js";
 import type * as competitions from "../competitions.js";
 import type * as group from "../group.js";
@@ -20,6 +21,7 @@ import type * as presence from "../presence.js";
 import type * as results from "../results.js";
 import type * as schedule from "../schedule.js";
 import type * as scores from "../scores.js";
+import type * as test_test_utils from "../test/test_utils.js";
 import type * as turnus from "../turnus.js";
 
 import type {
@@ -39,6 +41,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   authAdapter: typeof authAdapter;
+  auth_helpers: typeof auth_helpers;
   category: typeof category;
   competitions: typeof competitions;
   group: typeof group;
@@ -49,6 +52,7 @@ declare const fullApi: ApiFromModules<{
   results: typeof results;
   schedule: typeof schedule;
   scores: typeof scores;
+  "test/test_utils": typeof test_test_utils;
   turnus: typeof turnus;
 }>;
 declare const fullApiWithMounts: typeof fullApi;

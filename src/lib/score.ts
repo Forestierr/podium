@@ -16,5 +16,6 @@ export function checkTolerance(score1: number, score2: number): boolean {
 		return false;
 	}
 
-	return difference <= tolerance;
+	// Round to avoid floating point precision issues
+	return Math.round(difference * 1000) / 1000 <= tolerance;
 }

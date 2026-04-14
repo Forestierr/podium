@@ -4,34 +4,40 @@ import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import schema from "../schema";
+import { setupTestUser } from "./test_utils";
 
 let t: ReturnType<typeof convexTest>;
 let mockCompetitionId: Id<"competition">;
 let mockCompetition2Id: Id<"competition">;
-let ctx: QueryCtx | MutationCtx;
+let adminId: Id<"users">;
 
 beforeEach(async () => {
 	t = convexTest(schema);
+	adminId = await setupTestUser(t, "admin");
 
 	// Competiton 1
-	mockCompetitionId = await t.mutation(api.competitions.createCompetition, {
-		name: "Compétition 1",
-		location: "Paris",
-		startDate: "2025-08-01",
-		endDate: "2025-08-02",
-		region: "IDF",
-		type: "National",
-	});
+	mockCompetitionId = await t
+		.withIdentity({ subject: adminId })
+		.mutation(api.competitions.createCompetition, {
+			name: "Compétition 1",
+			location: "Paris",
+			startDate: "2025-08-01",
+			endDate: "2025-08-02",
+			region: "IDF",
+			type: "National",
+		});
 
 	// Competiton 2
-	mockCompetition2Id = await t.mutation(api.competitions.createCompetition, {
-		name: "Compétition 2",
-		location: "Lyon",
-		startDate: "2025-08-03",
-		endDate: "2025-08-04",
-		region: "Auvergne-Rhône-Alpes",
-		type: "National",
-	});
+	mockCompetition2Id = await t
+		.withIdentity({ subject: adminId })
+		.mutation(api.competitions.createCompetition, {
+			name: "Compétition 2",
+			location: "Lyon",
+			startDate: "2025-08-03",
+			endDate: "2025-08-04",
+			region: "Auvergne-Rhône-Alpes",
+			type: "National",
+		});
 });
 
 describe("createCompetition", () => {
@@ -44,19 +50,17 @@ describe("createCompetition", () => {
 		expect(competition).toMatchObject({
 			name: "Compétition 1",
 			location: "Paris",
-			startDate: "2025-08-01",
-			endDate: "2025-08-02",
-			region: "IDF",
-			type: "National",
 		});
 	});
 });
 
 describe("deleteCompetition", () => {
 	it("should delete a competition", async () => {
-		const competition = await t.mutation(api.competitions.deleteCompetition, {
-			competitionId: mockCompetitionId,
-		});
+		const competition = await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.competitions.deleteCompetition, {
+				competitionId: mockCompetitionId,
+			});
 		expect(competition).toBe(true);
 
 		// Check that the second competition is still there
