@@ -95,6 +95,13 @@ export default function ScoringPage({
 	const upsertScore = useMutation(api.scores.upsertGymnastScore);
 
 	const activeGymnastRef = useRef<HTMLButtonElement | null>(null);
+	const lastRotationIndex = useRef<number | undefined>(undefined);
+	const lastGymnastIds = useRef<string>("");
+
+	// Track gymnasts list as string for change detection
+	const gymnastIdsString = JSON.stringify(
+		gymnastsData?.map((g) => g._id) || [],
+	);
 
 	// Auto-scroll when active gymnast changes
 	useEffect(() => {
@@ -106,33 +113,67 @@ export default function ScoringPage({
 		}
 	}, [activeGymnast?.id]);
 
-	// Effect to set the first active gymnast when gymnastsData loads
+	// Effect to set or reset active gymnast when gymnasts data or rotation changes
 	useEffect(() => {
-		if (
-			Array.isArray(gymnastsData) &&
-			gymnastsData.length > 0 &&
-			gymnastsData[0] &&
-			!activeGymnast
-		) {
-			setActiveGymnast({
-				id: gymnastsData[0]._id,
-				name: `${gymnastsData[0].firstName} ${gymnastsData[0].lastName}`,
-				category: gymnastsData[0].categoryName,
-			});
+		// Wait for data to load
+		if (gymnastsData === undefined) return;
+
+		// If no gymnasts, reset active gymnast (end of turnus)
+		if (gymnastsData.length === 0) {
+			if (activeGymnast !== null) {
+				setActiveGymnast(null);
+			}
+			lastGymnastIds.current = gymnastIdsString;
+			return;
 		}
-	}, [gymnastsData, activeGymnast]);
+
+		// Check if rotation has changed
+		const rotationChanged =
+			lastRotationIndex.current !== undefined &&
+			turnus?.rotationIndex !== lastRotationIndex.current;
+
+		// Check if data changed significantly (gymnasts IDs)
+		const dataChanged = gymnastIdsString !== lastGymnastIds.current;
+
+		// Check if current gymnast still belongs to the new list
+		const currentStillExists = gymnastsData.some(
+			(g: { _id: Id<"gymnast"> }) => g._id === activeGymnast?.id,
+		);
+
+		// Reset to first gymnast if:
+		// 1. Rotation index changed (explicit rotation)
+		// 2. Data changed AND we didn't have an active gymnast (initial load or new list)
+		// 3. Data changed AND current gymnast is no longer there (implicit rotation/group change)
+		if (
+			rotationChanged ||
+			(dataChanged && (!activeGymnast || !currentStillExists))
+		) {
+			const first = gymnastsData[0];
+			if (first) {
+				setActiveGymnast({
+					id: first._id,
+					name: `${first.firstName} ${first.lastName}`,
+					category: first.categoryName,
+				});
+			}
+		}
+
+		// Update our tracking refs
+		lastRotationIndex.current = turnus?.rotationIndex;
+		lastGymnastIds.current = gymnastIdsString;
+	}, [gymnastsData, turnus?.rotationIndex, activeGymnast, gymnastIdsString]);
 
 	// Load scores for the active gymnast
 	useEffect(() => {
 		if (getScore) {
 			setScoreInput1(getScore.score1 > 0 ? String(getScore.score1) : "");
 			setScoreInput2(getScore.score2 > 0 ? String(getScore.score2) : "");
-		} else if (activeGymnast) {
-			// Reset if no score found for this gymnast/panel or if gymnast changes
+		} else {
+			// Reset if no score found for this gymnast/panel or if loading/null
 			setScoreInput1("");
 			setScoreInput2("");
 		}
-	}, [getScore, activeGymnast]);
+	}, [getScore]);
 
 	const s1 = Number.parseFloat(scoreInput1);
 	const s2 = Number.parseFloat(scoreInput2);
