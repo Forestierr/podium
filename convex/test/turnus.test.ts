@@ -77,7 +77,7 @@ describe("turnus", () => {
 		// No scores added yet
 		await t.run(async (ctx) => {
 			const { internalRotateIfComplete } = await import("../turnus");
-			await internalRotateIfComplete(ctx as any, turnusId);
+			await internalRotateIfComplete(ctx as unknown as any, turnusId);
 		});
 
 		const turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
@@ -103,10 +103,10 @@ describe("turnus", () => {
 		const groups = await t.run(async (ctx) =>
 			ctx.db
 				.query("group")
-				.withIndex("by_turnus", (q) => q.eq("turnusId", turnusId))
+				.filter((q) => q.eq(q.field("turnusId"), turnusId))
 				.collect(),
 		);
-		expect(groups[0].apparatusCurrent).toBe("RE");
+		expect(groups[0]?.apparatusCurrent).toBe("RE");
 	});
 
 	it("should mark turnus as finished after all rotations", async () => {

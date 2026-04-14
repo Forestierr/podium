@@ -1,8 +1,8 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
-import { internalRotateIfComplete } from "./turnus";
 import { requireJudge } from "./auth_helpers";
+import { internalRotateIfComplete } from "./turnus";
 
 export const getScoreForGymnastAndPanel = query({
 	args: {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
+import { setupTestUser } from "./test_utils";
 
 describe("Authentication and Roles", () => {
 	it("should prevent non-admins from creating competitions", async () => {
@@ -21,17 +22,11 @@ describe("Authentication and Roles", () => {
 		).rejects.toThrow("Unauthorized: Admin role required");
 
 		// Judge user
-		let judgeId: Id<"users">;
-		await t.run(async (ctx) => {
-			judgeId = await ctx.db.insert("users", {
-				email: "judge@test.com",
-				role: "judge",
-			});
-		});
+		const judgeId = await setupTestUser(t, "judge");
 
 		await expect(
 			t
-				.withIdentity({ subject: judgeId! })
+				.withIdentity({ subject: judgeId })
 				.mutation(api.competitions.createCompetition, {
 					name: "Fail Judge",
 					location: "Fail",
@@ -45,16 +40,10 @@ describe("Authentication and Roles", () => {
 
 	it("should allow admins to create competitions", async () => {
 		const t = convexTest(schema);
-		let adminId: Id<"users">;
-		await t.run(async (ctx) => {
-			adminId = await ctx.db.insert("users", {
-				email: "admin@test.com",
-				role: "admin",
-			});
-		});
+		const adminId = await setupTestUser(t, "admin");
 
 		const compId = await t
-			.withIdentity({ subject: adminId! })
+			.withIdentity({ subject: adminId })
 			.mutation(api.competitions.createCompetition, {
 				name: "Success Admin",
 				location: "Success",
@@ -69,15 +58,11 @@ describe("Authentication and Roles", () => {
 
 	it("should only allow judges to upsert scores", async () => {
 		const t = convexTest(schema);
-		let judgeId: Id<"users">;
-		let gymnastId: Id<"gymnast">;
-		let panelId: Id<"judgePanel">;
+		const judgeId = await setupTestUser(t, "judge");
+		let gymnastId: Id<"gymnast"> | null = null;
+		let panelId: Id<"judgePanel"> | null = null;
 
 		await t.run(async (ctx) => {
-			judgeId = await ctx.db.insert("users", {
-				email: "judge@test.com",
-				role: "judge",
-			});
 			const clubId = await ctx.db.insert("club", {
 				name: "C",
 				email: "e",
@@ -98,11 +83,13 @@ describe("Authentication and Roles", () => {
 			});
 		});
 
+		if (!gymnastId || !panelId) throw new Error("Setup failed");
+
 		// Fail for anonymous
 		await expect(
 			t.mutation(api.scores.upsertGymnastScore, {
-				gymnastId: gymnastId!,
-				judgesPanelId: panelId!,
+				gymnastId: gymnastId,
+				judgesPanelId: panelId,
 				score1: 9,
 				score2: 9,
 			}),
@@ -110,17 +97,17 @@ describe("Authentication and Roles", () => {
 
 		// Success for judge
 		await t
-			.withIdentity({ subject: judgeId! })
+			.withIdentity({ subject: judgeId })
 			.mutation(api.scores.upsertGymnastScore, {
-				gymnastId: gymnastId!,
-				judgesPanelId: panelId!,
+				gymnastId: gymnastId,
+				judgesPanelId: panelId,
 				score1: 9.5,
 				score2: 9.6,
 			});
 
 		const score = await t.query(api.scores.getScoreForGymnastAndPanel, {
-			gymnastId: gymnastId!,
-			judgesPanelId: panelId!,
+			gymnastId: gymnastId,
+			judgesPanelId: panelId,
 		});
 		expect(score?.score1).toBe(9.5);
 	});

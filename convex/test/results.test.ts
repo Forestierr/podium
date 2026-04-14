@@ -83,7 +83,7 @@ describe("results", () => {
 
 		const results = await t.query(api.results.listResults, { competitionId });
 		expect(results.length).toBe(1);
-		expect(results[0].categoryId).toBe(categoryId);
+		expect(results[0]?.categoryId).toBe(categoryId);
 	});
 
 	it("should calculate category results with ranks", async () => {
@@ -114,14 +114,14 @@ describe("results", () => {
 
 		expect(results.length).toBe(2);
 		// Bob should be 1st because 9.8 > 9.5
-		expect(results[0].firstName).toBe("Bob");
-		expect(results[0].rank).toBe(1);
-		expect(results[0].total).toBe(9.8);
+		expect(results[0]?.firstName).toBe("Bob");
+		expect(results[0]?.rank).toBe(1);
+		expect(results[0]?.total).toBe(9.8);
 
 		// Alice should be 2nd
-		expect(results[1].firstName).toBe("Alice");
-		expect(results[1].rank).toBe(2);
-		expect(results[1].total).toBe(9.5);
+		expect(results[1]?.firstName).toBe("Alice");
+		expect(results[1]?.rank).toBe(2);
+		expect(results[1]?.total).toBe(9.5);
 	});
 
 	it("should correctly handle score updates for ranking", async () => {
@@ -149,7 +149,7 @@ describe("results", () => {
 			competitionId,
 			categoryId,
 		});
-		expect(results[0].firstName).toBe("Alice");
+		expect(results[0]?.firstName).toBe("Alice");
 
 		// Bob improves to 9.7
 		await t
@@ -165,7 +165,7 @@ describe("results", () => {
 			competitionId,
 			categoryId,
 		});
-		expect(results[0].firstName).toBe("Bob");
-		expect(results[0].total).toBe(9.7);
+		expect(results[0]?.firstName).toBe("Bob");
+		expect(results[0]?.total).toBe(9.7);
 	});
 });

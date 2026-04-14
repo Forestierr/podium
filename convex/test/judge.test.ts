@@ -33,8 +33,8 @@ describe("judge", () => {
 
 		const judges = await t.query(api.judge.listJudge, { ignoreJudgeIds: [] });
 		expect(judges.length).toBe(1);
-		expect(judges[0].name).toBe("Judge Dredd");
-		expect(judges[0].role).toBe("judge");
+		expect(judges[0]?.name).toBe("Judge Dredd");
+		expect(judges[0]?.role).toBe("judge");
 
 		await t.mutation(api.judge.updateJudge, {
 			id: judgeId,
@@ -44,7 +44,7 @@ describe("judge", () => {
 		const updatedJudges = await t.query(api.judge.listJudge, {
 			ignoreJudgeIds: [],
 		});
-		expect(updatedJudges[0].name).toBe("Judge Dredd Updated");
+		expect(updatedJudges[0]?.name).toBe("Judge Dredd Updated");
 
 		await t.mutation(api.judge.deleteJudge, { id: judgeId });
 		const emptyJudges = await t.query(api.judge.listJudge, {
@@ -66,8 +66,8 @@ describe("judge", () => {
 
 		const panels = await t.query(api.judge.listJudgePanels, {});
 		expect(panels.length).toBe(1);
-		expect(panels[0].apparatus).toBe("SOL");
-		expect(panels[0].judgesId).toContain(judgeId);
+		expect(panels[0]?.apparatus).toBe("SOL");
+		expect(panels[0]?.judgesId).toContain(judgeId);
 
 		// Assign another judge (mocked)
 		const judge3Id = await t.mutation(api.judge.createJudge, {
@@ -81,7 +81,7 @@ describe("judge", () => {
 		});
 
 		let updatedPanel = (await t.query(api.judge.listJudgePanels, {}))[0];
-		expect(updatedPanel.judgesId).toContain(judge3Id);
+		expect(updatedPanel?.judgesId).toContain(judge3Id);
 
 		// Unassign
 		await t.mutation(api.judge.unassignJudgeFromPanel, {
@@ -90,8 +90,8 @@ describe("judge", () => {
 		});
 
 		updatedPanel = (await t.query(api.judge.listJudgePanels, {}))[0];
-		expect(updatedPanel.judgesId).not.toContain(judgeId);
-		expect(updatedPanel.judgesId).toContain(judge3Id);
+		expect(updatedPanel?.judgesId).not.toContain(judgeId);
+		expect(updatedPanel?.judgesId).toContain(judge3Id);
 	});
 
 	describe("access codes", () => {

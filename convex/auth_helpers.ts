@@ -1,6 +1,6 @@
-import { Auth } from "convex/server";
-import { MutationCtx, QueryCtx } from "./_generated/server";
-import { Doc, Id } from "./_generated/dataModel";
+import type { Auth } from "convex/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { getViewerId } from "./auth";
 
 export async function getViewer(

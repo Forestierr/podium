@@ -39,7 +39,7 @@ describe("gymnasts and categories", () => {
 
 			const categories = await t.query(api.category.listCategory, {});
 			expect(categories.length).toBe(1);
-			expect(categories[0].name).toBe("P1");
+			expect(categories[0]?.name).toBe("P1");
 
 			await t.mutation(api.category.updateCategory, {
 				id,
@@ -74,9 +74,9 @@ describe("gymnasts and categories", () => {
 
 			const gymnasts = await t.query(api.gymnast.listGymnasts, {});
 			expect(gymnasts.length).toBe(1);
-			expect(gymnasts[0].firstName).toBe("John");
-			expect(gymnasts[0].clubName).toBe("Test Club");
-			expect(gymnasts[0].categoryName).toBe("P1");
+			expect(gymnasts[0]?.firstName).toBe("John");
+			expect(gymnasts[0]?.clubName).toBe("Test Club");
+			expect(gymnasts[0]?.categoryName).toBe("P1");
 
 			await t.mutation(api.gymnast.updateGymnast, {
 				id: gymnastId,
@@ -89,7 +89,7 @@ describe("gymnasts and categories", () => {
 			});
 
 			const updatedGymnasts = await t.query(api.gymnast.listGymnasts, {});
-			expect(updatedGymnasts[0].firstName).toBe("Johnny");
+			expect(updatedGymnasts[0]?.firstName).toBe("Johnny");
 
 			await t.mutation(api.gymnast.deleteGymnast, { id: gymnastId });
 			const emptyGymnasts = await t.query(api.gymnast.listGymnasts, {});
