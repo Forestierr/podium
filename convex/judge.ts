@@ -120,14 +120,6 @@ export const listJudgePanels = query({
 	},
 });
 
-export const listGymnasts = query({
-	args: {},
-	handler: async (ctx: QueryCtx, args) => {
-		const judgePanels = await ctx.db.query("gymnast").collect();
-		return judgePanels;
-	},
-});
-
 export const listGymnastsForCompetition = query({
 	args: {
 		competitionId: v.id("competition"),

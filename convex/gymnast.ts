@@ -20,17 +20,17 @@ export const listGymnasts = query({
 	handler: async (ctx) => {
 		const gymnasts = await ctx.db.query("gymnast").collect();
 
-		return await Promise.all(
-			gymnasts.map(async (g) => {
-				const club = await ctx.db.get(g.clubId);
-				const category = await ctx.db.get(g.categoryId);
-				return {
-					...g,
-					clubName: club?.name ?? "Inconnu",
-					categoryName: category?.name ?? "Inconnu",
-				};
-			}),
-		);
+		const results = [];
+		for (const g of gymnasts) {
+			const club = g.clubId ? await ctx.db.get(g.clubId) : null;
+			const category = g.categoryId ? await ctx.db.get(g.categoryId) : null;
+			results.push({
+				...g,
+				clubName: club?.name ?? "Inconnu",
+				categoryName: category?.name ?? "Inconnu",
+			});
+		}
+		return results;
 	},
 });
 
