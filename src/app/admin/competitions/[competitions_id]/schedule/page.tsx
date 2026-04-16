@@ -612,32 +612,22 @@ export default function Page({
 										control={turnusForm.control}
 										name="date"
 										render={({ field }) => (
-											<FormItem className="flex flex-col">
+											<FormItem>
 												<FormLabel>Date</FormLabel>
-												<FormField
-													control={turnusForm.control}
-													name="date"
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Date</FormLabel>
-															<FormControl>
-																<Input
-																	type="date"
-																	className="text-foreground dark:text-foreground rounded-xl border-gray-300"
-																	value={
-																		field.value
-																			? format(field.value, "yyyy-MM-dd")
-																			: ""
-																	}
-																	onChange={(e) =>
-																		field.onChange(new Date(e.target.value))
-																	}
-																/>
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
+												<FormControl>
+													<Input
+														type="date"
+														className="text-foreground dark:text-foreground rounded-xl border-gray-300"
+														value={
+															field.value
+																? format(field.value, "yyyy-MM-dd")
+																: ""
+														}
+														onChange={(e) =>
+															field.onChange(new Date(e.target.value))
+														}
+													/>
+												</FormControl>
 												<FormMessage />
 											</FormItem>
 										)}
@@ -650,7 +640,7 @@ export default function Page({
 												<FormItem>
 													<FormLabel>Heure de début (HH:MM)</FormLabel>
 													<FormControl>
-														<Input type="time" {...field} />
+														<Input type="time" lang="fr" {...field} />
 													</FormControl>
 													<FormMessage />
 												</FormItem>
@@ -663,7 +653,7 @@ export default function Page({
 												<FormItem>
 													<FormLabel>Heure de fin (HH:MM)</FormLabel>
 													<FormControl>
-														<Input type="time" {...field} />
+														<Input type="time" lang="fr" {...field} />
 													</FormControl>
 													<FormMessage />
 												</FormItem>

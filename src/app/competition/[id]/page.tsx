@@ -172,7 +172,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 												: "text-slate-400"
 										}`}
 									>
-										{isLive ? "Accéder au live" : "Bientôt disponible"}
+										{isLive ? "Accéder au live" : status === "À venir" ? "Live non disponible" : "Le live est terminé"}
 										{isLive && <ChevronRight className="w-4 h-4" />}
 									</div>
 								</CardContent>
