@@ -150,6 +150,7 @@ export const allResults = query({
 				id: Id<"gymnast">;
 				firstName: string;
 				lastName: string;
+				birthYear: string;
 				scores: Array<{
 					_id: Id<"score">;
 					apparatus: string;
@@ -626,6 +627,7 @@ export const allResultsForExport = query({
 				id: Id<"gymnast">;
 				firstName: string;
 				lastName: string;
+				birthYear: string;
 				scores: Array<{
 					_id: Id<"score">;
 					apparatus: string;

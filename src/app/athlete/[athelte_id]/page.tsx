@@ -78,7 +78,10 @@ export default function AthleteProfilePage() {
 					scores: [],
 				};
 			}
-			acc[score.competitionName].scores.push(score);
+			const group = acc[score.competitionName];
+			if (group) {
+				group.scores.push(score);
+			}
 			return acc;
 		},
 		{},

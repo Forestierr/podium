@@ -45,7 +45,7 @@ interface TurnusData {
 		location: string;
 		startDate: string;
 		endDate: string;
-	};
+	} | null;
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
