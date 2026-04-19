@@ -227,7 +227,97 @@ export const getResultByCategory = query({
 	},
 });
 
-// Results by category : gymnasts of a category, the scores with total.
+async function getCategoryResultsInternal(
+	ctx: QueryCtx,
+	competitionId: Id<"competition">,
+	categoryId: Id<"category">,
+) {
+	const turnusList = await ctx.db
+		.query("turnus")
+		.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+		.collect();
+
+	const groups: Doc<"group">[] = [];
+
+	for (const turnus of turnusList) {
+		const groupForTurnus = await ctx.db
+			.query("group")
+			.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+			.collect();
+
+		groups.push(...groupForTurnus);
+	}
+
+	const gymnastIds = groups.flatMap((group: Doc<"group">) => group.gymnastsId);
+
+	const gymnasts = (
+		await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
+	).filter((g) => g !== null && g.categoryId === categoryId);
+
+	const gymnastIdSet = new Set(
+		gymnasts.filter((g): g is Doc<"gymnast"> => g !== null).map((g) => g._id),
+	);
+
+	const clubs: Doc<"club">[] = [];
+
+	for (const g of gymnasts) {
+		if (g?.clubId && !clubs.some((c) => c._id === g.clubId)) {
+			const club = await ctx.db.get(g.clubId);
+			if (club) {
+				clubs.push(club);
+			}
+		}
+	}
+	const clubMap = new Map(clubs.map((c) => [c._id, c]));
+
+	// Pre-fetch all scores to get judge panels
+	const allRawScores = [];
+	for (const gymnastId of gymnastIdSet) {
+		const s = await ctx.db
+			.query("score")
+			.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
+			.collect();
+		allRawScores.push(...s);
+	}
+
+	const judgesPanelIds = [...new Set(allRawScores.map((s) => s.judgesPanelId))];
+	const judgesPanels = await Promise.all(
+		judgesPanelIds.map((id) => ctx.db.get(id)),
+	);
+	const judgesPanelMap = new Map(
+		judgesPanels
+			.filter((jp): jp is Doc<"judgePanel"> => jp !== null)
+			.map((jp) => [jp._id, jp]),
+	);
+
+	const allScores = allRawScores.map((score) => ({
+		...score,
+		apparatus: judgesPanelMap.get(score.judgesPanelId)?.apparatus || "Inconnu",
+	}));
+
+	const results = gymnasts
+		.filter((g): g is Doc<"gymnast"> => g !== null)
+		.map((g) => {
+			const gscores = allScores.filter((s) => s.gymnastId === g._id);
+			const total = gscores.reduce((sum, s) => sum + (s.average ?? 0), 0);
+			const club = g.clubId ? (clubMap.get(g.clubId)?.name ?? null) : null;
+			return {
+				...g,
+				id: g._id,
+				scores: gscores,
+				total,
+				club,
+			};
+		});
+
+	results.sort((a, b) => b.total - a.total);
+
+	return results.map((g, i) => ({
+		...g,
+		rank: i + 1,
+	}));
+}
+
 export const categoryResults = query({
 	args: {
 		competitionId: v.id("competition"),
@@ -240,95 +330,7 @@ export const categoryResults = query({
 			categoryId,
 		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
-		const turnusList = await ctx.db
-			.query("turnus")
-			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
-			.collect();
-
-		const groups: Doc<"group">[] = [];
-
-		for (const turnus of turnusList) {
-			const groupForTurnus = await ctx.db
-				.query("group")
-				.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
-				.collect();
-
-			groups.push(...groupForTurnus);
-		}
-
-		const gymnastIds = groups.flatMap(
-			(group: Doc<"group">) => group.gymnastsId,
-		);
-
-		const gymnasts = (
-			await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
-		).filter((g) => g !== null && g.categoryId === categoryId);
-
-		const gymnastIdSet = new Set(
-			gymnasts.filter((g): g is Doc<"gymnast"> => g !== null).map((g) => g._id),
-		);
-
-		const clubs: Doc<"club">[] = [];
-
-		for (const g of gymnasts) {
-			if (g?.clubId && !clubs.some((c) => c._id === g.clubId)) {
-				const club = await ctx.db.get(g.clubId);
-				if (club) {
-					clubs.push(club);
-				}
-			}
-		}
-		const clubMap = new Map(clubs.map((c) => [c._id, c]));
-
-		// Pre-fetch all scores to get judge panels
-		const allRawScores = [];
-		for (const gymnastId of gymnastIdSet) {
-			const s = await ctx.db
-				.query("score")
-				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
-				.collect();
-			allRawScores.push(...s);
-		}
-
-		const judgesPanelIds = [
-			...new Set(allRawScores.map((s) => s.judgesPanelId)),
-		];
-		const judgesPanels = await Promise.all(
-			judgesPanelIds.map((id) => ctx.db.get(id)),
-		);
-		const judgesPanelMap = new Map(
-			judgesPanels
-				.filter((jp): jp is Doc<"judgePanel"> => jp !== null)
-				.map((jp) => [jp._id, jp]),
-		);
-
-		const allScores = allRawScores.map((score) => ({
-			...score,
-			apparatus:
-				judgesPanelMap.get(score.judgesPanelId)?.apparatus || "Inconnu",
-		}));
-
-		const results = gymnasts
-			.filter((g): g is Doc<"gymnast"> => g !== null)
-			.map((g) => {
-				const gscores = allScores.filter((s) => s.gymnastId === g._id);
-				const total = gscores.reduce((sum, s) => sum + (s.average ?? 0), 0);
-				const club = g.clubId ? (clubMap.get(g.clubId)?.name ?? null) : null;
-				return {
-					...g,
-					id: g._id,
-					scores: gscores,
-					total,
-					club,
-				};
-			});
-
-		results.sort((a, b) => b.total - a.total);
-
-		return results.map((g, i) => ({
-			...g,
-			rank: i + 1,
-		}));
+		return await getCategoryResultsInternal(ctx, competitionId, categoryId);
 	},
 });
 
@@ -608,5 +610,57 @@ export const gymnastScores = query({
 		// TODO: ???
 
 		return scores;
+	},
+});
+
+export const allResultsForExport = query({
+	args: { competitionId: v.id("competition") },
+	handler: async (
+		ctx,
+		{ competitionId },
+	): Promise<{
+		competition: Doc<"competition">;
+		data: Array<{
+			category: Doc<"category">;
+			athletes: any[];
+		}>;
+	}> => {
+		// 1. Get competition info
+		const competition = await ctx.db.get(competitionId);
+		if (!competition) throw new Error("Compétition non trouvée");
+
+		// 2. Get all categories
+		const categories = await ctx.db.query("category").collect();
+		const categoryMap = new Map(categories.map((c) => [c._id, c]));
+
+		// 4. Get all results entries to see which categories are ready
+		const resultsEntries = await ctx.db
+			.query("result")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		// 5. For each category that has a result entry, get the full data
+		const exportData = [];
+
+		for (const entry of resultsEntries) {
+			const category = categoryMap.get(entry.categoryId);
+			if (!category) continue;
+
+			const gymnastResults = await getCategoryResultsInternal(
+				ctx,
+				competitionId,
+				entry.categoryId,
+			);
+
+			exportData.push({
+				category,
+				athletes: gymnastResults,
+			});
+		}
+
+		return {
+			competition,
+			data: exportData,
+		};
 	},
 });

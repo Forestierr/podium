@@ -193,7 +193,7 @@ describe("judge", () => {
 				api.judge.listJudgesWithAssignmentStatus,
 				{ competitionId },
 			);
-			const invited = judgesWithStatus.find((j) => j._id === judgeId);
+			const invited = judgesWithStatus.find((j: any) => j._id === judgeId);
 			expect(invited).toBeDefined();
 			expect(invited?.accessCode).toBe("INVITED1");
 			expect(invited?.inCompetition).toBe(true);
