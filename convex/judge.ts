@@ -499,6 +499,48 @@ export const generateJudgeAccessCode = mutation({
 	},
 });
 
+export const checkRateLimit = mutation({
+	args: { key: v.string() },
+	handler: async (ctx, args) => {
+		const limit = await ctx.db
+			.query("rateLimits")
+			.withIndex("by_key", (q) => q.eq("key", args.key))
+			.unique();
+
+		const now = Date.now();
+		const COOLDOWN_MS = 2000; // 2 seconds between attempts
+		const MAX_ATTEMPTS = 5;
+		const LOCKOUT_MS = 60000; // 1 minute lockout after max attempts
+
+		if (limit) {
+			// Check if currently locked out
+			if (limit.attempts >= MAX_ATTEMPTS && now - limit.lastAttempt < LOCKOUT_MS) {
+				const remaining = Math.ceil((LOCKOUT_MS - (now - limit.lastAttempt)) / 1000);
+				throw new Error(`Trop de tentatives. Réessayez dans ${remaining} secondes.`);
+			}
+
+			// Check if trying too fast
+			if (now - limit.lastAttempt < COOLDOWN_MS) {
+				throw new Error("Veuillez patienter entre deux tentatives.");
+			}
+
+			// Reset attempts if lockout period passed
+			const newAttempts = now - limit.lastAttempt > LOCKOUT_MS ? 1 : limit.attempts + 1;
+
+			await ctx.db.patch(limit._id, {
+				attempts: newAttempts,
+				lastAttempt: now,
+			});
+		} else {
+			await ctx.db.insert("rateLimits", {
+				key: args.key,
+				attempts: 1,
+				lastAttempt: now,
+			});
+		}
+	},
+});
+
 export const getJudgeByAccessCode = query({
 	args: { accessCode: v.string() },
 	handler: async (ctx, args) => {

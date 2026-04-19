@@ -190,4 +190,10 @@ export default defineSchema({
 	})
 		.index("by_code", ["code"])
 		.index("by_judge_competition", ["judgeId", "competitionId"]),
+
+	rateLimits: defineTable({
+		key: v.string(), // Identifier (like access code or session id)
+		attempts: v.number(),
+		lastAttempt: v.number(),
+	}).index("by_key", ["key"]),
 });
