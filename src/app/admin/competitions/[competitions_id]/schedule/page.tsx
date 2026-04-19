@@ -628,7 +628,10 @@ export default function Page({
 																				let nextIds: string[];
 																				if (allSelected) {
 																					nextIds = currentIds.filter(
-																						(id) => !categoryIds.includes(id),
+																						(id) =>
+																							!categoryIds.includes(
+																								id as Id<"gymnast">,
+																							),
 																					);
 																				} else {
 																					const newToAdds = categoryIds.filter(
