@@ -3,12 +3,20 @@
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
-import { Plus, Search, Trash2, UserCircle, UserPlus } from "lucide-react";
+import {
+	Check,
+	Plus,
+	Search,
+	Trash2,
+	UserCircle,
+	UserPlus,
+} from "lucide-react";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -19,6 +27,7 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { ScrollArea } from "~/components/ui/scroll-area";
 import {
 	Select,
 	SelectContent,
@@ -26,11 +35,13 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "~/components/ui/select";
+import { cn } from "~/lib/utils";
 
 export default function AdminGymnastsPage() {
 	const params = useParams();
 	const competitions_id = params?.competitions_id as Id<"competition">;
 	const [searchTerm, setSearchTerm] = useState("");
+	const [availableSearchTerm, setAvailableSearchTerm] = useState("");
 
 	const competitionGymnasts = useQuery(api.judge.listGymnastsForCompetition, {
 		competitionId: competitions_id,
@@ -49,7 +60,9 @@ export default function AdminGymnastsPage() {
 	const [isAddExistingOpen, setIsAddExistingOpen] = useState(false);
 	const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
 
-	const [selectedGymnastId, setSelectedGymnastId] = useState<string>("");
+	const [selectedGymnastIds, setSelectedGymnastIds] = useState<Set<string>>(
+		new Set(),
+	);
 	const [newGymnastData, setNewGymnastData] = useState({
 		firstName: "",
 		lastName: "",
@@ -59,6 +72,37 @@ export default function AdminGymnastsPage() {
 		categoryId: "" as Id<"category">,
 	});
 
+	// Filter out gymnasts already in competition
+	const availableGymnastsList = useMemo(() => {
+		if (!allGymnasts || !competitionGymnasts) return [];
+		return allGymnasts.filter(
+			(g) => !competitionGymnasts.some((cg) => cg._id === g._id),
+		);
+	}, [allGymnasts, competitionGymnasts]);
+
+	// Group available gymnasts by category
+	const groupedAvailableGymnasts = useMemo(() => {
+		const filtered = availableGymnastsList.filter((g) => {
+			const fullName = `${g.firstName} ${g.lastName}`.toLowerCase();
+			const club =
+				clubs?.find((c) => c._id === g.clubId)?.name?.toLowerCase() || "";
+			return (
+				fullName.includes(availableSearchTerm.toLowerCase()) ||
+				club.includes(availableSearchTerm.toLowerCase())
+			);
+		});
+
+		const grouped: Record<string, typeof availableGymnastsList> = {};
+		for (const g of filtered) {
+			const cat =
+				categories?.find((c) => c._id === g.categoryId)?.name ||
+				"Sans catégorie";
+			if (!grouped[cat]) grouped[cat] = [];
+			grouped[cat].push(g);
+		}
+		return grouped;
+	}, [availableGymnastsList, availableSearchTerm, categories, clubs]);
+
 	const filteredGymnasts = competitionGymnasts?.filter(
 		(g: { firstName: string; lastName: string; club: string }) =>
 			g.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -67,15 +111,19 @@ export default function AdminGymnastsPage() {
 	);
 
 	const handleAddExisting = async () => {
-		if (!selectedGymnastId) return;
+		if (selectedGymnastIds.size === 0) return;
 		try {
-			await addGymnastToComp({
-				gymnastId: selectedGymnastId as Id<"gymnast">,
-				competitionId: competitions_id,
-			});
-			toast.success("Gymnaste ajouté à la compétition.");
+			const promises = Array.from(selectedGymnastIds).map((id) =>
+				addGymnastToComp({
+					gymnastId: id as Id<"gymnast">,
+					competitionId: competitions_id,
+				}),
+			);
+			await Promise.all(promises);
+			toast.success(`${selectedGymnastIds.size} gymnaste(s) ajouté(s).`);
 			setIsAddExistingOpen(false);
-			setSelectedGymnastId("");
+			setSelectedGymnastIds(new Set());
+			setAvailableSearchTerm("");
 		} catch (error) {
 			toast.error("Erreur lors de l'ajout.");
 		}
@@ -254,47 +302,162 @@ export default function AdminGymnastsPage() {
 
 			{/* Dialog Add Existing */}
 			<Dialog open={isAddExistingOpen} onOpenChange={setIsAddExistingOpen}>
-				<DialogContent>
+				<DialogContent className="sm:max-w-[600px] flex flex-col max-h-[95vh]">
 					<DialogHeader>
-						<DialogTitle>Ajouter un gymnaste existant</DialogTitle>
+						<DialogTitle>Ajouter des gymnastes existants</DialogTitle>
 						<DialogDescription>
-							Choisissez un gymnaste dans la base de données.
+							Sélectionnez les gymnastes à inscrire à la compétition.
 						</DialogDescription>
 					</DialogHeader>
-					<div className="py-4">
-						<Label htmlFor="gymnast-select">Sélectionner un gymnaste</Label>
-						<Select
-							value={selectedGymnastId}
-							onValueChange={setSelectedGymnastId}
-						>
-							<SelectTrigger className="mt-2">
-								<SelectValue placeholder="Sélectionnez un gymnaste" />
-							</SelectTrigger>
-							<SelectContent>
-								{availableGymnasts?.map(
-									(g: {
-										_id: Id<"gymnast">;
-										lastName: string;
-										firstName: string;
-										clubName: string;
-									}) => (
-										<SelectItem key={g._id} value={g._id}>
-											{g.lastName} {g.firstName} ({g.clubName})
-										</SelectItem>
+					<div className="flex flex-col py-4 overflow-hidden">
+						<div className="relative mb-4">
+							<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+							<Input
+								placeholder="Rechercher par nom ou club..."
+								className="pl-8"
+								value={availableSearchTerm}
+								onChange={(e) => setAvailableSearchTerm(e.target.value)}
+							/>
+						</div>
+
+						<ScrollArea className="h-[450px] w-full rounded-md border p-4">
+							{Object.keys(groupedAvailableGymnasts).length === 0 ? (
+								<p className="text-sm text-muted-foreground text-center py-8">
+									Aucun gymnaste disponible trouvé.
+								</p>
+							) : (
+								Object.entries(groupedAvailableGymnasts).map(
+									([category, gymnasts]) => (
+										<div key={category} className="mb-6 last:mb-0">
+											<div className="flex items-center justify-between mb-2 sticky top-0 bg-background/95 backdrop-blur-sm z-10 py-1">
+												<h3 className="text-sm font-bold text-primary">
+													{category}
+												</h3>
+												<Button
+													type="button"
+													variant="ghost"
+													size="sm"
+													className="h-7 text-[10px] px-2"
+													onClick={() => {
+														const newSet = new Set(selectedGymnastIds);
+														const categoryIds = gymnasts.map((g) => g._id);
+														const allInCatSelected = categoryIds.every((id) =>
+															newSet.has(id),
+														);
+
+														if (allInCatSelected) {
+															for (const id of categoryIds) {
+																newSet.delete(id);
+															}
+														} else {
+															for (const id of categoryIds) {
+																newSet.add(id);
+															}
+														}
+														setSelectedGymnastIds(newSet);
+													}}
+												>
+													{gymnasts.every((g) => selectedGymnastIds.has(g._id))
+														? "Tout désélectionner"
+														: "Tout sélectionner"}
+												</Button>
+											</div>
+											<div className="grid grid-cols-1 gap-1">
+												{gymnasts.map((gymnast) => {
+													const isSelected = selectedGymnastIds.has(
+														gymnast._id,
+													);
+													const clubName =
+														clubs?.find((c) => c._id === gymnast.clubId)
+															?.name || "Sans club";
+
+													return (
+														<div
+															key={gymnast._id}
+															className={cn(
+																"flex items-center space-x-3 p-2 rounded-lg transition-colors cursor-pointer hover:bg-muted/50",
+																isSelected && "bg-primary/5",
+															)}
+															onClick={(e) => {
+																e.stopPropagation();
+																const newSet = new Set(selectedGymnastIds);
+																if (newSet.has(gymnast._id)) {
+																	newSet.delete(gymnast._id);
+																} else {
+																	newSet.add(gymnast._id);
+																}
+																setSelectedGymnastIds(newSet);
+															}}
+															onKeyDown={(e) => {
+																if (e.key === "Enter" || e.key === " ") {
+																	e.preventDefault();
+																	e.stopPropagation();
+																	const newSet = new Set(selectedGymnastIds);
+																	if (newSet.has(gymnast._id)) {
+																		newSet.delete(gymnast._id);
+																	} else {
+																		newSet.add(gymnast._id);
+																	}
+																	setSelectedGymnastIds(newSet);
+																}
+															}}
+															tabIndex={0}
+															role="checkbox"
+															aria-checked={isSelected}
+														>
+															<Checkbox
+																checked={isSelected}
+																className="pointer-events-none"
+															/>
+															<div className="flex-1 min-w-0">
+																<p className="text-sm font-medium leading-none">
+																	{gymnast.lastName} {gymnast.firstName}
+																</p>
+																<p className="text-[10px] text-muted-foreground mt-1 truncate">
+																	{clubName}
+																</p>
+															</div>
+															<div className="text-[10px] text-muted-foreground">
+																{gymnast.birthYear}
+															</div>
+														</div>
+													);
+												})}
+											</div>
+										</div>
 									),
-								)}
-							</SelectContent>
-						</Select>
+								)
+							)}
+						</ScrollArea>
 					</div>
-					<DialogFooter>
+					<div className="mt-2 p-2 bg-muted/30 rounded text-xs flex justify-between items-center">
+						<span className="font-medium text-foreground">
+							{selectedGymnastIds.size} gymnaste(s) sélectionné(s)
+						</span>
+						{selectedGymnastIds.size > 0 && (
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								className="h-6 text-[10px] text-destructive hover:text-destructive hover:bg-destructive/10"
+								onClick={() => setSelectedGymnastIds(new Set())}
+							>
+								Vider la sélection
+							</Button>
+						)}
+					</div>
+					<DialogFooter className="mt-4">
 						<Button
 							variant="outline"
 							onClick={() => setIsAddExistingOpen(false)}
 						>
 							Annuler
 						</Button>
-						<Button onClick={handleAddExisting} disabled={!selectedGymnastId}>
-							Ajouter
+						<Button
+							onClick={handleAddExisting}
+							disabled={selectedGymnastIds.size === 0}
+						>
+							Ajouter à la compétition
 						</Button>
 					</DialogFooter>
 				</DialogContent>

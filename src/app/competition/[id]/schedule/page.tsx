@@ -155,13 +155,12 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 															<div className="flex items-center gap-4">
 																<div className="flex items-center gap-1.5 text-sm font-bold text-primary">
 																	<Clock className="w-4 h-4" />
-																	{new Date(turnus.startTime).toLocaleTimeString(
-																		"fr-CH",
-																		{
-																			hour: "2-digit",
-																			minute: "2-digit",
-																		},
-																	)}
+																	{new Date(
+																		turnus.startTime,
+																	).toLocaleTimeString("fr-CH", {
+																		hour: "2-digit",
+																		minute: "2-digit",
+																	})}
 																</div>
 																<ChevronDown
 																	className={cn(

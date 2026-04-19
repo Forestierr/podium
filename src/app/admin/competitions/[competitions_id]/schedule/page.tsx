@@ -3,8 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "convex/react";
 import { format } from "date-fns";
-import { CalendarIcon, MoreVertical, RefreshCw } from "lucide-react";
-import React, { useState } from "react";
+import {
+	CalendarIcon,
+	Check,
+	MoreVertical,
+	RefreshCw,
+	Search,
+} from "lucide-react";
+import React, { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
@@ -12,6 +18,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -39,6 +46,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "~/components/ui/popover";
+import { ScrollArea } from "~/components/ui/scroll-area";
 import {
 	Select,
 	SelectContent,
@@ -57,6 +65,7 @@ import {
 
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
+import { cn } from "~/lib/utils";
 
 type ScheduleData = NonNullable<
 	ReturnType<typeof useQuery<typeof api.schedule.schedule>>
@@ -129,6 +138,7 @@ export default function Page({
 		useState<Doc<"judgePanel"> | null>(null);
 	const [isGroupDialogOpen, setIsGroupDialogOpen] = useState(false);
 	const [editingGroup, setEditingGroup] = useState<Doc<"group"> | null>(null);
+	const [gymnastSearch, setGymnastSearch] = useState("");
 
 	const competition = useQuery(api.competitions.getCompetition, {
 		competitionId,
@@ -140,6 +150,45 @@ export default function Page({
 
 	// Turnus Form
 	const turnusList = useQuery(api.schedule.schedule, { competitionId });
+
+	// Group gymnasts by category and filter by search
+	const groupedGymnasts = useMemo(() => {
+		if (!availableGymnasts) return {};
+
+		const filtered = availableGymnasts.filter((g) => {
+			const fullName = `${g.firstName} ${g.lastName}`.toLowerCase();
+			return (
+				fullName.includes(gymnastSearch.toLowerCase()) ||
+				g.club?.toLowerCase().includes(gymnastSearch.toLowerCase()) ||
+				g.category?.toLowerCase().includes(gymnastSearch.toLowerCase())
+			);
+		});
+
+		const grouped: Record<string, typeof availableGymnasts> = {};
+		for (const g of filtered) {
+			const cat = g.category || "Sans catégorie";
+			if (!grouped[cat]) grouped[cat] = [];
+			grouped[cat].push(g);
+		}
+		return grouped;
+	}, [availableGymnasts, gymnastSearch]);
+
+	// Get all currently assigned gymnast IDs across all turnuses
+	const allAssignedGymnastIds = useMemo(() => {
+		if (!turnusList) return new Set<string>();
+		const assigned = new Set<string>();
+		for (const turnus of turnusList) {
+			for (const group of turnus.groups) {
+				for (const gid of group.gymnastsId) {
+					// If we are editing a group, don't count its own gymnasts as "assigned elsewhere"
+					if (editingGroup && group._id === editingGroup._id) continue;
+					assigned.add(gid);
+				}
+			}
+		}
+		return assigned;
+	}, [turnusList, editingGroup]);
+
 	const createTurnus = useMutation(api.turnus.createTurnus);
 	const updateTurnus = useMutation(api.turnus.updateTurnus);
 	const deleteTurnus = useMutation(api.turnus.deleteTurnus);
@@ -212,6 +261,7 @@ export default function Page({
 			});
 		}
 		turnusForm.reset();
+		setEditingTurnus(null);
 		setIsTurnusDialogOpen(false);
 	}
 
@@ -260,6 +310,7 @@ export default function Page({
 			});
 		}
 		judgePanelForm.reset();
+		setEditingJudgePanel(null);
 		setIsJudgePanelDialogOpen(false);
 	}
 
@@ -305,6 +356,7 @@ export default function Page({
 			});
 		}
 		groupForm.reset();
+		setEditingGroup(null);
 		setIsGroupDialogOpen(false);
 	}
 
@@ -353,7 +405,7 @@ export default function Page({
 								Créer un panel de juge
 							</Button>
 						</DialogTrigger>
-						<DialogContent>
+						<DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col">
 							<DialogHeader>
 								<DialogTitle>
 									{editingJudgePanel ? "Editer" : "Créer"} panel de juge
@@ -374,7 +426,7 @@ export default function Page({
 												<FormLabel>Engin</FormLabel>
 												<Select
 													onValueChange={field.onChange}
-													defaultValue={field.value}
+													value={field.value}
 												>
 													<FormControl>
 														<SelectTrigger>
@@ -460,7 +512,7 @@ export default function Page({
 								Créer un nouveau goupe
 							</Button>
 						</DialogTrigger>
-						<DialogContent>
+						<DialogContent className="sm:max-w-[600px] max-h-[95vh] flex flex-col">
 							<DialogHeader>
 								<DialogTitle>
 									{editingGroup ? "Editer" : "Créer"} groupe
@@ -480,7 +532,7 @@ export default function Page({
 												<FormLabel>Engin de départ</FormLabel>
 												<Select
 													onValueChange={field.onChange}
-													defaultValue={field.value}
+													value={field.value}
 												>
 													<FormControl>
 														<SelectTrigger>
@@ -507,7 +559,7 @@ export default function Page({
 												<FormLabel>Ajouter à tournus</FormLabel>
 												<Select
 													onValueChange={field.onChange}
-													defaultValue={field.value}
+													value={field.value}
 												>
 													<FormControl>
 														<SelectTrigger>
@@ -533,55 +585,154 @@ export default function Page({
 										control={groupForm.control}
 										name="gymnastIds"
 										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Assigner gymnastes</FormLabel>
-												<Select
-													onValueChange={(value) => {
-														const currentGymnasts = new Set(field.value);
-														if (currentGymnasts.has(value)) {
-															currentGymnasts.delete(value);
-														} else {
-															currentGymnasts.add(value);
-														}
-														field.onChange(Array.from(currentGymnasts));
-													}}
-													value=""
-												>
-													<FormControl>
-														<SelectTrigger>
-															<SelectValue placeholder="Select gymnasts" />
-														</SelectTrigger>
-													</FormControl>
-													<SelectContent>
-														{availableGymnasts?.map(
-															(gymnast: Doc<"gymnast">) => (
-																<SelectItem
-																	key={gymnast._id}
-																	value={gymnast._id}
-																>
-																	{gymnast.firstName} {gymnast.lastName}{" "}
-																	{field.value.includes(gymnast._id) &&
-																		"(Selected)"}
-																</SelectItem>
+											<FormItem className="flex flex-col">
+												<FormLabel className="mb-2">
+													Assigner gymnastes
+												</FormLabel>
+												<div className="relative mb-2">
+													<Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+													<Input
+														placeholder="Rechercher un gymnaste, club ou catégorie..."
+														className="pl-8"
+														value={gymnastSearch}
+														onChange={(e) => setGymnastSearch(e.target.value)}
+													/>
+												</div>
+												<ScrollArea className="h-[400px] w-full rounded-md border p-4">
+													{Object.keys(groupedGymnasts).length === 0 ? (
+														<p className="text-sm text-muted-foreground text-center py-4">
+															Aucun gymnaste trouvé.
+														</p>
+													) : (
+														Object.entries(groupedGymnasts).map(
+															([category, gymnasts]) => (
+																<div key={category} className="mb-6 last:mb-0">
+																	<div className="flex items-center justify-between mb-2 sticky top-0 bg-background/95 backdrop-blur-sm z-10 py-1">
+																		<h3 className="text-sm font-bold text-primary">
+																			{category}
+																		</h3>
+																		<Button
+																			type="button"
+																			variant="ghost"
+																			size="sm"
+																			className="h-7 text-[10px] px-2"
+																			onClick={() => {
+																				const currentIds = [...field.value];
+																				const categoryIds = gymnasts.map(
+																					(g) => g._id,
+																				);
+																				const allSelected = categoryIds.every(
+																					(id) => currentIds.includes(id),
+																				);
+
+																				let nextIds: string[];
+																				if (allSelected) {
+																					nextIds = currentIds.filter(
+																						(id) => !categoryIds.includes(id),
+																					);
+																				} else {
+																					const newToAdds = categoryIds.filter(
+																						(id) => !currentIds.includes(id),
+																					);
+																					nextIds = [...currentIds, ...newToAdds];
+																				}
+																				field.onChange(nextIds);
+																			}}
+																		>
+																			{gymnasts.every((g) =>
+																				field.value.includes(g._id),
+																			)
+																				? "Tout désélectionner"
+																				: "Tout sélectionner"}
+																		</Button>
+																	</div>
+																	<div className="grid grid-cols-1 gap-1">
+																		{gymnasts.map((gymnast) => {
+																			const isAssignedElsewhere =
+																				allAssignedGymnastIds.has(gymnast._id);
+																			const isSelected = field.value.includes(
+																				gymnast._id,
+																			);
+
+																			return (
+																				<div
+																					key={gymnast._id}
+																					className={cn(
+																						"flex items-center space-x-3 p-2 rounded-lg transition-colors",
+																						isSelected && "bg-primary/5",
+																					)}
+																				>
+																					<Checkbox
+																						id={`gymnast-${gymnast._id}`}
+																						checked={isSelected}
+																						onCheckedChange={(checked) => {
+																							if (checked) {
+																								field.onChange([
+																									...field.value,
+																									gymnast._id,
+																								]);
+																							} else {
+																								field.onChange(
+																									field.value.filter(
+																										(id: string) =>
+																											id !== gymnast._id,
+																									),
+																								);
+																							}
+																						}}
+																					/>
+																					<label
+																						htmlFor={`gymnast-${gymnast._id}`}
+																						className="flex-1 min-w-0 flex items-center justify-between cursor-pointer"
+																					>
+																						<div className="flex-1 min-w-0">
+																							<p
+																								className={cn(
+																									"text-sm font-medium leading-none",
+																									isAssignedElsewhere &&
+																										"text-muted-foreground",
+																								)}
+																							>
+																								{gymnast.firstName}{" "}
+																								{gymnast.lastName}
+																							</p>
+																							<p className="text-[10px] text-muted-foreground mt-1 truncate">
+																								{gymnast.club}
+																							</p>
+																						</div>
+																						{isAssignedElsewhere && (
+																							<Badge
+																								variant="outline"
+																								className="text-[8px] px-1 h-4 border-amber-200 bg-amber-50 text-amber-700 ml-2 shrink-0"
+																							>
+																								Déjà assigné
+																							</Badge>
+																						)}
+																					</label>
+																				</div>
+																			);
+																		})}
+																	</div>
+																</div>
 															),
-														)}
-													</SelectContent>
-												</Select>
-												<div className="mt-2 text-sm text-foreground dark:text-foreground">
-													Gymnastes sélectionnés:{" "}
-													{field.value
-														.map(
-															(id: string) =>
-																// biome-ignore lint/style/useTemplate: <explanation>
-																availableGymnasts?.find(
-																	(g: Doc<"gymnast">) => g._id === id,
-																)?.firstName +
-																	" " +
-																	availableGymnasts?.find(
-																		(g: Doc<"gymnast">) => g._id === id,
-																	)?.lastName || id,
 														)
-														.join(", ")}
+													)}
+												</ScrollArea>
+												<div className="mt-2 p-2 bg-muted/30 rounded text-xs flex justify-between items-center">
+													<span className="font-medium">
+														{field.value.length} gymnaste(s) sélectionné(s)
+													</span>
+													{field.value.length > 0 && (
+														<Button
+															type="button"
+															variant="ghost"
+															size="sm"
+															className="h-6 text-[10px] text-destructive hover:text-destructive hover:bg-destructive/10"
+															onClick={() => field.onChange([])}
+														>
+															Vider la sélection
+														</Button>
+													)}
 												</div>
 												<FormMessage />
 											</FormItem>
@@ -609,7 +760,7 @@ export default function Page({
 								Créer un tournus
 							</Button>
 						</DialogTrigger>
-						<DialogContent>
+						<DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col">
 							<DialogHeader>
 								<DialogTitle>
 									{editingTurnus ? "Editer" : "Créer"} tournus
