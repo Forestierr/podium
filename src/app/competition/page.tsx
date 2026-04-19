@@ -35,6 +35,35 @@ export default function Page() {
 
 	const competitions = useQuery(api.competitions.listCompetitions);
 
+	const sortedCompetitions = React.useMemo(() => {
+		if (!competitions) return [];
+
+		const now = new Date();
+
+		return [...competitions]
+			.map((comp) => {
+				const start = new Date(comp.startDate);
+				const end = new Date(comp.endDate);
+				let statusRank = 0; // 0: Active, 1: Upcoming, 2: Past
+
+				if (now < start) {
+					statusRank = 1;
+				} else if (now > end) {
+					statusRank = 2;
+				} else {
+					statusRank = 0;
+				}
+
+				return { ...comp, statusRank, startTimestamp: start.getTime() };
+			})
+			.sort((a, b) => {
+				if (a.statusRank !== b.statusRank) {
+					return a.statusRank - b.statusRank;
+				}
+				return b.startTimestamp - a.startTimestamp;
+			});
+	}, [competitions]);
+
 	return (
 		<div className="space-y-4">
 			<Header />
@@ -43,12 +72,12 @@ export default function Page() {
 					<p className="col-span-full text-center text-gray-600">
 						Chargement des compétitions...
 					</p>
-				) : competitions.length === 0 ? (
+				) : sortedCompetitions.length === 0 ? (
 					<p className="col-span-full text-center text-gray-600">
 						Aucune compétition trouvée.
 					</p>
 				) : (
-					competitions.map((competition) => (
+					sortedCompetitions.map((competition) => (
 						<Card
 							key={competition._id}
 							className="hover:shadow-md transition-shadow text-black mb-4"
