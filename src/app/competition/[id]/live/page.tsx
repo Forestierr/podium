@@ -30,9 +30,14 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 		numberOfResults: limit,
 	});
 
-	if (competition === undefined) {
+	if (competition === undefined || liveResults === undefined) {
 		return (
-			<div className="text-foreground dark:text-foreground">Loading...</div>
+			<div className="flex items-center justify-center min-h-[50vh]">
+				<div className="animate-pulse flex flex-col items-center">
+					<div className="h-12 w-12 rounded-full bg-primary/20 mb-4" />
+					<div className="h-4 w-48 bg-muted rounded mb-2" />
+				</div>
+			</div>
 		);
 	}
 	if (competition === null) {
@@ -80,52 +85,59 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 				</CardHeader>
 				<CardContent>
 					<div className="space-y-3">
-						{!liveResults || liveResults.length === 0 ? (
-							<div className="text-center text-muted-foreground">
-								Aucun résultat disponible pour le moment.
+						{liveResults.length === 0 ? (
+							<div className="flex flex-col items-center justify-center py-12 text-center">
+								<RefreshCw className="w-16 h-16 text-muted-foreground mb-4 opacity-20" />
+								<h2 className="text-xl font-semibold">Aucun résultat</h2>
+								<p className="text-muted-foreground">
+									Les résultats apparaîtront ici dès qu'ils seront publiés.
+								</p>
 							</div>
-						) : null}
-						{liveResults?.map((result: any, index: number) => (
-							<motion.div
-								key={result._id}
-								initial={{ opacity: 0, y: 15 }}
-								animate={{ opacity: 1, y: 0 }}
-								transition={{ delay: index * 0.1 }}
-								className="flex items-center justify-between p-3 bg-accent rounded-lg"
-							>
-								<div className="flex items-center space-x-4">
-									<div>
-										<Image
-											src={`/icons/icon_${(result.apparatus ?? "default").toLowerCase()}.svg`}
-											alt={result.apparatus ?? "Appareil"}
-											width={30}
-											height={30}
-											className="inline-block mr-4"
-										/>
-									</div>
-									<p className="font-medium">
-										{result.gymnast?.lastName} {result.gymnast?.firstName}
-									</p>
-									<p className="text-sm text-muted-foreground">
-										{result.category}
-									</p>
-									<p className="text-sm text-muted-foreground">{result.club}</p>
-								</div>
-								<div className="flex items-center space-x-3">
-									<div className="text-right">
-										<p className="font-bold text-lg">
-											{result.average.toFixed(2)}
+						) : (
+							liveResults.map((result: any, index: number) => (
+								<motion.div
+									key={result._id}
+									initial={{ opacity: 0, y: 15 }}
+									animate={{ opacity: 1, y: 0 }}
+									transition={{ delay: index * 0.1 }}
+									className="flex items-center justify-between p-3 bg-accent rounded-lg"
+								>
+									<div className="flex items-center space-x-4">
+										<div>
+											<Image
+												src={`/icons/icon_${(result.apparatus ?? "default").toLowerCase()}.svg`}
+												alt={result.apparatus ?? "Appareil"}
+												width={30}
+												height={30}
+												className="inline-block mr-4"
+											/>
+										</div>
+										<p className="font-medium">
+											{result.gymnast?.lastName} {result.gymnast?.firstName}
 										</p>
-										<p className="text-xs text-muted-foreground">
-											{new Date(result._creationTime).toLocaleTimeString(
-												"fr-FR",
-												{ hour: "2-digit", minute: "2-digit" },
-											)}
+										<p className="text-sm text-muted-foreground">
+											{result.category}
+										</p>
+										<p className="text-sm text-muted-foreground">
+											{result.club}
 										</p>
 									</div>
-								</div>
-							</motion.div>
-						))}
+									<div className="flex items-center space-x-3">
+										<div className="text-right">
+											<p className="font-bold text-lg">
+												{result.average.toFixed(2)}
+											</p>
+											<p className="text-xs text-muted-foreground">
+												{new Date(result._creationTime).toLocaleTimeString(
+													"fr-FR",
+													{ hour: "2-digit", minute: "2-digit" },
+												)}
+											</p>
+										</div>
+									</div>
+								</motion.div>
+							))
+						)}
 					</div>
 				</CardContent>
 			</Card>

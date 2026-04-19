@@ -119,109 +119,116 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 							<div className="h-px flex-1 bg-border" />
 						</div>
 
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							{turnus.groups.map((group: any) => {
-								const gymnasts = group.gymnastsId
-									.map((id: string) =>
-										turnus.gymnasts.find((g: any) => g._id === id),
-									)
-									.filter((g: any) => g !== undefined);
+						<div className="flex flex-col md:flex-row gap-4 items-start">
+							{/* Split groups into two columns for desktop to avoid row height issues */}
+							{[0, 1].map((columnIndex) => (
+								<div key={columnIndex} className="flex-1 space-y-4 w-full">
+									{turnus.groups
+										.filter((_: any, i: number) => i % 2 === columnIndex)
+										.map((group: any) => {
+											const gymnasts = group.gymnastsId
+												.map((id: string) =>
+													turnus.gymnasts.find((g: any) => g._id === id),
+												)
+												.filter((g: any) => g !== undefined);
 
-								const isExpanded = expandedGroups[group._id] || false;
+											const isExpanded = expandedGroups[group._id] || false;
 
-								return (
-									<Card
-										key={group._id}
-										className="overflow-hidden hover:shadow-md transition-shadow border-slate-200 dark:border-slate-800"
-									>
-										<CardHeader
-											className="bg-muted/30 pb-3 border-b cursor-pointer select-none"
-											onClick={() => toggleGroup(group._id)}
-										>
-											<div className="flex justify-between items-center">
-												<div className="flex items-center gap-2">
-													<div className="p-2 rounded-lg bg-primary/10 text-primary">
-														<LayoutGrid className="w-4 h-4" />
-													</div>
-													<CardTitle className="text-lg">
-														{group.apparatusCurrent}
-													</CardTitle>
-												</div>
-												<div className="flex items-center gap-4">
-													<div className="flex items-center gap-1.5 text-sm font-bold text-primary">
-														<Clock className="w-4 h-4" />
-														{new Date(turnus.startTime).toLocaleTimeString(
-															"fr-CH",
-															{
-																hour: "2-digit",
-																minute: "2-digit",
-															},
-														)}
-													</div>
-													<ChevronDown
-														className={cn(
-															"w-5 h-5 text-muted-foreground transition-transform duration-200",
-															isExpanded && "rotate-180",
-														)}
-													/>
-												</div>
-											</div>
-										</CardHeader>
-										<AnimatePresence>
-											{isExpanded && (
-												<motion.div
-													initial={{ height: 0, opacity: 0 }}
-													animate={{ height: "auto", opacity: 1 }}
-													exit={{ height: 0, opacity: 0 }}
-													transition={{ duration: 0.2 }}
+											return (
+												<Card
+													key={group._id}
+													className="overflow-hidden hover:shadow-md transition-shadow border-slate-200 dark:border-slate-800 w-full"
 												>
-													<CardContent className="pt-4 px-4 pb-4">
-														<div className="space-y-3">
-															{gymnasts.map((g: any) => {
-																const club = turnus.societies.find(
-																	(s: any) => s._id === g.clubId,
-																);
-																return (
-																	<div
-																		key={g._id}
-																		className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
-																	>
-																		<div className="mt-0.5">
-																			<User className="w-4 h-4 text-muted-foreground" />
-																		</div>
-																		<div className="flex-1 min-w-0">
-																			<p className="text-sm font-bold truncate">
-																				{g.firstName} {g.lastName}
-																			</p>
-																			<div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
-																				<span className="text-xs text-muted-foreground flex items-center gap-1">
-																					<Badge
-																						variant="secondary"
-																						className="text-[10px] px-1.5 py-0 leading-none h-4"
-																					>
-																						{g.category || "?"}
-																					</Badge>
-																				</span>
-																				<span className="text-xs text-muted-foreground flex items-center gap-1 uppercase tracking-wider">
-																					{" "}
-																					{club ? club.name : "?"}
-																				</span>
-																			</div>
-																		</div>
-																		<div className="text-[10px] font-medium text-muted-foreground opacity-50">
-																			{g.birthYear}
-																		</div>
-																	</div>
-																);
-															})}
+													<CardHeader
+														className="bg-muted/30 pb-3 border-b cursor-pointer select-none"
+														onClick={() => toggleGroup(group._id)}
+													>
+														<div className="flex justify-between items-center">
+															<div className="flex items-center gap-2">
+																<div className="p-2 rounded-lg bg-primary/10 text-primary">
+																	<LayoutGrid className="w-4 h-4" />
+																</div>
+																<CardTitle className="text-lg">
+																	{group.apparatusCurrent}
+																</CardTitle>
+															</div>
+															<div className="flex items-center gap-4">
+																<div className="flex items-center gap-1.5 text-sm font-bold text-primary">
+																	<Clock className="w-4 h-4" />
+																	{new Date(turnus.startTime).toLocaleTimeString(
+																		"fr-CH",
+																		{
+																			hour: "2-digit",
+																			minute: "2-digit",
+																		},
+																	)}
+																</div>
+																<ChevronDown
+																	className={cn(
+																		"w-5 h-5 text-muted-foreground transition-transform duration-200",
+																		isExpanded && "rotate-180",
+																	)}
+																/>
+															</div>
 														</div>
-													</CardContent>
-												</motion.div>
-											)}
-										</AnimatePresence>
-									</Card>
-								);
-							})}
+													</CardHeader>
+													<AnimatePresence>
+														{isExpanded && (
+															<motion.div
+																initial={{ height: 0, opacity: 0 }}
+																animate={{ height: "auto", opacity: 1 }}
+																exit={{ height: 0, opacity: 0 }}
+																transition={{ duration: 0.2 }}
+															>
+																<CardContent className="pt-4 px-4 pb-4">
+																	<div className="space-y-3">
+																		{gymnasts.map((g: any) => {
+																			const club = turnus.societies.find(
+																				(s: any) => s._id === g.clubId,
+																			);
+																			return (
+																				<div
+																					key={g._id}
+																					className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
+																				>
+																					<div className="mt-0.5">
+																						<User className="w-4 h-4 text-muted-foreground" />
+																					</div>
+																					<div className="flex-1 min-w-0">
+																						<p className="text-sm font-bold truncate">
+																							{g.firstName} {g.lastName}
+																						</p>
+																						<div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
+																							<span className="text-xs text-muted-foreground flex items-center gap-1">
+																								<Badge
+																									variant="secondary"
+																									className="text-[10px] px-1.5 py-0 leading-none h-4"
+																								>
+																									{g.category || "?"}
+																								</Badge>
+																							</span>
+																							<span className="text-xs text-muted-foreground flex items-center gap-1 uppercase tracking-wider">
+																								{" "}
+																								{club ? club.name : "?"}
+																							</span>
+																						</div>
+																					</div>
+																					<div className="text-[10px] font-medium text-muted-foreground opacity-50">
+																						{g.birthYear}
+																					</div>
+																				</div>
+																			);
+																		})}
+																	</div>
+																</CardContent>
+															</motion.div>
+														)}
+													</AnimatePresence>
+												</Card>
+											);
+										})}
+								</div>
+							))}
 						</div>
 					</motion.section>
 				))}
