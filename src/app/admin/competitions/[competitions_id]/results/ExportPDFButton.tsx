@@ -1,14 +1,14 @@
 "use client";
 
+import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import { FileDown, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
-import { api } from "convex/_generated/api";
-import type { Id } from "convex/_generated/dataModel";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 
 interface ExportPDFButtonProps {
 	competitionId: Id<"competition">;
@@ -176,7 +176,7 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 					],
 				];
 
-				const body = categoryData.athletes.map((athlete: any) => {
+				const body = categoryData.athletes.map((athlete) => {
 					const totalAthletes = categoryData.athletes.length;
 					let dist = "";
 
@@ -190,7 +190,7 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 					}
 
 					const getScore = (app: string) => {
-						const s = athlete.scores.find((s: any) => s.apparatus === app);
+						const s = athlete.scores.find((s) => s.apparatus === app);
 						return s ? s.average.toFixed(2) : "-";
 					};
 

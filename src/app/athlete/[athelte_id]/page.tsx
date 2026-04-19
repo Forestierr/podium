@@ -2,25 +2,37 @@
 
 import { motion } from "framer-motion";
 import {
+	Award,
+	Calendar,
 	ChevronLeft,
+	MapPin,
 	Trophy,
 	User,
-	MapPin,
-	Calendar,
-	Award,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React from "react";
 
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { Badge } from "~/components/ui/badge";
-import { Separator } from "~/components/ui/separator";
+
+interface AthleteScore {
+	_id: string;
+	apparatus: string;
+	average: number;
+	competitionName: string;
+	competitionDate: string;
+}
+
+interface CompetitionGroup {
+	name: string;
+	date: string;
+	scores: AthleteScore[];
+}
 
 export default function AthleteProfilePage() {
 	const params = useParams();
@@ -57,20 +69,23 @@ export default function AthleteProfilePage() {
 	}
 
 	// Group scores by competition
-	const scoresByCompetition = gymnast.scores.reduce((acc: any, score) => {
-		if (!acc[score.competitionName]) {
-			acc[score.competitionName] = {
-				name: score.competitionName,
-				date: score.competitionDate,
-				scores: [],
-			};
-		}
-		acc[score.competitionName].scores.push(score);
-		return acc;
-	}, {});
+	const scoresByCompetition = gymnast.scores.reduce(
+		(acc: Record<string, CompetitionGroup>, score: AthleteScore) => {
+			if (!acc[score.competitionName]) {
+				acc[score.competitionName] = {
+					name: score.competitionName,
+					date: score.competitionDate,
+					scores: [],
+				};
+			}
+			acc[score.competitionName].scores.push(score);
+			return acc;
+		},
+		{},
+	);
 
 	const competitions = Object.values(scoresByCompetition).sort(
-		(a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+		(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 	);
 
 	return (
@@ -143,7 +158,7 @@ export default function AthleteProfilePage() {
 						</Card>
 					) : (
 						<div className="space-y-6">
-							{competitions.map((comp: any, idx) => (
+							{competitions.map((comp, idx) => (
 								<motion.div
 									key={comp.name}
 									initial={{ opacity: 0, x: -10 }}
@@ -167,12 +182,12 @@ export default function AthleteProfilePage() {
 										</CardHeader>
 										<CardContent>
 											<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-												{comp.scores.map((score: any) => (
+												{comp.scores.map((score) => (
 													<div
 														key={score._id}
-														className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-colors"
+														className="flex items-start gap-3 p-3 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-colors"
 													>
-														<div className="h-10 w-10 relative shrink-0">
+														<div className="h-8 w-8 relative shrink-0">
 															<Image
 																src={`/icons/icon_${(score.apparatus ?? "default").toLowerCase()}.svg`}
 																alt={score.apparatus}
@@ -181,10 +196,10 @@ export default function AthleteProfilePage() {
 															/>
 														</div>
 														<div className="min-w-0">
-															<p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+															<p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider leading-none mb-1">
 																{score.apparatus}
 															</p>
-															<p className="text-lg font-bold leading-none">
+															<p className="text-lg font-black leading-none">
 																{score.average.toFixed(2)}
 															</p>
 														</div>

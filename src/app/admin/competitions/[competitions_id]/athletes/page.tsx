@@ -372,10 +372,11 @@ export default function AdminGymnastsPage() {
 															?.name || "Sans club";
 
 													return (
-														<div
+														<button
+															type="button"
 															key={gymnast._id}
 															className={cn(
-																"flex items-center space-x-3 p-2 rounded-lg transition-colors cursor-pointer hover:bg-muted/50",
+																"flex items-center space-x-3 p-2 rounded-lg transition-colors cursor-pointer hover:bg-muted/50 w-full text-left",
 																isSelected && "bg-primary/5",
 															)}
 															onClick={(e) => {
@@ -388,22 +389,6 @@ export default function AdminGymnastsPage() {
 																}
 																setSelectedGymnastIds(newSet);
 															}}
-															onKeyDown={(e) => {
-																if (e.key === "Enter" || e.key === " ") {
-																	e.preventDefault();
-																	e.stopPropagation();
-																	const newSet = new Set(selectedGymnastIds);
-																	if (newSet.has(gymnast._id)) {
-																		newSet.delete(gymnast._id);
-																	} else {
-																		newSet.add(gymnast._id);
-																	}
-																	setSelectedGymnastIds(newSet);
-																}
-															}}
-															tabIndex={0}
-															role="checkbox"
-															aria-checked={isSelected}
 														>
 															<Checkbox
 																checked={isSelected}
@@ -420,7 +405,7 @@ export default function AdminGymnastsPage() {
 															<div className="text-[10px] text-muted-foreground">
 																{gymnast.birthYear}
 															</div>
-														</div>
+														</button>
 													);
 												})}
 											</div>

@@ -622,7 +622,21 @@ export const allResultsForExport = query({
 		competition: Doc<"competition">;
 		data: Array<{
 			category: Doc<"category">;
-			athletes: any[];
+			athletes: Array<{
+				id: Id<"gymnast">;
+				firstName: string;
+				lastName: string;
+				scores: Array<{
+					_id: Id<"score">;
+					apparatus: string;
+					score1: number;
+					score2: number;
+					average: number;
+				}>;
+				total: number;
+				club: string | null;
+				rank: number;
+			}>;
 		}>;
 	}> => {
 		// 1. Get competition info

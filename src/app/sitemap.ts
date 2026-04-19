@@ -1,6 +1,6 @@
-import type { MetadataRoute } from "next";
-import { ConvexHttpClient } from "convex/browser";
 import { api } from "convex/_generated/api";
+import { ConvexHttpClient } from "convex/browser";
+import type { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const baseUrl =
