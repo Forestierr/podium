@@ -19,6 +19,14 @@ describe("scores", () => {
 
 		// Setup data more easily using t.run
 		await t.run(async (ctx) => {
+			const competitionId = await ctx.db.insert("competition", {
+				name: "Score Test Comp",
+				location: "Location",
+				startDate: "2024-05-01",
+				endDate: "2024-05-02",
+				region: "Region",
+				type: "Type",
+			});
 			clubId = await ctx.db.insert("club", {
 				name: "Test Club",
 				email: "test@club.com",
@@ -39,6 +47,7 @@ describe("scores", () => {
 			judgePanelId = await ctx.db.insert("judgePanel", {
 				judgesId: [],
 				apparatus: "SOL",
+				competitionId,
 			});
 		});
 	});

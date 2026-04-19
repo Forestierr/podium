@@ -227,7 +227,7 @@ export default function Page({
 	};
 
 	// Judge Panel Form
-	const judgePanels = useQuery(api.judge.listJudgePanels);
+	const judgePanels = useQuery(api.judge.listJudgePanels, { competitionId });
 	const availableJudges = useQuery(api.judge.listJudge, { ignoreJudgeIds: [] });
 
 	const createJudgePanel = useMutation(api.judge.createJudgePanel);
@@ -255,6 +255,7 @@ export default function Page({
 			await createJudgePanel({
 				judgesId: values.judgeIds as Id<"users">[],
 				apparatus: values.apparatus,
+				competitionId: competitionId,
 			});
 		}
 		judgePanelForm.reset();

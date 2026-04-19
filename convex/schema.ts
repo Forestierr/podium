@@ -86,7 +86,8 @@ export default defineSchema({
 		// TODO make sure this user is a judge
 		judgesId: v.array(v.id("users")),
 		apparatus: v.string(),
-	}),
+		competitionId: v.id("competition"),
+	}).index("by_competition", ["competitionId"]),
 
 	score: defineTable({
 		judgesPanelId: v.id("judgePanel"),

@@ -63,6 +63,14 @@ describe("Authentication and Roles", () => {
 		let panelId: Id<"judgePanel"> | null = null;
 
 		await t.run(async (ctx) => {
+			const competitionId = await ctx.db.insert("competition", {
+				name: "C",
+				location: "L",
+				startDate: "2024-01-01",
+				endDate: "2024-01-02",
+				region: "R",
+				type: "T",
+			});
 			const clubId = await ctx.db.insert("club", {
 				name: "C",
 				email: "e",
@@ -80,6 +88,7 @@ describe("Authentication and Roles", () => {
 			panelId = await ctx.db.insert("judgePanel", {
 				apparatus: "SOL",
 				judgesId: [judgeId],
+				competitionId,
 			});
 		});
 

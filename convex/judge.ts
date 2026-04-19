@@ -53,11 +53,13 @@ export const createJudgePanel = mutation({
 	args: {
 		apparatus: v.string(),
 		judgesId: v.array(v.id("users")),
+		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
 		const judgeId = await ctx.db.insert("judgePanel", {
 			apparatus: args.apparatus,
 			judgesId: args.judgesId,
+			competitionId: args.competitionId,
 		});
 		return judgeId;
 	},
@@ -68,6 +70,7 @@ export const updateJudgePanel = mutation({
 		id: v.id("judgePanel"),
 		apparatus: v.optional(v.string()),
 		judgesId: v.optional(v.array(v.id("users"))),
+		competitionId: v.optional(v.id("competition")),
 	},
 	handler: async (ctx, args) => {
 		const { id, ...rest } = args;
@@ -113,9 +116,16 @@ export const listJudge = query({
 });
 
 export const listJudgePanels = query({
-	args: {},
+	args: {
+		competitionId: v.id("competition"),
+	},
 	handler: async (ctx: QueryCtx, args) => {
-		const judgePanels = await ctx.db.query("judgePanel").collect();
+		const judgePanels = await ctx.db
+			.query("judgePanel")
+			.withIndex("by_competition", (q) =>
+				q.eq("competitionId", args.competitionId),
+			)
+			.collect();
 		return judgePanels;
 	},
 });
