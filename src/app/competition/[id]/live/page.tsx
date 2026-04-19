@@ -7,7 +7,6 @@ import React, { useState } from "react";
 import type { Id } from "convex/_generated/dataModel";
 import { motion } from "framer-motion";
 import { RefreshCw } from "lucide-react";
-import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import {
 	Select,
@@ -16,6 +15,19 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "~/components/ui/select";
+
+interface LiveResult {
+	_id: string;
+	_creationTime: number;
+	apparatus?: string | null;
+	average: number;
+	gymnast?: {
+		firstName: string;
+		lastName: string;
+	} | null;
+	category?: string | null;
+	club?: string | null;
+}
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = React.use(params);
@@ -94,7 +106,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 								</p>
 							</div>
 						) : (
-							liveResults.map((result: any, index: number) => (
+							liveResults.map((result: LiveResult, index: number) => (
 								<motion.div
 									key={result._id}
 									initial={{ opacity: 0, y: 15 }}

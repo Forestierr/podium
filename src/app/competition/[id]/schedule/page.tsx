@@ -4,7 +4,6 @@ import type { Doc, Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-	Building2,
 	Calendar,
 	ChevronDown,
 	Clock,
@@ -17,8 +16,36 @@ import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 
-interface ScheduleGymnast extends Doc<"gymnast"> {
+interface GymnastData {
+	_id: string;
+	firstName: string;
+	lastName: string;
 	category?: string;
+	clubId: string;
+	birthYear: string;
+}
+
+interface GroupData {
+	_id: string;
+	apparatusCurrent: string;
+	gymnastsId: string[];
+}
+
+interface TurnusData {
+	_id: string;
+	date: string;
+	startTime: number;
+	endTime: number;
+	side: string;
+	groups: GroupData[];
+	gymnasts: GymnastData[];
+	societies: Array<{ _id: string; name: string }>;
+	competition?: {
+		name: string;
+		location: string;
+		startDate: string;
+		endDate: string;
+	};
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -95,7 +122,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 			</motion.div>
 
 			<div className="space-y-12">
-				{schedule.map((turnus: any, index: number) => (
+				{schedule.map((turnus: TurnusData, index: number) => (
 					<motion.section
 						key={turnus._id}
 						initial={{ opacity: 0, y: 20 }}
@@ -124,13 +151,15 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 							{[0, 1].map((columnIndex) => (
 								<div key={columnIndex} className="flex-1 space-y-4 w-full">
 									{turnus.groups
-										.filter((_: any, i: number) => i % 2 === columnIndex)
-										.map((group: any) => {
+										.filter((_: GroupData, i: number) => i % 2 === columnIndex)
+										.map((group: GroupData) => {
 											const gymnasts = group.gymnastsId
 												.map((id: string) =>
-													turnus.gymnasts.find((g: any) => g._id === id),
+													turnus.gymnasts.find(
+														(g: GymnastData) => g._id === id,
+													),
 												)
-												.filter((g: any) => g !== undefined);
+												.filter((g): g is GymnastData => g !== undefined);
 
 											const isExpanded = expandedGroups[group._id] || false;
 
@@ -181,9 +210,10 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 															>
 																<CardContent className="pt-4 px-4 pb-4">
 																	<div className="space-y-3">
-																		{gymnasts.map((g: any) => {
+																		{gymnasts.map((g: GymnastData) => {
 																			const club = turnus.societies.find(
-																				(s: any) => s._id === g.clubId,
+																				(s: { _id: string }) =>
+																					s._id === g.clubId,
 																			);
 																			return (
 																				<div
