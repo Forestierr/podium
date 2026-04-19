@@ -82,6 +82,8 @@ function formatMillisToHHMM(millis: number) {
 		.padStart(2, "0")}`;
 }
 
+const APPARATUS_OPTIONS = ["RE", "SOL", "AB", "ST", "BP"];
+
 // Form Schemas
 const turnusFormSchema = z.object({
 	date: z.date({
@@ -104,7 +106,6 @@ const judgePanelFormSchema = z.object({
 
 const groupFormSchema = z.object({
 	apparatusStart: z.string().min(1, "Engin de début est requis."),
-	apparatusCurrent: z.string().min(1, "Engin actuel est requis."),
 	turnusId: z.string().min(1, "Tournus est requis."),
 	gymnastIds: z
 		.array(z.string())
@@ -281,7 +282,6 @@ export default function Page({
 		resolver: zodResolver(groupFormSchema),
 		defaultValues: {
 			apparatusStart: "",
-			apparatusCurrent: "",
 			turnusId: "",
 			gymnastIds: [],
 		},
@@ -292,14 +292,14 @@ export default function Page({
 			await updateGroup({
 				id: editingGroup._id,
 				apparatusStart: values.apparatusStart,
-				apparatusCurrent: values.apparatusCurrent,
+				apparatusCurrent: values.apparatusStart, // Set current to start automatically
 				turnusId: values.turnusId as Id<"turnus">,
 				gymnastsId: values.gymnastIds as Id<"gymnast">[],
 			});
 		} else {
 			await createGroup({
 				apparatusStart: values.apparatusStart,
-				apparatusCurrent: values.apparatusCurrent,
+				apparatusCurrent: values.apparatusStart, // Set current to start automatically
 				turnusId: values.turnusId as Id<"turnus">,
 				gymnastsId: values.gymnastIds as Id<"gymnast">[],
 			});
@@ -312,7 +312,6 @@ export default function Page({
 		setEditingGroup(group);
 		groupForm.reset({
 			apparatusStart: group.apparatusStart,
-			apparatusCurrent: group.apparatusCurrent,
 			turnusId: group.turnusId,
 			gymnastIds: group.gymnastsId,
 		});
@@ -373,9 +372,23 @@ export default function Page({
 										render={({ field }) => (
 											<FormItem>
 												<FormLabel>Engin</FormLabel>
-												<FormControl>
-													<Input {...field} />
-												</FormControl>
+												<Select
+													onValueChange={field.onChange}
+													defaultValue={field.value}
+												>
+													<FormControl>
+														<SelectTrigger>
+															<SelectValue placeholder="Choisir un engin" />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														{APPARATUS_OPTIONS.map((option) => (
+															<SelectItem key={option} value={option}>
+																{option}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
 												<FormMessage />
 											</FormItem>
 										)}
@@ -459,34 +472,33 @@ export default function Page({
 									onSubmit={groupForm.handleSubmit(onGroupSubmit)}
 									className="space-y-4"
 								>
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-										<FormField
-											control={groupForm.control}
-											name="apparatusStart"
-											render={({ field }) => (
-												<FormItem>
-													<FormLabel>Engin de départ</FormLabel>
+									<FormField
+										control={groupForm.control}
+										name="apparatusStart"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Engin de départ</FormLabel>
+												<Select
+													onValueChange={field.onChange}
+													defaultValue={field.value}
+												>
 													<FormControl>
-														<Input {...field} />
+														<SelectTrigger>
+															<SelectValue placeholder="Choisir un engin" />
+														</SelectTrigger>
 													</FormControl>
-													<FormMessage />
-												</FormItem>
-											)}
-										/>
-										<FormField
-											control={groupForm.control}
-											name="apparatusCurrent"
-											render={({ field }) => (
-												<FormItem>
-													<FormLabel>Engin actuel</FormLabel>
-													<FormControl>
-														<Input {...field} />
-													</FormControl>
-													<FormMessage />
-												</FormItem>
-											)}
-										/>
-									</div>
+													<SelectContent>
+														{APPARATUS_OPTIONS.map((option) => (
+															<SelectItem key={option} value={option}>
+																{option}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
 									<FormField
 										control={groupForm.control}
 										name="turnusId"
