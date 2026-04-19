@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { DemoSection } from "~/components/DemoSection";
 import { FAQSection } from "~/components/FAQSection";
 import { FeaturesSection } from "~/components/FeaturesSection";
@@ -30,11 +31,17 @@ export default function App() {
 						type="button"
 						key={sec}
 						onClick={() => scrollToSection(sec)}
-						className="text-foreground hover:text-primary dark:text-foreground dark:hover:text-primary transition-colors font-medium"
+						className="text-foreground hover:text-primary dark:text-foreground dark:hover:text-primary transition-colors font-medium text-sm"
 					>
 						{sectionNamesMap[sec]}
 					</button>
 				))}
+				<Link
+					href="/about"
+					className="text-foreground hover:text-primary dark:text-foreground dark:hover:text-primary transition-colors font-medium text-sm"
+				>
+					À propos
+				</Link>
 			</Header>
 			<main>
 				<HeroSection />

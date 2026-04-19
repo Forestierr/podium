@@ -1,7 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ChevronLeft, Trophy, User, MapPin, Calendar, Award } from "lucide-react";
+import {
+	ChevronLeft,
+	Trophy,
+	User,
+	MapPin,
+	Calendar,
+	Award,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -41,7 +48,9 @@ export default function AthleteProfilePage() {
 			<div className="flex flex-col items-center justify-center min-h-screen p-4 text-center">
 				<User className="h-16 w-16 text-muted-foreground mb-4 opacity-20" />
 				<h1 className="text-2xl font-bold mb-2">Athlète non trouvé</h1>
-				<p className="text-muted-foreground mb-6">Le profil que vous recherchez n'existe pas ou a été supprimé.</p>
+				<p className="text-muted-foreground mb-6">
+					Le profil que vous recherchez n'existe pas ou a été supprimé.
+				</p>
 				<Button onClick={() => router.back()}>Retour</Button>
 			</div>
 		);
@@ -53,22 +62,22 @@ export default function AthleteProfilePage() {
 			acc[score.competitionName] = {
 				name: score.competitionName,
 				date: score.competitionDate,
-				scores: []
+				scores: [],
 			};
 		}
 		acc[score.competitionName].scores.push(score);
 		return acc;
 	}, {});
 
-	const competitions = Object.values(scoresByCompetition).sort((a: any, b: any) => 
-		new Date(b.date).getTime() - new Date(a.date).getTime()
+	const competitions = Object.values(scoresByCompetition).sort(
+		(a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 	);
 
 	return (
 		<div className="min-h-screen bg-background">
 			<div className="max-w-4xl mx-auto px-4 py-8">
-				<Button 
-					variant="ghost" 
+				<Button
+					variant="ghost"
 					className="mb-6 -ml-2 text-muted-foreground hover:text-foreground"
 					onClick={() => router.back()}
 				>
@@ -89,12 +98,15 @@ export default function AthleteProfilePage() {
 							<div className="flex flex-col md:flex-row items-center gap-6">
 								<div className="h-24 w-24 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg">
 									<span className="text-4xl font-bold">
-										{gymnast.firstName[0]}{gymnast.lastName[0]}
+										{gymnast.firstName[0]}
+										{gymnast.lastName[0]}
 									</span>
 								</div>
 								<div className="text-center md:text-left flex-1">
 									<div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
-										<h1 className="text-3xl font-bold">{gymnast.firstName} {gymnast.lastName}</h1>
+										<h1 className="text-3xl font-bold">
+											{gymnast.firstName} {gymnast.lastName}
+										</h1>
 										<Badge variant="outline" className="bg-background/50">
 											{gymnast.categoryName}
 										</Badge>
@@ -119,7 +131,8 @@ export default function AthleteProfilePage() {
 					</Card>
 
 					<h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-						<Trophy className="h-5 w-5 text-amber-500" /> Historique des compétitions
+						<Trophy className="h-5 w-5 text-amber-500" /> Historique des
+						compétitions
 					</h2>
 
 					{competitions.length === 0 ? (
@@ -143,10 +156,10 @@ export default function AthleteProfilePage() {
 												<div>
 													<CardTitle className="text-lg">{comp.name}</CardTitle>
 													<p className="text-sm text-muted-foreground">
-														{new Date(comp.date).toLocaleDateString('fr-FR', { 
-															day: 'numeric', 
-															month: 'long', 
-															year: 'numeric' 
+														{new Date(comp.date).toLocaleDateString("fr-FR", {
+															day: "numeric",
+															month: "long",
+															year: "numeric",
 														})}
 													</p>
 												</div>
@@ -155,8 +168,8 @@ export default function AthleteProfilePage() {
 										<CardContent>
 											<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
 												{comp.scores.map((score: any) => (
-													<div 
-														key={score._id} 
+													<div
+														key={score._id}
 														className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-colors"
 													>
 														<div className="h-10 w-10 relative shrink-0">
@@ -168,8 +181,12 @@ export default function AthleteProfilePage() {
 															/>
 														</div>
 														<div className="min-w-0">
-															<p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{score.apparatus}</p>
-															<p className="text-lg font-bold leading-none">{score.average.toFixed(2)}</p>
+															<p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+																{score.apparatus}
+															</p>
+															<p className="text-lg font-bold leading-none">
+																{score.average.toFixed(2)}
+															</p>
 														</div>
 													</div>
 												))}

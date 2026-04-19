@@ -514,9 +514,16 @@ export const checkRateLimit = mutation({
 
 		if (limit) {
 			// Check if currently locked out
-			if (limit.attempts >= MAX_ATTEMPTS && now - limit.lastAttempt < LOCKOUT_MS) {
-				const remaining = Math.ceil((LOCKOUT_MS - (now - limit.lastAttempt)) / 1000);
-				throw new Error(`Trop de tentatives. Réessayez dans ${remaining} secondes.`);
+			if (
+				limit.attempts >= MAX_ATTEMPTS &&
+				now - limit.lastAttempt < LOCKOUT_MS
+			) {
+				const remaining = Math.ceil(
+					(LOCKOUT_MS - (now - limit.lastAttempt)) / 1000,
+				);
+				throw new Error(
+					`Trop de tentatives. Réessayez dans ${remaining} secondes.`,
+				);
 			}
 
 			// Check if trying too fast
@@ -525,7 +532,8 @@ export const checkRateLimit = mutation({
 			}
 
 			// Reset attempts if lockout period passed
-			const newAttempts = now - limit.lastAttempt > LOCKOUT_MS ? 1 : limit.attempts + 1;
+			const newAttempts =
+				now - limit.lastAttempt > LOCKOUT_MS ? 1 : limit.attempts + 1;
 
 			await ctx.db.patch(limit._id, {
 				attempts: newAttempts,

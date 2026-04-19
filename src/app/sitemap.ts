@@ -3,7 +3,8 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "convex/_generated/api";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const baseUrl = process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.gymvaud.ch";
+	const baseUrl =
+		process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.gymvaud.ch";
 	const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
 
 	const staticRoutes: MetadataRoute.Sitemap = [
@@ -39,15 +40,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	if (convexUrl) {
 		try {
 			const client = new ConvexHttpClient(convexUrl);
-			
+
 			// Fetch competitions
-			const competitions = await client.query(api.competitions.listCompetitions);
-			const competitionRoutes: MetadataRoute.Sitemap = competitions.map((comp) => ({
-				url: `${baseUrl}/competition/${comp._id}`,
-				lastModified: new Date(comp._creationTime),
-				changeFrequency: "weekly",
-				priority: 0.6,
-			}));
+			const competitions = await client.query(
+				api.competitions.listCompetitions,
+			);
+			const competitionRoutes: MetadataRoute.Sitemap = competitions.map(
+				(comp) => ({
+					url: `${baseUrl}/competition/${comp._id}`,
+					lastModified: new Date(comp._creationTime),
+					changeFrequency: "weekly",
+					priority: 0.6,
+				}),
+			);
 
 			dynamicRoutes = [...competitionRoutes];
 		} catch (error) {

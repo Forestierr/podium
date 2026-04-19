@@ -24,6 +24,18 @@ export function Footer() {
 						<p>&copy; {new Date().getFullYear()} Podium.</p>
 						<div className="flex items-center gap-4">
 							<Link
+								href="/about"
+								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+							>
+								À propos
+							</Link>
+							<Link
+								href="/contact"
+								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+							>
+								Contact
+							</Link>
+							<Link
 								href="/legal"
 								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
 							>

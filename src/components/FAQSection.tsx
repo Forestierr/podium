@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 
 const faqs = [
@@ -118,16 +119,12 @@ export function FAQSection() {
 					<p className="text-gray-600 dark:text-gray-400 mb-4">
 						Vous avez d'autres questions ?
 					</p>
-					<button
-						type="button"
-						onClick={() => {
-							const contactSection = document.getElementById("contact");
-							contactSection?.scrollIntoView({ behavior: "smooth" });
-						}}
+					<Link
+						href="/contact"
 						className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-md"
 					>
 						Contactez-nous
-					</button>
+					</Link>
 				</div>
 			</div>
 		</section>

@@ -29,7 +29,8 @@ export default function JudgeLoginPage() {
 					// 1. Get or create fingerprint
 					let fp = localStorage.getItem("judge_fp");
 					if (!fp) {
-						fp = Math.random().toString(36).substring(2) + Date.now().toString(36);
+						fp =
+							Math.random().toString(36).substring(2) + Date.now().toString(36);
 						localStorage.setItem("judge_fp", fp);
 					}
 

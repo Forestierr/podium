@@ -11,9 +11,46 @@ import { auth } from "~/server/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
+const baseUrl =
+	process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.gymvaud.ch";
+
 export const metadata: Metadata = {
-	title: "Podium",
-	description: "Système de gestion des compétitions de gymnastique",
+	metadataBase: new URL(baseUrl),
+	title: {
+		default: "Podium | Notation de Gymnastique en Temps Réel",
+		template: "%s | Podium",
+	},
+	description:
+		"La solution moderne et performante pour la gestion et la notation en temps réel des compétitions de gymnastique par GymVaud.",
+	keywords: [
+		"gymnastique",
+		"notation",
+		"compétition",
+		"score",
+		"live",
+		"gymvaud",
+		"podium",
+	],
+	authors: [{ name: "GymVaud" }],
+	creator: "GymVaud",
+	openGraph: {
+		type: "website",
+		locale: "fr_CH",
+		url: baseUrl,
+		siteName: "Podium",
+		title: "Podium | Notation de Gymnastique en Temps Réel",
+		description:
+			"Suivez vos athlètes préférés et gérez vos compétitions de gymnastique en toute simplicité.",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: "Podium | Notation de Gymnastique",
+		description: "Le futur de la notation en gymnastique est ici.",
+	},
+	robots: {
+		index: true,
+		follow: true,
+	},
 };
 
 export default async function RootLayout({

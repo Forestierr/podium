@@ -637,7 +637,10 @@ export default function Page({
 																					const newToAdds = categoryIds.filter(
 																						(id) => !currentIds.includes(id),
 																					);
-																					nextIds = [...currentIds, ...newToAdds];
+																					nextIds = [
+																						...currentIds,
+																						...newToAdds,
+																					];
 																				}
 																				field.onChange(nextIds);
 																			}}
