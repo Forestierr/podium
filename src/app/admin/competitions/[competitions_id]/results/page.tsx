@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
+import { ExportPDFButton } from "./ExportPDFButton";
 
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
@@ -61,9 +62,12 @@ export default function Page({
 				<h1 className="text-2xl font-bold tracking-tight">
 					Résultats : {competition?.name}
 				</h1>
-				<Button size="sm" onClick={handleGenerateResults}>
-					<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser
-				</Button>
+				<div className="flex items-center gap-2">
+					<ExportPDFButton competitionId={competitionId} />
+					<Button size="sm" onClick={handleGenerateResults}>
+						<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser
+					</Button>
+				</div>
 			</div>
 
 			{!results ? (

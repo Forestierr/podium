@@ -50,10 +50,12 @@ describe("turnus", () => {
 			judgePanel1Id = await ctx.db.insert("judgePanel", {
 				judgesId: [],
 				apparatus: "SOL",
+				competitionId,
 			});
 			judgePanel2Id = await ctx.db.insert("judgePanel", {
 				judgesId: [],
 				apparatus: "RE",
+				competitionId,
 			});
 			turnusId = await ctx.db.insert("turnus", {
 				competitionId,

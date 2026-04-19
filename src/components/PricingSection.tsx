@@ -40,7 +40,7 @@ const plans = [
 		popular: true,
 	},
 	{
-		name: "Enterprise",
+		name: "Entreprise",
 		price: "Sur devis",
 		period: "contact requis",
 		description: "Pour les grandes fédérations",

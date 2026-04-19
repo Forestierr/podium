@@ -76,7 +76,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 									Voir les compétitions
 								</Button>
 							)}
-							{status === "unauthenticated" ? (
+							{status === "unauthenticated" && (
 								<Dialog open={showLogin} onOpenChange={setShowLogin}>
 									<DialogTrigger asChild>
 										<Button
@@ -93,59 +93,39 @@ export function Header({ children }: { children?: React.ReactNode }) {
 										<PopupLogin onClose={() => setShowLogin(false)} />
 									</DialogContent>
 								</Dialog>
-							) : (
-								<div className="flex items-center space-x-2">
-									<Button
-										variant="default"
-										className="items-center "
-										onClick={() => {
-											router.push("/admin");
-										}}
-									>
-										Espace Admin
-									</Button>
-									<Button
-										variant="outline"
-										className="items-center transition-colors"
-										onClick={() => {
-											setShowSidebar(false);
-											signOut();
-										}}
-									>
-										Déconnexion
-									</Button>
-								</div>
 							)}
 						</div>
 
-						{/* Burger menu for mobile (à droite) */}
-						<div className="md:hidden flex items-center ml-auto">
-							<button
-								className="flex items-center p-2 rounded text-muted-foreground hover:bg-accent focus:outline-none"
-								aria-label="Ouvrir le menu"
-								onClick={() => setShowSidebar(true)}
-								type="button"
-							>
-								<svg
-									width="32"
-									height="32"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2"
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									className="feather feather-menu"
-									role="img"
-									aria-label="Menu"
+						{/* Burger menu for mobile (à droite) - Only show if there's content */}
+						{(children || pathname === "/" || status === "unauthenticated") && (
+							<div className="md:hidden flex items-center ml-auto">
+								<button
+									className="flex items-center p-2 rounded text-muted-foreground hover:bg-accent focus:outline-none"
+									aria-label="Ouvrir le menu"
+									onClick={() => setShowSidebar(true)}
+									type="button"
 								>
-									<title>Menu</title>
-									<line x1="3" y1="12" x2="21" y2="12" />
-									<line x1="3" y1="6" x2="21" y2="6" />
-									<line x1="3" y1="18" x2="21" y2="18" />
-								</svg>
-							</button>
-						</div>
+									<svg
+										width="32"
+										height="32"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="feather feather-menu"
+										role="img"
+										aria-label="Menu"
+									>
+										<title>Menu</title>
+										<line x1="3" y1="12" x2="21" y2="12" />
+										<line x1="3" y1="6" x2="21" y2="6" />
+										<line x1="3" y1="18" x2="21" y2="18" />
+									</svg>
+								</button>
+							</div>
+						)}
 					</div>
 				</div>
 				{/* Sidebar for mobile navigation with animation */}
@@ -206,7 +186,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
 								Voir les compétitions
 							</Button>
 						)}
-						{status === "unauthenticated" ? (
+						{status === "unauthenticated" && (
 							<Dialog open={showLogin} onOpenChange={setShowLogin}>
 								<DialogTrigger asChild>
 									<Button variant="outline" className="w-full">
@@ -220,29 +200,6 @@ export function Header({ children }: { children?: React.ReactNode }) {
 									<PopupLogin onClose={() => setShowLogin(false)} />
 								</DialogContent>
 							</Dialog>
-						) : (
-							<div className="flex flex-col space-y-4">
-								<Button
-									variant="default"
-									className="w-full"
-									onClick={() => {
-										setShowSidebar(false);
-										router.push("/admin");
-									}}
-								>
-									Espace Admin
-								</Button>
-								<Button
-									variant="outline"
-									className="w-full"
-									onClick={() => {
-										setShowSidebar(false);
-										signOut();
-									}}
-								>
-									Déconnexion
-								</Button>
-							</div>
 						)}
 					</div>
 					{/* Click outside to close */}

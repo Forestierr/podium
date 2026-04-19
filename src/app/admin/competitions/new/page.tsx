@@ -78,7 +78,7 @@ export default function NewCompetitionPage() {
 							</Label>
 							<Input
 								id="name"
-								className="text-gray-900 rounded-xl border-gray-300"
+								className="rounded-xl border-gray-300 focus:ring-2 focus:ring-purple-400"
 								placeholder="Ex: Master 1 - Lausanne - 2026"
 								value={form.name}
 								onChange={(e) => handleChange("name", e.target.value)}

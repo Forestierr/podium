@@ -14,32 +14,54 @@ export default function JudgeLoginPage() {
 	const code = params.code as string;
 	const [error, setError] = useState<string | null>(null);
 	const hasAttempted = useRef(false);
+	const checkRateLimit = useMutation(api.judge.checkRateLimit);
 
 	const accessInfo = useQuery(api.judge.getJudgeAccessInfo, {
 		accessCode: code,
 	});
 
 	useEffect(() => {
-		if (code && accessInfo && !hasAttempted.current) {
-			hasAttempted.current = true;
-			signIn("judge-code", {
-				code,
-				redirect: false,
-			}).then((result) => {
-				if (result?.error) {
-					setError("Code invalide ou expiré.");
-				} else {
-					if (accessInfo.competitionId) {
-						router.push(`/judge/competition/${accessInfo.competitionId}`);
-					} else {
-						router.push("/");
+		const attemptLogin = async () => {
+			if (code && accessInfo && !hasAttempted.current) {
+				hasAttempted.current = true;
+
+				try {
+					// 1. Get or create fingerprint
+					let fp = localStorage.getItem("judge_fp");
+					if (!fp) {
+						fp =
+							Math.random().toString(36).substring(2) + Date.now().toString(36);
+						localStorage.setItem("judge_fp", fp);
 					}
+
+					// 2. Check rate limit
+					await checkRateLimit({ key: fp });
+
+					// 3. SignIn
+					const result = await signIn("judge-code", {
+						code,
+						redirect: false,
+					});
+
+					if (result?.error) {
+						setError("Code invalide ou expiré.");
+					} else {
+						if (accessInfo.competitionId) {
+							router.push(`/judge/competition/${accessInfo.competitionId}`);
+						} else {
+							router.push("/");
+						}
+					}
+				} catch (e: any) {
+					setError(e.message || "Trop de tentatives. Veuillez patienter.");
 				}
-			});
-		} else if (code && accessInfo === null && !hasAttempted.current) {
-			setError("Code invalide ou expiré.");
-		}
-	}, [code, accessInfo, router]);
+			} else if (code && accessInfo === null && !hasAttempted.current) {
+				setError("Code invalide ou expiré.");
+			}
+		};
+
+		attemptLogin();
+	}, [code, accessInfo, router, checkRateLimit]);
 
 	return (
 		<div className="flex h-screen w-screen flex-col items-center justify-center space-y-4">

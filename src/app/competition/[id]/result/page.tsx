@@ -6,16 +6,7 @@ import React, { useState } from "react";
 
 import type { Doc, Id } from "convex/_generated/dataModel";
 import { motion } from "framer-motion";
-import {
-	ChevronDown,
-	ChevronUp,
-	Medal,
-	RefreshCw,
-	Star,
-	Trophy,
-	X,
-} from "lucide-react";
-import { Badge } from "~/components/ui/badge";
+import { ChevronDown, Medal, Trophy } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import {
 	Select,
@@ -24,6 +15,29 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "~/components/ui/select";
+
+interface AthleteResult {
+	id: string;
+	firstName: string;
+	lastName: string;
+	scores: Array<{
+		_id: string;
+		apparatus: string;
+		average: number;
+	}>;
+	total: number;
+	club: string | null;
+	rank: number;
+	birthYear: string;
+}
+
+interface CategoryResult {
+	category: {
+		_id: string;
+		name: string;
+	} | null;
+	results: AthleteResult[];
+}
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = React.use(params);
@@ -56,13 +70,6 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 		return <Medal className="w-5 h-5" />;
 	};
 
-	const scoreColors: Record<string, string> = {
-		sol: "text-red-600",
-		saut: "text-blue-600",
-		barres: "text-purple-600",
-		poutre: "text-green-600",
-	};
-
 	// Querys
 	const competition = useQuery(api.competitions.getCompetition, {
 		competitionId: id as Id<"competition">,
@@ -76,7 +83,16 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 		competitionId: id as Id<"competition">,
 	});
 
-	if (!categoryResults) return <div>Chargement...</div>;
+	if (competition === undefined || categoryResults === undefined) {
+		return (
+			<div className="flex items-center justify-center min-h-[50vh]">
+				<div className="animate-pulse flex flex-col items-center">
+					<div className="h-12 w-12 rounded-full bg-primary/20 mb-4" />
+					<div className="h-4 w-48 bg-muted rounded mb-2" />
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div>
@@ -112,23 +128,23 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 				</div>
 			</div>
 
-			{categoryResults.length === 0 && (
-				<p className="text-center text-muted-foreground">
-					Pas de résultats pour cette compétition.
-				</p>
-			)}
-
-			{categoryResults
-				.filter(
-					(result) =>
-						selectedCategoryId === "all" ||
-						result.category?._id === selectedCategoryId,
-				)
-				.map(
-					(
-						result: { category?: Doc<"category"> | null; results: any[] },
-						index: number,
-					) => (
+			{categoryResults.length === 0 ? (
+				<div className="flex flex-col items-center justify-center py-20 text-center">
+					<Trophy className="w-20 h-20 text-muted-foreground mb-4 opacity-20" />
+					<h2 className="text-2xl font-semibold">Aucun résultat publié</h2>
+					<p className="text-muted-foreground max-w-md mx-auto">
+						Les résultats officiels seront affichés ici une fois qu'ils auront
+						été validés par les organisateurs.
+					</p>
+				</div>
+			) : (
+				categoryResults
+					.filter(
+						(result) =>
+							selectedCategoryId === "all" ||
+							result.category?._id === selectedCategoryId,
+					)
+					.map((result: CategoryResult, index: number) => (
 						<Card className="mb-8" key={result?.category?._id || index}>
 							<CardHeader
 								className="flex flex-row items-center justify-between pb-5 cursor-pointer"
@@ -146,7 +162,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 											result.results[2], // 3 on right
 										].map((gymnast, i) => (
 											<motion.div
-												key={gymnast?.rank ?? i}
+												key={gymnast?.id ?? i}
 												initial={{ opacity: 0, y: 30 }}
 												animate={{ opacity: 1, y: 0 }}
 												transition={{ delay: i * 0.2 }}
@@ -157,9 +173,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 												}}
 											>
 												<div
-													className={`w-14 h-14 rounded-full flex items-center justify-center ${getRankColor(gymnast?.rank)}`}
+													className={`w-14 h-14 rounded-full flex items-center justify-center ${getRankColor(gymnast?.rank ?? 0)}`}
 												>
-													{getRankIcon(gymnast?.rank)}
+													{getRankIcon(gymnast?.rank ?? 0)}
 												</div>
 												<p className="font-semibold mt-2 text-center">
 													{gymnast?.lastName} {gymnast?.firstName}
@@ -212,117 +228,104 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 									</div>
 
 									<div className="space-y-3">
-										{result.results.map(
-											(
-												gymnast: {
-													rank: number;
-													lastName: string;
-													firstName: string;
-													club: string;
-													birthYear: number;
-													scores: { apparatus: string; average?: number }[];
-													total: number;
-												},
-												i: number,
-											) => (
-												<motion.div
-													key={gymnast?.rank ?? i}
-													initial={{ opacity: 0, x: 30 }}
-													animate={{ opacity: 1, x: 0 }}
-													transition={{ delay: i * 0.15 }}
-													className="p-4 bg-muted rounded-lg hover:shadow-md"
-												>
-													<div className="flex flex-col space-y-3 sm:space-y-0 sm:grid sm:grid-cols-20 sm:gap-4 w-full items-center">
-														{/* Ligne 1 sur Mobile / Partie gauche sur Desktop */}
-														<div className="flex flex-col sm:flex-row sm:items-center justify-between w-full sm:contents gap-1">
-															<div className="flex items-center gap-3 sm:contents">
-																<div className="flex items-center gap-2 sm:contents">
-																	<div className="w-8 sm:w-auto text-xs font-bold text-primary sm:col-span-1">
-																		{i === 0 && <p>OR</p>}
-																		{i === 1 && <p>AG</p>}
-																		{i === 2 && <p>BR</p>}
-																		{i > 2 &&
-																			i <=
-																				Math.ceil(
-																					result.results.length * 0.3,
-																				) && <p>Dist.</p>}
-																	</div>
-																	<p className="font-bold sm:font-normal w-6 sm:w-auto sm:col-span-1">
-																		{gymnast?.rank}
-																	</p>
-																	<p className="font-semibold sm:col-span-4">
-																		{gymnast?.lastName} {gymnast?.firstName}
-																	</p>
+										{result.results.map((gymnast: AthleteResult, i: number) => (
+											<motion.div
+												key={gymnast?.id ?? i}
+												initial={{ opacity: 0, x: 30 }}
+												animate={{ opacity: 1, x: 0 }}
+												transition={{ delay: i * 0.15 }}
+												className="p-4 bg-muted rounded-lg hover:shadow-md"
+											>
+												<div className="flex flex-col space-y-3 sm:space-y-0 sm:grid sm:grid-cols-20 sm:gap-4 w-full items-center">
+													{/* Ligne 1 sur Mobile / Partie gauche sur Desktop */}
+													<div className="flex flex-col sm:flex-row sm:items-center justify-between w-full sm:contents gap-1">
+														<div className="flex items-center gap-3 sm:contents">
+															<div className="flex items-center gap-2 sm:contents">
+																<div className="w-8 sm:w-auto text-xs font-bold text-primary sm:col-span-1">
+																	{i === 0 && <p>OR</p>}
+																	{i === 1 && <p>AG</p>}
+																	{i === 2 && <p>BR</p>}
+																	{i > 2 &&
+																		i <=
+																			Math.ceil(
+																				result.results.length * 0.3,
+																			) && <p>Dist.</p>}
 																</div>
-															</div>
-															<div className="flex items-center gap-2 sm:contents justify-between sm:justify-start">
-																<p className="text-sm text-muted-foreground sm:col-span-4">
-																	{gymnast?.club}
+																<p className="font-bold sm:font-normal w-6 sm:w-auto sm:col-span-1">
+																	{gymnast?.rank}
 																</p>
-																<p className="text-sm text-muted-foreground sm:col-span-1">
-																	{gymnast?.birthYear}
+																<p className="font-semibold sm:col-span-4">
+																	{gymnast?.lastName} {gymnast?.firstName}
 																</p>
 															</div>
 														</div>
-
-														{/* Ligne 2 sur Mobile / Partie droite sur Desktop */}
-														<div className="flex items-center justify-between w-full sm:contents border-t sm:border-0 pt-2 sm:pt-0 mt-1 sm:mt-0">
-															<div className="flex justify-between flex-1 sm:contents gap-1">
-																<div className="flex flex-col items-center sm:block sm:col-start-15">
-																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																		AB
-																	</span>
-																	<p className="text-sm sm:text-base">
-																		{gymnast.scores
-																			.find((s: any) => s.apparatus === "AB")
-																			?.average?.toFixed(2) || "0.00"}
-																	</p>
-																</div>
-																<div className="flex flex-col items-center sm:block sm:col-span-1">
-																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																		RE
-																	</span>
-																	<p className="text-sm sm:text-base">
-																		{gymnast.scores
-																			.find((s: any) => s.apparatus === "RE")
-																			?.average?.toFixed(2) || "0.00"}
-																	</p>
-																</div>
-																<div className="flex flex-col items-center sm:block sm:col-span-1">
-																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																		ST
-																	</span>
-																	<p className="text-sm sm:text-base">
-																		{gymnast.scores
-																			.find((s: any) => s.apparatus === "ST")
-																			?.average?.toFixed(2) || "0.00"}
-																	</p>
-																</div>
-																<div className="flex flex-col items-center sm:block sm:col-span-1">
-																	<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																		SOL
-																	</span>
-																	<p className="text-sm sm:text-base">
-																		{gymnast.scores
-																			.find((s: any) => s.apparatus === "SOL")
-																			?.average?.toFixed(2) || "0.00"}
-																	</p>
-																</div>
-															</div>
-															<p className="text-xl font-bold text-primary sm:col-span-2 sm:col-start-19 text-right ml-4">
-																{gymnast.total?.toFixed(2)}
+														<div className="flex items-center gap-2 sm:contents justify-between sm:justify-start">
+															<p className="text-sm text-muted-foreground sm:col-span-4">
+																{gymnast?.club}
+															</p>
+															<p className="text-sm text-muted-foreground sm:col-span-1">
+																{gymnast?.birthYear}
 															</p>
 														</div>
 													</div>
-												</motion.div>
-											),
-										)}
+
+													{/* Ligne 2 sur Mobile / Partie droite sur Desktop */}
+													<div className="flex items-center justify-between w-full sm:contents border-t sm:border-0 pt-2 sm:pt-0 mt-1 sm:mt-0">
+														<div className="flex justify-between flex-1 sm:contents gap-1">
+															<div className="flex flex-col items-center sm:block sm:col-start-15">
+																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																	AB
+																</span>
+																<p className="text-sm sm:text-base">
+																	{gymnast.scores
+																		.find((s) => s.apparatus === "AB")
+																		?.average?.toFixed(2) || "0.00"}
+																</p>
+															</div>
+															<div className="flex flex-col items-center sm:block sm:col-span-1">
+																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																	RE
+																</span>
+																<p className="text-sm sm:text-base">
+																	{gymnast.scores
+																		.find((s) => s.apparatus === "RE")
+																		?.average?.toFixed(2) || "0.00"}
+																</p>
+															</div>
+															<div className="flex flex-col items-center sm:block sm:col-span-1">
+																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																	ST
+																</span>
+																<p className="text-sm sm:text-base">
+																	{gymnast.scores
+																		.find((s) => s.apparatus === "ST")
+																		?.average?.toFixed(2) || "0.00"}
+																</p>
+															</div>
+															<div className="flex flex-col items-center sm:block sm:col-span-1">
+																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																	SOL
+																</span>
+																<p className="text-sm sm:text-base">
+																	{gymnast.scores
+																		.find((s) => s.apparatus === "SOL")
+																		?.average?.toFixed(2) || "0.00"}
+																</p>
+															</div>
+														</div>
+														<p className="text-xl font-bold text-primary sm:col-span-2 sm:col-start-19 text-right ml-4">
+															{gymnast.total?.toFixed(2)}
+														</p>
+													</div>
+												</div>
+											</motion.div>
+										))}
 									</div>
 								</CardContent>
 							)}
 						</Card>
-					),
-				)}
+					))
+			)}
 		</div>
 	);
 }

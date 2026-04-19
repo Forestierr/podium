@@ -62,9 +62,10 @@ describe("judge", () => {
 		panelId = await t.mutation(api.judge.createJudgePanel, {
 			apparatus: "SOL",
 			judgesId: [judgeId],
+			competitionId,
 		});
 
-		const panels = await t.query(api.judge.listJudgePanels, {});
+		const panels = await t.query(api.judge.listJudgePanels, { competitionId });
 		expect(panels.length).toBe(1);
 		expect(panels[0]?.apparatus).toBe("SOL");
 		expect(panels[0]?.judgesId).toContain(judgeId);
@@ -80,7 +81,9 @@ describe("judge", () => {
 			panelId,
 		});
 
-		let updatedPanel = (await t.query(api.judge.listJudgePanels, {}))[0];
+		let updatedPanel = (
+			await t.query(api.judge.listJudgePanels, { competitionId })
+		)[0];
 		expect(updatedPanel?.judgesId).toContain(judge3Id);
 
 		// Unassign
@@ -89,7 +92,9 @@ describe("judge", () => {
 			panelId,
 		});
 
-		updatedPanel = (await t.query(api.judge.listJudgePanels, {}))[0];
+		updatedPanel = (
+			await t.query(api.judge.listJudgePanels, { competitionId })
+		)[0];
 		expect(updatedPanel?.judgesId).not.toContain(judgeId);
 		expect(updatedPanel?.judgesId).toContain(judge3Id);
 	});
@@ -188,7 +193,7 @@ describe("judge", () => {
 				api.judge.listJudgesWithAssignmentStatus,
 				{ competitionId },
 			);
-			const invited = judgesWithStatus.find((j) => j._id === judgeId);
+			const invited = judgesWithStatus.find((j: any) => j._id === judgeId);
 			expect(invited).toBeDefined();
 			expect(invited?.accessCode).toBe("INVITED1");
 			expect(invited?.inCompetition).toBe(true);

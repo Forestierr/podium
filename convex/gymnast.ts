@@ -161,3 +161,42 @@ export const removeGymnastFromCompetition = mutation({
 		}
 	},
 });
+
+export const getGymnastDetails = query({
+	args: { gymnastId: v.id("gymnast") },
+	handler: async (ctx, args) => {
+		const gymnast = await ctx.db.get(args.gymnastId);
+		if (!gymnast) return null;
+
+		const club = await ctx.db.get(gymnast.clubId);
+		const category = await ctx.db.get(gymnast.categoryId);
+
+		const scores = await ctx.db
+			.query("score")
+			.withIndex("by_gymnast", (q) => q.eq("gymnastId", args.gymnastId))
+			.collect();
+
+		const scoresWithDetails = [];
+		for (const s of scores) {
+			const panel = await ctx.db.get(s.judgesPanelId);
+			if (!panel) continue;
+
+			const competition = await ctx.db.get(panel.competitionId);
+			if (!competition) continue;
+
+			scoresWithDetails.push({
+				...s,
+				apparatus: panel.apparatus,
+				competitionName: competition.name,
+				competitionDate: competition.startDate,
+			});
+		}
+
+		return {
+			...gymnast,
+			clubName: club?.name ?? "Inconnu",
+			categoryName: category?.name ?? "Inconnu",
+			scores: scoresWithDetails,
+		};
+	},
+});
