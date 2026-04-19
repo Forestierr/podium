@@ -144,8 +144,8 @@ export default function AdminCompetitionsPage() {
 								</CardContent>
 								<CardFooter className="p-6 pt-0">
 									<Button
-										variant="outline"
-										className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+										variant="outline_hover"
+										className="w-full cursor-pointer group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
 									>
 										Gérer la compétition
 									</Button>
