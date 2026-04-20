@@ -173,6 +173,17 @@ export default function LiveTVPage({
 								{turnus.apparatuses.map((app) => (
 									<ApparatusCard key={app.apparatus} app={app} cols={cols} />
 								))}
+								{cols === 1 &&
+									(turnus.apparatuses.length === 3 ||
+										turnus.apparatuses.length === 5) && (
+										<div className="flex items-center justify-center bg-card border border-border rounded-[2rem] opacity-20">
+											<img
+												src="/icon-text.svg"
+												alt="Podium"
+												className="h-56 w-56 dark:invert"
+											/>
+										</div>
+									)}
 							</div>
 						</div>
 					))
