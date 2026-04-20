@@ -5,208 +5,396 @@ import type { Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import React, { useMemo } from "react";
-
-const APPARATUS_ORDER = ["RE", "SOL", "AB", "ST", "BP"];
+import { useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
+import { Settings2, X } from "lucide-react";
+import { Button } from "~/components/ui/button";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "~/components/ui/select";
 
 export default function LiveTVPage({
 	params,
 }: { params: Promise<{ id: string }> }) {
 	const { id } = React.use(params);
+	const router = useRouter();
+	const searchParams = useSearchParams();
 	const compId = id as Id<"competition">;
+
+	const [showAdmin, setShowAdmin] = useState(false);
+
+	// Paramètres (URL prioritaires, sinon défaut)
+	const cols = Number.parseInt(searchParams.get("cols") || "1");
+	const turnusIdFilter = searchParams.get("turnusId") || "realtime";
 
 	const liveData = useQuery(api.live.getLiveTV, { competitionId: compId });
 
-	const competition = useQuery(api.competitions.getCompetition, {
-		competitionId: compId,
-	});
+	// Écouteur de clavier pour le menu admin
+	useEffect(() => {
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.key.toLowerCase() === "a") {
+				setShowAdmin((prev) => !prev);
+			}
+			if (e.key === "Escape") {
+				setShowAdmin(false);
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, []);
 
-	const orderedApparatuses = useMemo(() => {
-		// Create a map of existing data
-		const dataMap = new Map(
-			liveData?.apparatuses?.map((app) => [app.apparatus, app]) || [],
-		);
+	const updateParams = (newParams: Record<string, string | null>) => {
+		const current = new URLSearchParams(Array.from(searchParams.entries()));
+		for (const [key, value] of Object.entries(newParams)) {
+			if (value === null || value === "realtime") {
+				current.delete(key);
+			} else {
+				current.set(key, value);
+			}
+		}
+		const search = current.toString();
+		const query = search ? `?${search}` : "";
+		router.push(`/competition/${id}/live-tv${query}`);
+	};
 
-		// Always return all apparatuses in order, even if data is missing (skeleton)
-		return APPARATUS_ORDER.map((apparatus) => {
-			return (
-				dataMap.get(apparatus) || {
-					apparatus,
-					currentGymnast: null,
-					previousGymnast: null,
-					previousScore: null,
-				}
-			);
-		});
-	}, [liveData]);
+	const filteredTurnuses = useMemo(() => {
+		if (!liveData?.turnuses) return [];
 
-	// Full page loading state
-	if (competition === undefined) {
+		if (turnusIdFilter === "realtime") {
+			// En mode temps réel, on affiche tous les turnus que le backend considère comme actifs
+			return liveData.turnuses;
+		}
+
+		return liveData.turnuses.filter((t) => t._id === turnusIdFilter);
+	}, [liveData, turnusIdFilter]);
+
+	if (!liveData) {
 		return (
-			<div className="flex h-screen w-screen flex-col bg-background text-foreground overflow-hidden p-6">
-				<div className="grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr">
-					{[1, 2, 3, 4, 5, 6].map((i) => (
-						<div
-							key={i}
-							className="bg-muted/30 border border-border/50 rounded-3xl animate-pulse"
-						/>
-					))}
+			<div className="flex h-screen w-full items-center justify-center bg-zinc-950 text-white">
+				<div className="flex flex-col items-center gap-4">
+					<img
+						src="/icon.svg"
+						alt="Podium"
+						className="h-16 w-16 animate-pulse invert"
+					/>
+					<p className="text-xl font-medium">Chargement du Live...</p>
 				</div>
 			</div>
 		);
 	}
 
-	const showLogoInGrid = orderedApparatuses.length === 5;
-
 	return (
-		<div className="flex h-screen w-screen flex-col bg-background text-foreground overflow-hidden p-4 lg:p-6">
-			{/* Minimal Logo outside if not in grid */}
-			{!showLogoInGrid && (
-				<div className="flex justify-end mb-2">
-					<img
-						src="/icon-text.svg"
-						alt="Podium"
-						className="h-6 w-auto dark:invert opacity-40"
-					/>
+		<div className="relative flex h-screen w-full flex-col bg-[#050505] text-white overflow-hidden font-sans">
+			{/* Header */}
+			<header className="relative z-10 flex items-center justify-between px-8 py-4 bg-black/60 border-b border-white/5">
+				<div className="flex items-center gap-6">
+					<div className="bg-primary p-2 rounded-xl">
+						<img src="/icon.svg" alt="Podium" className="h-8 w-8 invert" />
+					</div>
+					<div>
+						<h1 className="text-2xl font-black tracking-tighter uppercase italic leading-none mb-1">
+							{liveData.competition.name}
+						</h1>
+						<div className="flex items-center gap-2 text-[10px] font-black text-primary tracking-[0.3em] uppercase">
+							<span className="relative flex h-2 w-2">
+								<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+								<span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+							</span>
+							Direct
+						</div>
+					</div>
 				</div>
-			)}
 
-			{/* Grid - using gap-4 and min-h-0 to ensure no overflow */}
-			<div className="grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr min-h-0">
-				{orderedApparatuses.map((app) => (
+				<div className="flex items-center gap-8">
+					<div className="flex flex-col items-end">
+						<div className="text-3xl font-black tabular-nums tracking-tighter">
+							{new Date().toLocaleTimeString("fr-CH", {
+								hour: "2-digit",
+								minute: "2-digit",
+							})}
+						</div>
+						<div className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">
+							{new Date().toLocaleDateString("fr-CH", {
+								weekday: "long",
+								day: "numeric",
+								month: "long",
+							})}
+						</div>
+					</div>
+				</div>
+			</header>
+
+			{/* Zone principale */}
+			<main
+				className={`relative z-10 flex-1 p-6 overflow-hidden flex gap-8 ${cols > 1 ? "flex-row" : "flex-col"}`}
+			>
+				{filteredTurnuses.length === 0 ? (
+					<div className="flex-1 flex items-center justify-center">
+						<div className="text-center space-y-6 opacity-20">
+							<img
+								src="/icon.svg"
+								alt="Podium"
+								className="h-32 w-32 mx-auto invert"
+							/>
+							<p className="text-2xl font-black uppercase tracking-[0.5em]">
+								Aucun résultat actif
+							</p>
+						</div>
+					</div>
+				) : (
+					filteredTurnuses.map((turnus) => (
+						<div key={turnus._id} className="flex-1 flex flex-col min-w-0">
+							{(cols > 1 || filteredTurnuses.length > 1) && (
+								<div className="mb-4 flex items-center gap-4">
+									<div className="h-px flex-1 bg-white/10" />
+									<h2 className="text-lg font-black uppercase italic text-primary px-4 py-1 rounded-full border border-primary/20 bg-primary/5">
+										{turnus.side || "Compétition"}
+									</h2>
+									<div className="h-px flex-1 bg-white/10" />
+								</div>
+							)}
+
+							<div
+								className={`grid gap-4 flex-1 auto-rows-fr min-h-0 ${cols > 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"}`}
+							>
+								{turnus.apparatuses.map((app) => (
+									<ApparatusCard key={app.apparatus} app={app} cols={cols} />
+								))}
+							</div>
+						</div>
+					))
+				)}
+			</main>
+
+			{/* Popup Admin */}
+			<AnimatePresence>
+				{showAdmin && (
 					<motion.div
-						key={app.apparatus}
-						layout
-						initial={{ opacity: 0, scale: 0.95 }}
-						animate={{ opacity: 1, scale: 1 }}
-						className="relative flex flex-col bg-card/50 border border-border rounded-2xl lg:rounded-3xl overflow-hidden min-h-0"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6"
+						onClick={() => setShowAdmin(false)}
 					>
-						{/* Apparatus Header Icon */}
-						<div className="absolute top-3 right-3 lg:top-4 lg:right-4 bg-primary/10 p-2 lg:p-3 rounded-xl lg:rounded-2xl border border-primary/20">
+						<motion.div
+							initial={{ scale: 0.9, y: 20 }}
+							animate={{ scale: 1, y: 0 }}
+							className="bg-zinc-900 border border-white/10 p-8 rounded-[2rem] w-full max-w-xl shadow-2xl"
+							onClick={(e) => e.stopPropagation()}
+						>
+							<div className="flex items-center justify-between mb-8">
+								<div className="flex items-center gap-3">
+									<Settings2 className="w-6 h-6 text-primary" />
+									<h2 className="text-2xl font-black uppercase italic">
+										Configuration TV
+									</h2>
+								</div>
+								<button
+									type="button"
+									onClick={() => setShowAdmin(false)}
+									className="p-2 hover:bg-white/5 rounded-full transition-colors"
+								>
+									<X className="w-6 h-6" />
+								</button>
+							</div>
+
+							<div className="space-y-8">
+								{/* Colonnes */}
+								<div className="space-y-3">
+									<h3 className="text-xs font-black uppercase tracking-widest text-white/40">
+										Mise en page
+									</h3>
+									<div className="grid grid-cols-2 gap-4">
+										<Button
+											variant={cols === 1 ? "default" : "outline"}
+											className="h-16 text-lg font-bold"
+											onClick={() => updateParams({ cols: "1" })}
+										>
+											1 Colonne
+										</Button>
+										<Button
+											variant={cols === 2 ? "default" : "outline"}
+											className="h-16 text-lg font-bold"
+											onClick={() => updateParams({ cols: "2" })}
+										>
+											2 Colonnes
+										</Button>
+									</div>
+								</div>
+
+								{/* Tournus Sélecteur */}
+								<div className="space-y-3">
+									<h3 className="text-xs font-black uppercase tracking-widest text-white/40">
+										Affichage
+									</h3>
+									<Select
+										value={turnusIdFilter}
+										onValueChange={(value) => updateParams({ turnusId: value })}
+									>
+										<SelectTrigger className="h-16 text-lg font-bold bg-zinc-800 border-white/10">
+											<SelectValue placeholder="Sélectionner l'affichage" />
+										</SelectTrigger>
+										<SelectContent className="bg-zinc-800 border-white/10 text-white">
+											<SelectItem
+												value="realtime"
+												className="font-bold py-3 text-primary"
+											>
+												⏱️ Temps Réel (Automatique)
+											</SelectItem>
+											<div className="h-px bg-white/5 my-2" />
+											{liveData.turnuses?.map((t) => (
+												<SelectItem key={t._id} value={t._id} className="py-3">
+													{t.side} -{" "}
+													{t.startTime
+														? new Date(t.startTime).toLocaleTimeString([], {
+																hour: "2-digit",
+																minute: "2-digit",
+															})
+														: "Initial"}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+									<p className="text-[10px] text-white/30 italic">
+										En mode Temps Réel, le système affiche automatiquement le
+										tournus en cours.
+									</p>
+								</div>
+							</div>
+
+							<div className="mt-10 pt-6 border-t border-white/5 text-center">
+								<p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.2em]">
+									Appuyez sur <span className="text-primary">"A"</span> pour
+									fermer
+								</p>
+							</div>
+						</motion.div>
+					</motion.div>
+				)}
+			</AnimatePresence>
+		</div>
+	);
+}
+
+interface ApparatusData {
+	apparatus: string;
+	currentGymnast: {
+		firstName: string;
+		lastName: string;
+		category: string;
+		club: string;
+	} | null;
+	previousGymnast: {
+		firstName: string;
+		lastName: string;
+		category: string;
+		club: string;
+	} | null;
+	previousScore: number | null;
+}
+
+function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
+	return (
+		<motion.div
+			layout
+			initial={{ opacity: 0, scale: 0.98 }}
+			animate={{ opacity: 1, scale: 1 }}
+			className="relative flex flex-col bg-white/[0.03] border border-white/10 rounded-[2rem] overflow-hidden"
+		>
+			<div className="p-6 lg:p-8 flex-1 flex flex-col min-h-0">
+				{/* Header - Inversé pour mettre l'engin à droite */}
+				<div className="flex items-center justify-between mb-4 lg:mb-6 flex-row-reverse">
+					<div className="flex items-center gap-3 flex-row-reverse text-right">
+						<div className="bg-white/5 p-2 rounded-xl border border-white/10">
 							<Image
 								src={`/icons/icon_${app.apparatus.toLowerCase()}.svg`}
 								alt={app.apparatus}
-								width={32}
-								height={32}
-								className="opacity-90 lg:w-[48px] lg:h-[48px]"
+								width={24}
+								height={24}
+								className="invert lg:w-8 lg:h-8 opacity-80"
 							/>
 						</div>
-
-						<div className="p-4 lg:p-8 flex-1 flex flex-col min-h-0">
-							<div className="text-muted-foreground font-bold text-lg lg:text-2xl mb-2 lg:mb-6 flex items-center gap-2">
-								<span
-									className={`w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-primary ${app.currentGymnast ? "animate-pulse" : ""}`}
-								/>
-								{app.apparatus}
-							</div>
-
-							<div className="flex-1 flex flex-col justify-center min-h-0">
-								{liveData === undefined ? (
-									// Apparatus skeleton
-									<div className="space-y-2 lg:space-y-4">
-										<div className="h-8 lg:h-12 w-3/4 bg-muted/50 rounded-lg lg:rounded-xl animate-pulse" />
-										<div className="h-4 lg:h-6 w-1/2 bg-muted/50 rounded-md lg:rounded-lg animate-pulse" />
-									</div>
-								) : app.currentGymnast ? (
-									<AnimatePresence mode="wait">
-										<motion.div
-											key={`${app.apparatus}-${app.currentGymnast.lastName}`}
-											initial={{ opacity: 0, x: -20 }}
-											animate={{ opacity: 1, x: 0 }}
-											exit={{ opacity: 0, x: 20 }}
-											className="space-y-1 lg:space-y-2"
-										>
-											<h2 className="text-2xl lg:text-4xl xl:text-5xl font-black leading-tight line-clamp-2">
-												{app.currentGymnast.lastName.toUpperCase()}{" "}
-												<span className="text-primary">
-													{app.currentGymnast.firstName}
-												</span>
-											</h2>
-											<div className="flex flex-col text-sm lg:text-xl xl:text-2xl text-muted-foreground font-semibold uppercase tracking-wide">
-												<span className="truncate">
-													{app.currentGymnast.category}
-												</span>
-												<span className="text-muted-foreground/60 truncate">
-													{app.currentGymnast.club}
-												</span>
-											</div>
-										</motion.div>
-									</AnimatePresence>
-								) : (
-									<div className="text-muted-foreground italic text-xl lg:text-2xl font-bold uppercase tracking-widest opacity-30">
-										Attente...
-									</div>
-								)}
-							</div>
-
-							{/* Previous Score */}
-							<div className="mt-auto pt-2 lg:pt-6 border-t border-border/50">
-								{liveData === undefined ? (
-									<div className="flex justify-between items-end animate-pulse">
-										<div className="h-6 lg:h-10 w-24 lg:w-32 bg-muted/50 rounded-lg" />
-										<div className="h-8 lg:h-12 w-12 lg:w-16 bg-muted/50 rounded-lg" />
-									</div>
-								) : app.previousGymnast ? (
-									<div className="flex items-center justify-between">
-										<div className="flex flex-col min-w-0">
-											<span className="text-[10px] lg:text-sm font-bold text-muted-foreground uppercase tracking-widest">
-												Précédent
-											</span>
-											<span className="text-sm lg:text-lg font-bold truncate">
-												{app.previousGymnast.lastName}{" "}
-												{app.previousGymnast.firstName}
-											</span>
-										</div>
-										<div className="flex flex-col items-end flex-shrink-0">
-											<span className="text-[10px] lg:text-sm font-bold text-muted-foreground uppercase tracking-widest">
-												Note
-											</span>
-											<motion.span
-												key={app.previousScore}
-												initial={{ scale: 1.2 }}
-												animate={{ scale: 1 }}
-												className="text-2xl lg:text-4xl font-black tabular-nums"
-											>
-												{app.previousScore
-													? app.previousScore.toFixed(2)
-													: "?.??"}
-											</motion.span>
-										</div>
-									</div>
-								) : (
-									<div className="flex items-center justify-between opacity-10 grayscale">
-										<div className="flex flex-col">
-											<span className="text-[10px] lg:text-sm font-bold uppercase tracking-widest">
-												Précédent
-											</span>
-											<span className="text-sm lg:text-lg font-bold">---</span>
-										</div>
-										<div className="flex flex-col items-end">
-											<span className="text-[10px] lg:text-sm font-bold uppercase tracking-widest">
-												Note
-											</span>
-											<span className="text-2xl lg:text-4xl font-black tabular-nums">
-												0.00
-											</span>
-										</div>
-									</div>
-								)}
-							</div>
-						</div>
-					</motion.div>
-				))}
-
-				{/* 6th slot Logo if 5 apparatuses */}
-				{showLogoInGrid && (
-					<div className="flex items-center justify-center bg-card/20 border border-border/30 rounded-3xl overflow-hidden p-8">
-						<img
-							src="/icon-text.svg"
-							alt="Podium"
-							className="w-full max-w-[280px] h-auto dark:invert opacity-30"
-						/>
+						<span className="text-xl lg:text-3xl font-black italic tracking-tighter uppercase">
+							{app.apparatus}
+						</span>
 					</div>
-				)}
+				</div>
+
+				{/* Gymnaste Actuel */}
+				<div
+					className={`flex-1 flex flex-col min-h-0 ${cols > 1 ? "justify-end pt-4" : "justify-center"}`}
+				>
+					<AnimatePresence mode="wait">
+						{app.currentGymnast ? (
+							<motion.div
+								key={`${app.apparatus}-${app.currentGymnast.lastName}`}
+								initial={{ opacity: 0, y: 10 }}
+								animate={{ opacity: 1, y: 0 }}
+								exit={{ opacity: 0, y: -10 }}
+								className="space-y-1 lg:space-y-2"
+							>
+								<div className="text-primary/80 text-[10px] lg:text-xs font-black uppercase tracking-[0.4em]">
+									En cours
+								</div>
+								<h3
+									className={`font-black leading-none tracking-tighter truncate whitespace-nowrap ${cols > 1 ? "text-2xl lg:text-4xl" : "text-3xl lg:text-5xl"}`}
+								>
+									{app.currentGymnast.lastName}
+									<span className="text-primary">
+										{" "}{app.currentGymnast.firstName}
+									</span>
+								</h3>
+								<div className="flex flex-col text-xs lg:text-lg font-bold uppercase text-white/40 tracking-wider">
+									<span className="text-white/70">
+										{app.currentGymnast.category} - {app.currentGymnast.club}
+									</span>
+								</div>
+							</motion.div>
+						) : (
+							<div className="flex flex-col items-center justify-center py-6 opacity-10">
+								<span className="text-4xl lg:text-6xl font-black italic">
+									---
+								</span>
+							</div>
+						)}
+					</AnimatePresence>
+				</div>
+
+				{/* Footer */}
+				<div className="mt-4 pt-4 border-t border-white/5">
+					<div className="flex items-center justify-between">
+						<div className="flex flex-col min-w-0">
+							<span className="text-[9px] font-black text-white/50 uppercase tracking-[0.2em] mb-1">
+								Dernière Note
+							</span>
+							{app.previousGymnast ? (
+								<div className="flex flex-col">
+									<span className="text-xl lg:text-2xl font-black truncate text-white leading-tight">
+										{app.previousGymnast.lastName} {app.previousGymnast.firstName}
+									</span>
+								</div>
+							) : (
+								<span className="text-xs font-bold text-white/50 uppercase italic">
+									Aucun score
+								</span>
+							)}
+						</div>
+
+						<motion.div
+							key={app.previousScore}
+							initial={{ scale: 0.8, opacity: 0 }}
+							animate={{ scale: 1, opacity: 1 }}
+							className="text-4xl lg:text-6xl font-black tabular-nums tracking-tighter"
+						>
+							{app.previousScore ? app.previousScore.toFixed(2) : "0.00"}
+						</motion.div>
+					</div>
+				</div>
 			</div>
-		</div>
+		</motion.div>
 	);
 }

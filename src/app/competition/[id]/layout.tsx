@@ -105,7 +105,13 @@ export default function CompetitionLayout({
 					</motion.button>
 				))}
 			</Header>
-			<main className="mx-auto max-w-7xl my-5 px-4 sm:px-6 lg:px-8 min-h-screen">
+			<main
+				className={
+					currentPage === "live-tv"
+						? "min-h-screen"
+						: "mx-auto max-w-7xl my-5 px-4 sm:px-6 lg:px-8 min-h-screen"
+				}
+			>
 				{children}
 			</main>
 			<Footer className={currentPage === "live-tv" ? "hidden" : ""} />
