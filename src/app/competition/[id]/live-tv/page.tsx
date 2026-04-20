@@ -4,10 +4,10 @@ import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Maximize, Minimize, Settings2, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
-import { Settings2, X } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
 	Select,
@@ -27,10 +27,12 @@ export default function LiveTVPage({
 
 	const [showAdmin, setShowAdmin] = useState(false);
 	const [now, setNow] = useState(new Date());
+	const [isFullscreen, setIsFullscreen] = useState(false);
 
 	// Paramètres (URL prioritaires, sinon défaut)
 	const cols = Number.parseInt(searchParams.get("cols") || "1");
 	const turnusIdFilter = searchParams.get("turnusId") || "realtime";
+	const apparatusFilter = searchParams.get("apparatus") || "all";
 
 	const liveData = useQuery(api.live.getLiveTV, { competitionId: compId });
 
@@ -38,8 +40,18 @@ export default function LiveTVPage({
 	useEffect(() => {
 		const interval = setInterval(() => {
 			setNow(new Date());
-		}, 1000 * 60); // Toutes les 60 secondes
+		}, 1000 * 60);
 		return () => clearInterval(interval);
+	}, []);
+
+	// Écouteur de plein écran
+	useEffect(() => {
+		const handleFsChange = () => {
+			setIsFullscreen(!!document.fullscreenElement);
+		};
+		document.addEventListener("fullscreenchange", handleFsChange);
+		return () =>
+			document.removeEventListener("fullscreenchange", handleFsChange);
 	}, []);
 
 	// Écouteur de clavier pour le menu admin
@@ -56,10 +68,20 @@ export default function LiveTVPage({
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, []);
 
+	const toggleFullscreen = () => {
+		if (!document.fullscreenElement) {
+			document.documentElement.requestFullscreen();
+		} else {
+			if (document.exitFullscreen) {
+				document.exitFullscreen();
+			}
+		}
+	};
+
 	const updateParams = (newParams: Record<string, string | null>) => {
 		const current = new URLSearchParams(Array.from(searchParams.entries()));
 		for (const [key, value] of Object.entries(newParams)) {
-			if (value === null || value === "realtime") {
+			if (value === null || value === "realtime" || value === "all") {
 				current.delete(key);
 			} else {
 				current.set(key, value);
@@ -70,16 +92,38 @@ export default function LiveTVPage({
 		router.push(`/competition/${id}/live-tv${query}`);
 	};
 
+	const allAvailableApparatuses = useMemo(() => {
+		if (!liveData?.turnuses) return [];
+		const set = new Set<string>();
+		for (const t of liveData.turnuses) {
+			for (const app of t.apparatuses) {
+				set.add(app.apparatus);
+			}
+		}
+		return Array.from(set).sort();
+	}, [liveData]);
+
 	const filteredTurnuses = useMemo(() => {
 		if (!liveData?.turnuses) return [];
 
-		if (turnusIdFilter === "realtime") {
-			// En mode temps réel, on affiche tous les turnus que le backend considère comme actifs
-			return liveData.turnuses;
+		let turnuses = liveData.turnuses;
+
+		// Filter by turnus ID
+		if (turnusIdFilter !== "realtime") {
+			turnuses = turnuses.filter((t) => t._id === turnusIdFilter);
 		}
 
-		return liveData.turnuses.filter((t) => t._id === turnusIdFilter);
-	}, [liveData, turnusIdFilter]);
+		// Map and filter apparatuses inside turnuses
+		return turnuses
+			.map((t) => ({
+				...t,
+				apparatuses:
+					apparatusFilter === "all"
+						? t.apparatuses
+						: t.apparatuses.filter((a) => a.apparatus === apparatusFilter),
+			}))
+			.filter((t) => t.apparatuses.length > 0);
+	}, [liveData, turnusIdFilter, apparatusFilter]);
 
 	if (!liveData) {
 		return (
@@ -110,8 +154,8 @@ export default function LiveTVPage({
 						</h1>
 						<div className="flex items-center gap-2 text-[10px] font-black text-primary tracking-[0.3em] uppercase">
 							<span className="relative flex h-2 w-2">
-								<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-								<span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+								<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+								<span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
 							</span>
 							Direct
 						</div>
@@ -157,30 +201,45 @@ export default function LiveTVPage({
 				) : (
 					filteredTurnuses.map((turnus) => (
 						<div key={turnus._id} className="flex-1 flex flex-col min-w-0">
-							{(cols > 1 || filteredTurnuses.length > 1) && (
+							{(cols > 1 ||
+								filteredTurnuses.length > 1 ||
+								turnus.totalRotations > 0) && (
 								<div className="mb-4 flex items-center gap-4">
 									<div className="h-px flex-1 bg-border" />
-									<h2 className="text-lg font-black uppercase italic text-primary px-4 py-1 rounded-full border border-primary/20 bg-primary/5">
-										{turnus.side || "Compétition"}
-									</h2>
+									<div className="flex items-center gap-2">
+										<h2 className="text-lg font-black uppercase italic text-primary px-4 py-1 rounded-full border border-primary/20 bg-primary/5">
+											{turnus.side || "Compétition"}
+										</h2>
+										{turnus.totalRotations > 0 && (
+											<span className="text-xs font-black uppercase tracking-widest text-muted-foreground bg-muted px-3 py-1.5 rounded-full border border-border">
+												Tour {turnus.rotationIndex} / {turnus.totalRotations}
+											</span>
+										)}
+									</div>
 									<div className="h-px flex-1 bg-border" />
 								</div>
 							)}
 
 							<div
-								className={`grid gap-4 flex-1 auto-rows-fr min-h-0 ${cols > 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-2"}`}
+								className={`grid gap-4 flex-1 auto-rows-fr min-h-0 ${apparatusFilter !== "all" ? "grid-cols-1" : cols > 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-2"}`}
 							>
 								{turnus.apparatuses.map((app) => (
-									<ApparatusCard key={app.apparatus} app={app} cols={cols} />
+									<ApparatusCard
+										key={app.apparatus}
+										app={app}
+										cols={apparatusFilter !== "all" ? 1 : cols}
+										isLarge={apparatusFilter !== "all"}
+									/>
 								))}
 								{cols === 1 &&
+									apparatusFilter === "all" &&
 									(turnus.apparatuses.length === 3 ||
 										turnus.apparatuses.length === 5) && (
 										<div className="flex items-center justify-center bg-card border border-border rounded-[2rem] opacity-20">
 											<img
-												src="/icon-text.svg"
+												src="/icon.svg"
 												alt="Podium"
-												className="h-56 w-56 dark:invert"
+												className="h-24 w-24 dark:invert"
 											/>
 										</div>
 									)}
@@ -210,7 +269,7 @@ export default function LiveTVPage({
 								<div className="flex items-center gap-3">
 									<Settings2 className="w-6 h-6 text-primary" />
 									<h2 className="text-2xl font-black uppercase italic">
-										Live - TV
+										Configuration TV
 									</h2>
 								</div>
 								<button
@@ -223,39 +282,90 @@ export default function LiveTVPage({
 							</div>
 
 							<div className="space-y-8">
-								{/* Colonnes */}
+								{/* Outils */}
 								<div className="space-y-3">
 									<h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-										Mise en page
+										Outils
 									</h3>
-									<div className="grid grid-cols-2 gap-4">
-										<Button
-											variant={cols === 1 ? "default" : "outline"}
-											className="h-16 text-lg font-bold"
-											onClick={() => updateParams({ cols: "1" })}
+									<Button
+										variant="outline"
+										className="w-full h-12 font-bold gap-2"
+										onClick={toggleFullscreen}
+									>
+										{isFullscreen ? (
+											<Minimize className="w-4 h-4" />
+										) : (
+											<Maximize className="w-4 h-4" />
+										)}
+										{isFullscreen
+											? "Quitter le plein écran"
+											: "Passer en plein écran"}
+									</Button>
+								</div>
+
+								<div className="grid grid-cols-2 gap-8">
+									{/* Colonnes */}
+									<div className="space-y-3">
+										<h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+											Mise en page
+										</h3>
+										<div className="grid grid-cols-1 gap-2">
+											<Button
+												variant={cols === 1 ? "default" : "outline"}
+												className="h-12 font-bold"
+												onClick={() => updateParams({ cols: "1" })}
+											>
+												1 Colonne
+											</Button>
+											<Button
+												variant={cols === 2 ? "default" : "outline"}
+												className="h-12 font-bold"
+												onClick={() => updateParams({ cols: "2" })}
+											>
+												2 Colonnes
+											</Button>
+										</div>
+									</div>
+
+									{/* Engin Sélecteur */}
+									<div className="space-y-3">
+										<h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+											Focalisation Engin
+										</h3>
+										<Select
+											value={apparatusFilter}
+											onValueChange={(value) =>
+												updateParams({ apparatus: value })
+											}
 										>
-											1 Colonne
-										</Button>
-										<Button
-											variant={cols === 2 ? "default" : "outline"}
-											className="h-16 text-lg font-bold"
-											onClick={() => updateParams({ cols: "2" })}
-										>
-											2 Colonnes
-										</Button>
+											<SelectTrigger className="h-12 font-bold bg-muted border-border">
+												<SelectValue placeholder="Tous les engins" />
+											</SelectTrigger>
+											<SelectContent className="bg-popover border-border text-popover-foreground">
+												<SelectItem value="all" className="py-2">
+													Tous les engins
+												</SelectItem>
+												<div className="h-px bg-border my-1" />
+												{allAvailableApparatuses.map((app) => (
+													<SelectItem key={app} value={app} className="py-2">
+														{app}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
 									</div>
 								</div>
 
 								{/* Tournus Sélecteur */}
 								<div className="space-y-3">
 									<h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-										Affichage
+										Sélection du Tournus
 									</h3>
 									<Select
 										value={turnusIdFilter}
 										onValueChange={(value) => updateParams({ turnusId: value })}
 									>
-										<SelectTrigger className="h-16 text-lg font-bold bg-muted border-border">
+										<SelectTrigger className="h-12 font-bold bg-muted border-border">
 											<SelectValue placeholder="Sélectionner l'affichage" />
 										</SelectTrigger>
 										<SelectContent className="bg-popover border-border text-popover-foreground">
@@ -263,7 +373,7 @@ export default function LiveTVPage({
 												value="realtime"
 												className="font-bold py-3 text-primary"
 											>
-												Temps Réel (Automatique)
+												⏱️ Temps Réel (Auto)
 											</SelectItem>
 											<div className="h-px bg-border my-2" />
 											{liveData.turnuses?.map((t) => (
@@ -279,10 +389,6 @@ export default function LiveTVPage({
 											))}
 										</SelectContent>
 									</Select>
-									<p className="text-[10px] text-muted-foreground italic">
-										En mode Temps Réel, le système affiche automatiquement le
-										tournus en cours.
-									</p>
 								</div>
 							</div>
 
@@ -317,7 +423,11 @@ interface ApparatusData {
 	previousScore: number | null;
 }
 
-function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
+function ApparatusCard({
+	app,
+	cols,
+	isLarge = false,
+}: { app: ApparatusData; cols: number; isLarge?: boolean }) {
 	return (
 		<motion.div
 			layout
@@ -325,7 +435,9 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 			animate={{ opacity: 1, scale: 1 }}
 			className="relative flex flex-col bg-card border border-border rounded-[2rem] overflow-hidden shadow-sm"
 		>
-			<div className="p-6 lg:p-8 flex-1 flex flex-col min-h-0">
+			<div
+				className={`${isLarge ? "p-12 lg:p-20" : "p-6 lg:p-8"} flex-1 flex flex-col min-h-0`}
+			>
 				{/* Header - Inversé pour mettre l'engin à droite */}
 				<div className="flex items-center justify-between mb-4 lg:mb-6 flex-row-reverse">
 					<div className="flex items-center gap-3 flex-row-reverse text-right">
@@ -333,12 +445,14 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 							<Image
 								src={`/icons/icon_${app.apparatus.toLowerCase()}.svg`}
 								alt={app.apparatus}
-								width={24}
-								height={24}
-								className="dark:invert lg:w-8 lg:h-8"
+								width={isLarge ? 64 : 24}
+								height={isLarge ? 64 : 24}
+								className="dark:invert"
 							/>
 						</div>
-						<span className="text-xl lg:text-3xl font-black italic tracking-tighter uppercase">
+						<span
+							className={`${isLarge ? "text-4xl lg:text-7xl" : "text-xl lg:text-3xl"} font-black italic tracking-tighter uppercase`}
+						>
 							{app.apparatus}
 						</span>
 					</div>
@@ -357,26 +471,33 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 								exit={{ opacity: 0, y: -10 }}
 								className="space-y-1 lg:space-y-2"
 							>
-								<div className="text-primary text-[10px] lg:text-xs font-black uppercase tracking-[0.4em]">
+								<div
+									className={`text-primary font-black uppercase tracking-[0.4em] ${isLarge ? "text-xl mb-4" : "text-[10px] lg:text-xs"}`}
+								>
 									En cours
 								</div>
 								<h3
-									className={`font-black leading-none tracking-tighter whitespace-wrap ${cols > 1 ? "text-2xl lg:text-4xl" : "text-3xl lg:text-5xl"}`}
+									className={`font-black leading-none tracking-tighter truncate whitespace-nowrap ${isLarge ? "text-6xl lg:text-9xl" : cols > 1 ? "text-2xl lg:text-4xl" : "text-3xl lg:text-5xl"}`}
 								>
 									{app.currentGymnast.lastName}
 									<span className="text-primary">
-										{" "}{app.currentGymnast.firstName}
+										{" "}
+										{app.currentGymnast.firstName}
 									</span>
 								</h3>
-								<div className="flex flex-col text-xs lg:text-lg font-bold uppercase text-muted-foreground tracking-wider">
+								<div
+									className={`flex flex-col font-bold uppercase text-muted-foreground tracking-wider ${isLarge ? "text-2xl lg:text-4xl mt-6" : "text-xs lg:text-lg"}`}
+								>
 									<span>
 										{app.currentGymnast.category} - {app.currentGymnast.club}
 									</span>
 								</div>
 							</motion.div>
 						) : (
-							<div className="flex flex-col items-center justify-center py-6 opacity-60">
-								<span className="text-4xl lg:text-6xl font-black text-muted-foreground italic">
+							<div className="flex flex-col items-center justify-center py-6 opacity-10">
+								<span
+									className={`${isLarge ? "text-9xl" : "text-4xl lg:text-6xl"} font-black italic`}
+								>
 									---
 								</span>
 							</div>
@@ -385,20 +506,29 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 				</div>
 
 				{/* Footer */}
-				<div className="mt-4 pt-4 border-t border-border">
+				<div
+					className={`mt-4 pt-4 border-t border-border ${isLarge ? "mt-12 pt-12" : ""}`}
+				>
 					<div className="flex items-center justify-between">
 						<div className="flex flex-col min-w-0">
-							<span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-1">
+							<span
+								className={`font-black text-muted-foreground uppercase tracking-[0.2em] mb-1 ${isLarge ? "text-xl" : "text-[9px]"}`}
+							>
 								Dernière Note
 							</span>
 							{app.previousGymnast ? (
 								<div className="flex flex-col">
-									<span className="text-xl lg:text-2xl font-black whitespace-wrap leading-tight">
-										{app.previousGymnast.lastName} {app.previousGymnast.firstName}
+									<span
+										className={`font-black truncate leading-tight ${isLarge ? "text-4xl lg:text-6xl mt-2" : "text-xl lg:text-2xl"}`}
+									>
+										{app.previousGymnast.lastName}{" "}
+										{app.previousGymnast.firstName}
 									</span>
 								</div>
 							) : (
-								<span className="text-xs font-bold text-muted-foreground uppercase italic">
+								<span
+									className={`${isLarge ? "text-2xl" : "text-xs"} font-bold text-muted-foreground uppercase italic`}
+								>
 									Aucun score
 								</span>
 							)}
@@ -408,9 +538,9 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 							key={app.previousScore}
 							initial={{ scale: 0.8, opacity: 0 }}
 							animate={{ scale: 1, opacity: 1 }}
-							className="text-4xl lg:text-6xl font-black tabular-nums tracking-tighter"
+							className={`font-black tabular-nums tracking-tighter ${isLarge ? "text-8xl lg:text-[12rem]" : "text-4xl lg:text-6xl"}`}
 						>
-							{app.previousScore ? app.previousScore.toFixed(2) : "---"}
+							{app.previousScore ? app.previousScore.toFixed(2) : "0.00"}
 						</motion.div>
 					</div>
 				</div>

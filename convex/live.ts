@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { type QueryCtx, query } from "./_generated/server";
+import { query } from "./_generated/server";
 import { getNextApparatus } from "./turnus";
 
 export const getLiveTV = query({
@@ -59,11 +59,23 @@ export const getLiveTV = query({
 						side: "Configuration",
 						date: "",
 						startTime: 0,
+						rotationIndex: 0,
+						totalRotations: 0,
 						apparatuses: panels.map((p) => ({
 							apparatus: p.apparatus,
-							currentGymnast: null,
-							previousGymnast: null,
-							previousScore: null,
+							currentGymnast: null as {
+								firstName: string;
+								lastName: string;
+								category: string;
+								club: string;
+							} | null,
+							previousGymnast: null as {
+								firstName: string;
+								lastName: string;
+								category: string;
+								club: string;
+							} | null,
+							previousScore: null as number | null,
 						})),
 					},
 				],
@@ -210,6 +222,8 @@ export const getLiveTV = query({
 					side: turnus.side,
 					date: turnus.date,
 					startTime: turnus.startTime,
+					rotationIndex: (turnus.rotationIndex ?? 0) + 1,
+					totalRotations: availableApparatus.length,
 					apparatuses: apparatuses.sort((a, b) =>
 						a.apparatus.localeCompare(b.apparatus),
 					),
