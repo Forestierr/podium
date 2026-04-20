@@ -4,11 +4,18 @@ import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "./ui/button";
 
-export function Footer() {
+export function Footer({
+	className,
+}: {
+	className?: string;
+}) {
 	const { status } = useSession();
 
 	return (
-		<footer id="contact" className="bg-gray-900 text-white py-6 relative">
+		<footer
+			id="contact"
+			className={`bg-gray-900 text-white py-6 relative ${className || ""}`}
+		>
 			<div className="mx-auto px-6 lg:px-8">
 				{/* Top row: brand + tagline */}
 				<div className="flex flex-col md:flex-row justify-between items-center mb-4 text-center md:text-left gap-4">

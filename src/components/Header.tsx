@@ -15,7 +15,13 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "./ui/dialog";
-export function Header({ children }: { children?: React.ReactNode }) {
+export function Header({
+	children,
+	className,
+}: {
+	children?: React.ReactNode;
+	className?: string;
+}) {
 	const router = useRouter();
 	const pathname = usePathname();
 
@@ -39,7 +45,9 @@ export function Header({ children }: { children?: React.ReactNode }) {
 
 	return (
 		<>
-			<header className="w-full bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50">
+			<header
+				className={`w-full bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50 ${className || ""}`}
+			>
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div className="flex justify-between items-center py-4">
 						{/* Logo */}
