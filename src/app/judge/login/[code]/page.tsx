@@ -52,8 +52,12 @@ export default function JudgeLoginPage() {
 							router.push("/");
 						}
 					}
-				} catch (e: any) {
-					setError(e.message || "Trop de tentatives. Veuillez patienter.");
+				} catch (e) {
+					const message =
+						e instanceof Error
+							? e.message
+							: "Trop de tentatives. Veuillez patienter.";
+					setError(message);
 				}
 			} else if (code && accessInfo === null && !hasAttempted.current) {
 				setError("Code invalide ou expiré.");

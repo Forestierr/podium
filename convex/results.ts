@@ -172,7 +172,9 @@ export const allResults = query({
 		// call categoryResults for each available result
 		const resultsByCategory: {
 			category: Doc<"category">;
-			results: any[];
+			results: Array<
+				Awaited<ReturnType<typeof getCategoryResultsInternal>>[number]
+			>;
 		}[] = [];
 		const availableResultsList = available as {
 			category: Doc<"category"> | null;
@@ -184,15 +186,23 @@ export const allResults = query({
 			final: boolean;
 		}[];
 
+		// deduplicate categories
+		const seenCategoryIds = new Set<string>();
+		const uniqueAvailableResults = [];
 		for (const res of availableResultsList) {
+			if (res.category?._id && !seenCategoryIds.has(res.category._id)) {
+				seenCategoryIds.add(res.category._id);
+				uniqueAvailableResults.push(res);
+			}
+		}
+
+		for (const res of uniqueAvailableResults) {
 			if (res.category?._id) {
-				const categoryResultsData = (await ctx.runQuery(
-					api.results.categoryResults,
-					{
-						competitionId: competitionId as Id<"competition">,
-						categoryId: res.category._id as Id<"category">,
-					},
-				)) as any[];
+				const categoryResultsData = await getCategoryResultsInternal(
+					ctx,
+					competitionId,
+					res.category._id as Id<"category">,
+				);
 				resultsByCategory.push({
 					category: res.category,
 					results: categoryResultsData,
@@ -200,7 +210,7 @@ export const allResults = query({
 			}
 		}
 
-		return resultsByCategory as any;
+		return resultsByCategory;
 	},
 });
 
@@ -249,7 +259,9 @@ async function getCategoryResultsInternal(
 		groups.push(...groupForTurnus);
 	}
 
-	const gymnastIds = groups.flatMap((group: Doc<"group">) => group.gymnastsId);
+	const gymnastIds = [
+		...new Set(groups.flatMap((group: Doc<"group">) => group.gymnastsId)),
+	];
 
 	const gymnasts = (
 		await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
@@ -302,16 +314,49 @@ async function getCategoryResultsInternal(
 			const gscores = allScores.filter((s) => s.gymnastId === g._id);
 			const total = gscores.reduce((sum, s) => sum + (s.average ?? 0), 0);
 			const club = g.clubId ? (clubMap.get(g.clubId)?.name ?? null) : null;
+			// Sort individual scores descending for tie-breaking
+			const sortedIndividualScores = gscores
+				.map((s) => s.average ?? 0)
+				.sort((a, b) => b - a);
+
 			return {
 				...g,
 				id: g._id,
 				scores: gscores,
+				sortedIndividualScores,
 				total,
 				club,
 			};
 		});
 
-	results.sort((a, b) => b.total - a.total);
+	results.sort((a, b) => {
+		// 1. Total score
+		if (Math.abs(b.total - a.total) > 0.0001) {
+			return b.total - a.total;
+		}
+
+		// 2. Highest individual scores
+		const maxLen = Math.max(
+			a.sortedIndividualScores.length,
+			b.sortedIndividualScores.length,
+		);
+		for (let i = 0; i < maxLen; i++) {
+			const scoreA = a.sortedIndividualScores[i] ?? 0;
+			const scoreB = b.sortedIndividualScores[i] ?? 0;
+			if (Math.abs(scoreB - scoreA) > 0.0001) {
+				return scoreB - scoreA;
+			}
+		}
+
+		// 3. Youngest first (higher birthYear value means younger)
+		const yearA = Number.parseInt(a.birthYear) || 0;
+		const yearB = Number.parseInt(b.birthYear) || 0;
+		if (yearA !== yearB) {
+			return yearB - yearA;
+		}
+
+		return 0;
+	});
 
 	return results.map((g, i) => ({
 		...g,
@@ -657,8 +702,12 @@ export const allResultsForExport = query({
 
 		// 5. For each category that has a result entry, get the full data
 		const exportData = [];
+		const processedCategoryIds = new Set<string>();
 
 		for (const entry of resultsEntries) {
+			if (processedCategoryIds.has(entry.categoryId)) continue;
+			processedCategoryIds.add(entry.categoryId);
+
 			const category = categoryMap.get(entry.categoryId);
 			if (!category) continue;
 

@@ -81,7 +81,7 @@ describe("live", () => {
 		// 1. Initial state: Alice is current, Previous is null/undefined
 		let live = await t.query(api.live.getLiveTV, { competitionId });
 		expect(live?.turnuses).toHaveLength(1);
-		let sol = live?.turnuses?.[0]?.apparatuses[0]!;
+		let sol = live?.turnuses?.[0]?.apparatuses[0];
 		expect(sol?.apparatus).toBe("SOL");
 		expect(sol?.currentGymnast?.lastName).toBe("One");
 		expect(sol?.previousGymnast).toBeFalsy();
@@ -99,7 +99,7 @@ describe("live", () => {
 
 		// 3. After Alice scored: Bob is current, Alice is previous with score 9.0
 		live = await t.query(api.live.getLiveTV, { competitionId });
-		sol = live?.turnuses?.[0]?.apparatuses[0]!;
+		sol = live?.turnuses?.[0]?.apparatuses[0];
 		expect(sol?.currentGymnast?.lastName).toBe("Two");
 		expect(sol?.previousGymnast?.lastName).toBe("One");
 		expect(sol?.previousScore).toBe(9.0);
@@ -116,7 +116,7 @@ describe("live", () => {
 
 		// 5. After Bob scored: Current is null/undefined, Bob is previous with score 8.5
 		live = await t.query(api.live.getLiveTV, { competitionId });
-		sol = live?.turnuses?.[0]?.apparatuses[0]!;
+		sol = live?.turnuses?.[0]?.apparatuses[0];
 		expect(sol?.currentGymnast).toBeFalsy();
 		expect(sol?.previousGymnast?.lastName).toBe("Two");
 		expect(sol?.previousScore).toBe(8.5);
@@ -143,7 +143,7 @@ describe("live", () => {
 
 		// Total gymnasts at SOL: Alice, Bob, then Charlie
 		let live = await t.query(api.live.getLiveTV, { competitionId });
-		let sol = live?.turnuses?.[0]?.apparatuses[0]!;
+		let sol = live?.turnuses?.[0]?.apparatuses[0];
 		expect(sol?.currentGymnast?.lastName).toBe("One");
 
 		// Score Alice and Bob
@@ -166,7 +166,7 @@ describe("live", () => {
 
 		// Charlie should be current, Bob previous
 		live = await t.query(api.live.getLiveTV, { competitionId });
-		sol = live?.turnuses?.[0]?.apparatuses[0]!;
+		sol = live?.turnuses?.[0]?.apparatuses[0];
 		expect(sol?.currentGymnast?.lastName).toBe("Three");
 		expect(sol?.previousGymnast?.lastName).toBe("Two");
 		expect(sol?.previousScore).toBe(8.5);

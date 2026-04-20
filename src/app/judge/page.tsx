@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "convex/_generated/api";
-import { useMutation } from "convex/react";
+import { useConvex, useMutation } from "convex/react";
 import { motion } from "framer-motion";
 import { ArrowRight, KeyRound, Loader2, ShieldAlert } from "lucide-react";
 import { signIn } from "next-auth/react";
@@ -25,6 +25,7 @@ export default function JudgeManualLoginPage() {
 	const [code, setCode] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [fingerprint, setFingerprint] = useState("");
+	const convex = useConvex();
 	const checkRateLimit = useMutation(api.judge.checkRateLimit);
 
 	// Simple client fingerprint to track attempts even if code changes
@@ -39,16 +40,22 @@ export default function JudgeManualLoginPage() {
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!code.trim()) return;
+		const normalizedCode = code.trim().toUpperCase();
+		if (!normalizedCode) return;
 
 		setIsLoading(true);
 		try {
 			// 1. Check Rate Limit in Convex
 			await checkRateLimit({ key: fingerprint });
 
-			// 2. Attempt login
+			// 2. Fetch access info to know where to redirect
+			const accessInfo = await convex.query(api.judge.getJudgeAccessInfo, {
+				accessCode: normalizedCode,
+			});
+
+			// 3. Attempt login
 			const result = await signIn("judge-code", {
-				code: code.trim().toUpperCase(),
+				code: normalizedCode,
 				redirect: false,
 			});
 
@@ -56,10 +63,16 @@ export default function JudgeManualLoginPage() {
 				toast.error("Code d'accès invalide.");
 			} else {
 				toast.success("Connexion réussie !");
-				router.push("/competition"); // Or redirect to specific competition if info was in session
+				if (accessInfo?.competitionId) {
+					router.push(`/judge/competition/${accessInfo.competitionId}`);
+				} else {
+					router.push("/competition");
+				}
 			}
-		} catch (error: any) {
-			toast.error(error.message || "Une erreur est survenue.");
+		} catch (error) {
+			const message =
+				error instanceof Error ? error.message : "Une erreur est survenue.";
+			toast.error(message);
 		} finally {
 			setIsLoading(false);
 		}

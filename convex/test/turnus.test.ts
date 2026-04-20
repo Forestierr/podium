@@ -135,4 +135,36 @@ describe("turnus", () => {
 		const turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
 		expect(turnus?.isFinished).toBe(true);
 	});
+
+	it("should update and delete a turnus", async () => {
+		await t.mutation(api.turnus.updateTurnus, {
+			id: turnusId,
+			side: "B",
+		});
+
+		let turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
+		expect(turnus?.side).toBe("B");
+
+		await t.mutation(api.turnus.deleteTurnus, { turnusId });
+		turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
+		expect(turnus).toBeNull();
+	});
+
+	it("should return the correct turnus status", async () => {
+		const status = await t.query(api.turnus.getTurnusStatus, { turnusId });
+		expect(status?.status).toHaveLength(2);
+		expect(status?.isFinished).toBe(false);
+
+		// One apparatus (SOL) has one gymnast assigned, 0 scored
+		const solStatus = status?.status.find((s) => s.apparatus === "SOL");
+		expect(solStatus?.total).toBe(1);
+		expect(solStatus?.scored).toBe(0);
+	});
+
+	it("should manual rotate a turnus", async () => {
+		await t.mutation(api.turnus.rotateTurnus, { turnusId });
+
+		const turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
+		expect(turnus?.rotationIndex).toBe(1);
+	});
 });

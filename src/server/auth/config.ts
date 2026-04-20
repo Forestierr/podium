@@ -62,6 +62,7 @@ export const authConfig = {
 				token.role = user.role;
 				token.active = user.active;
 				token.expiresAt = user.expiresAt;
+				token.competitionId = user.competitionId;
 			}
 			return token;
 		},
@@ -74,6 +75,7 @@ export const authConfig = {
 				session.user.role = token.role as "admin" | "judge";
 				session.user.active = token.active as boolean;
 				session.user.expiresAt = token.expiresAt as number;
+				session.user.competitionId = token.competitionId as string;
 			}
 
 			const privateKey = await importPKCS8(
