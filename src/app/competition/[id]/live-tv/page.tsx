@@ -26,12 +26,21 @@ export default function LiveTVPage({
 	const compId = id as Id<"competition">;
 
 	const [showAdmin, setShowAdmin] = useState(false);
+	const [now, setNow] = useState(new Date());
 
 	// Paramètres (URL prioritaires, sinon défaut)
 	const cols = Number.parseInt(searchParams.get("cols") || "1");
 	const turnusIdFilter = searchParams.get("turnusId") || "realtime";
 
 	const liveData = useQuery(api.live.getLiveTV, { competitionId: compId });
+
+	// Mise à jour de l'heure toutes les minutes
+	useEffect(() => {
+		const interval = setInterval(() => {
+			setNow(new Date());
+		}, 1000 * 60); // Toutes les 60 secondes
+		return () => clearInterval(interval);
+	}, []);
 
 	// Écouteur de clavier pour le menu admin
 	useEffect(() => {
@@ -74,12 +83,12 @@ export default function LiveTVPage({
 
 	if (!liveData) {
 		return (
-			<div className="flex h-screen w-full items-center justify-center bg-zinc-950 text-white">
+			<div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
 				<div className="flex flex-col items-center gap-4">
 					<img
 						src="/icon.svg"
 						alt="Podium"
-						className="h-16 w-16 animate-pulse invert"
+						className="h-16 w-16 animate-pulse dark:invert"
 					/>
 					<p className="text-xl font-medium">Chargement du Live...</p>
 				</div>
@@ -88,9 +97,9 @@ export default function LiveTVPage({
 	}
 
 	return (
-		<div className="relative flex h-screen w-full flex-col bg-[#050505] text-white overflow-hidden font-sans">
+		<div className="relative flex h-screen w-full flex-col bg-background text-foreground overflow-hidden font-sans">
 			{/* Header */}
-			<header className="relative z-10 flex items-center justify-between px-8 py-4 bg-black/60 border-b border-white/5">
+			<header className="relative z-10 flex items-center justify-between px-8 py-4 bg-background/60 backdrop-blur-md border-b border-border">
 				<div className="flex items-center gap-6">
 					<div className="bg-primary p-2 rounded-xl">
 						<img src="/icon.svg" alt="Podium" className="h-8 w-8 invert" />
@@ -112,13 +121,13 @@ export default function LiveTVPage({
 				<div className="flex items-center gap-8">
 					<div className="flex flex-col items-end">
 						<div className="text-3xl font-black tabular-nums tracking-tighter">
-							{new Date().toLocaleTimeString("fr-CH", {
+							{now.toLocaleTimeString("fr-CH", {
 								hour: "2-digit",
 								minute: "2-digit",
 							})}
 						</div>
-						<div className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">
-							{new Date().toLocaleDateString("fr-CH", {
+						<div className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">
+							{now.toLocaleDateString("fr-CH", {
 								weekday: "long",
 								day: "numeric",
 								month: "long",
@@ -138,7 +147,7 @@ export default function LiveTVPage({
 							<img
 								src="/icon.svg"
 								alt="Podium"
-								className="h-32 w-32 mx-auto invert"
+								className="h-32 w-32 mx-auto dark:invert"
 							/>
 							<p className="text-2xl font-black uppercase tracking-[0.5em]">
 								Aucun résultat actif
@@ -150,16 +159,16 @@ export default function LiveTVPage({
 						<div key={turnus._id} className="flex-1 flex flex-col min-w-0">
 							{(cols > 1 || filteredTurnuses.length > 1) && (
 								<div className="mb-4 flex items-center gap-4">
-									<div className="h-px flex-1 bg-white/10" />
+									<div className="h-px flex-1 bg-border" />
 									<h2 className="text-lg font-black uppercase italic text-primary px-4 py-1 rounded-full border border-primary/20 bg-primary/5">
 										{turnus.side || "Compétition"}
 									</h2>
-									<div className="h-px flex-1 bg-white/10" />
+									<div className="h-px flex-1 bg-border" />
 								</div>
 							)}
 
 							<div
-								className={`grid gap-4 flex-1 auto-rows-fr min-h-0 ${cols > 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"}`}
+								className={`grid gap-4 flex-1 auto-rows-fr min-h-0 ${cols > 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-2"}`}
 							>
 								{turnus.apparatuses.map((app) => (
 									<ApparatusCard key={app.apparatus} app={app} cols={cols} />
@@ -177,26 +186,26 @@ export default function LiveTVPage({
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
-						className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6"
+						className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-6"
 						onClick={() => setShowAdmin(false)}
 					>
 						<motion.div
 							initial={{ scale: 0.9, y: 20 }}
 							animate={{ scale: 1, y: 0 }}
-							className="bg-zinc-900 border border-white/10 p-8 rounded-[2rem] w-full max-w-xl shadow-2xl"
+							className="bg-popover border border-border p-8 rounded-[2rem] w-full max-w-xl shadow-2xl"
 							onClick={(e) => e.stopPropagation()}
 						>
 							<div className="flex items-center justify-between mb-8">
 								<div className="flex items-center gap-3">
 									<Settings2 className="w-6 h-6 text-primary" />
 									<h2 className="text-2xl font-black uppercase italic">
-										Configuration TV
+										Live - TV
 									</h2>
 								</div>
 								<button
 									type="button"
 									onClick={() => setShowAdmin(false)}
-									className="p-2 hover:bg-white/5 rounded-full transition-colors"
+									className="p-2 hover:bg-muted rounded-full transition-colors"
 								>
 									<X className="w-6 h-6" />
 								</button>
@@ -205,7 +214,7 @@ export default function LiveTVPage({
 							<div className="space-y-8">
 								{/* Colonnes */}
 								<div className="space-y-3">
-									<h3 className="text-xs font-black uppercase tracking-widest text-white/40">
+									<h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
 										Mise en page
 									</h3>
 									<div className="grid grid-cols-2 gap-4">
@@ -228,24 +237,24 @@ export default function LiveTVPage({
 
 								{/* Tournus Sélecteur */}
 								<div className="space-y-3">
-									<h3 className="text-xs font-black uppercase tracking-widest text-white/40">
+									<h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
 										Affichage
 									</h3>
 									<Select
 										value={turnusIdFilter}
 										onValueChange={(value) => updateParams({ turnusId: value })}
 									>
-										<SelectTrigger className="h-16 text-lg font-bold bg-zinc-800 border-white/10">
+										<SelectTrigger className="h-16 text-lg font-bold bg-muted border-border">
 											<SelectValue placeholder="Sélectionner l'affichage" />
 										</SelectTrigger>
-										<SelectContent className="bg-zinc-800 border-white/10 text-white">
+										<SelectContent className="bg-popover border-border text-popover-foreground">
 											<SelectItem
 												value="realtime"
 												className="font-bold py-3 text-primary"
 											>
-												⏱️ Temps Réel (Automatique)
+												Temps Réel (Automatique)
 											</SelectItem>
-											<div className="h-px bg-white/5 my-2" />
+											<div className="h-px bg-border my-2" />
 											{liveData.turnuses?.map((t) => (
 												<SelectItem key={t._id} value={t._id} className="py-3">
 													{t.side} -{" "}
@@ -259,15 +268,15 @@ export default function LiveTVPage({
 											))}
 										</SelectContent>
 									</Select>
-									<p className="text-[10px] text-white/30 italic">
+									<p className="text-[10px] text-muted-foreground italic">
 										En mode Temps Réel, le système affiche automatiquement le
 										tournus en cours.
 									</p>
 								</div>
 							</div>
 
-							<div className="mt-10 pt-6 border-t border-white/5 text-center">
-								<p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.2em]">
+							<div className="mt-10 pt-6 border-t border-border text-center">
+								<p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">
 									Appuyez sur <span className="text-primary">"A"</span> pour
 									fermer
 								</p>
@@ -303,19 +312,19 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 			layout
 			initial={{ opacity: 0, scale: 0.98 }}
 			animate={{ opacity: 1, scale: 1 }}
-			className="relative flex flex-col bg-white/[0.03] border border-white/10 rounded-[2rem] overflow-hidden"
+			className="relative flex flex-col bg-card border border-border rounded-[2rem] overflow-hidden shadow-sm"
 		>
 			<div className="p-6 lg:p-8 flex-1 flex flex-col min-h-0">
 				{/* Header - Inversé pour mettre l'engin à droite */}
 				<div className="flex items-center justify-between mb-4 lg:mb-6 flex-row-reverse">
 					<div className="flex items-center gap-3 flex-row-reverse text-right">
-						<div className="bg-white/5 p-2 rounded-xl border border-white/10">
+						<div className="bg-muted p-2 rounded-xl border border-border">
 							<Image
 								src={`/icons/icon_${app.apparatus.toLowerCase()}.svg`}
 								alt={app.apparatus}
 								width={24}
 								height={24}
-								className="invert lg:w-8 lg:h-8 opacity-80"
+								className="dark:invert lg:w-8 lg:h-8"
 							/>
 						</div>
 						<span className="text-xl lg:text-3xl font-black italic tracking-tighter uppercase">
@@ -337,26 +346,26 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 								exit={{ opacity: 0, y: -10 }}
 								className="space-y-1 lg:space-y-2"
 							>
-								<div className="text-primary/80 text-[10px] lg:text-xs font-black uppercase tracking-[0.4em]">
+								<div className="text-primary text-[10px] lg:text-xs font-black uppercase tracking-[0.4em]">
 									En cours
 								</div>
 								<h3
-									className={`font-black leading-none tracking-tighter truncate whitespace-nowrap ${cols > 1 ? "text-2xl lg:text-4xl" : "text-3xl lg:text-5xl"}`}
+									className={`font-black leading-none tracking-tighter whitespace-wrap ${cols > 1 ? "text-2xl lg:text-4xl" : "text-3xl lg:text-5xl"}`}
 								>
 									{app.currentGymnast.lastName}
 									<span className="text-primary">
 										{" "}{app.currentGymnast.firstName}
 									</span>
 								</h3>
-								<div className="flex flex-col text-xs lg:text-lg font-bold uppercase text-white/40 tracking-wider">
-									<span className="text-white/70">
+								<div className="flex flex-col text-xs lg:text-lg font-bold uppercase text-muted-foreground tracking-wider">
+									<span>
 										{app.currentGymnast.category} - {app.currentGymnast.club}
 									</span>
 								</div>
 							</motion.div>
 						) : (
-							<div className="flex flex-col items-center justify-center py-6 opacity-10">
-								<span className="text-4xl lg:text-6xl font-black italic">
+							<div className="flex flex-col items-center justify-center py-6 opacity-60">
+								<span className="text-4xl lg:text-6xl font-black text-muted-foreground italic">
 									---
 								</span>
 							</div>
@@ -365,20 +374,20 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 				</div>
 
 				{/* Footer */}
-				<div className="mt-4 pt-4 border-t border-white/5">
+				<div className="mt-4 pt-4 border-t border-border">
 					<div className="flex items-center justify-between">
 						<div className="flex flex-col min-w-0">
-							<span className="text-[9px] font-black text-white/50 uppercase tracking-[0.2em] mb-1">
+							<span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-1">
 								Dernière Note
 							</span>
 							{app.previousGymnast ? (
 								<div className="flex flex-col">
-									<span className="text-xl lg:text-2xl font-black truncate text-white leading-tight">
+									<span className="text-xl lg:text-2xl font-black whitespace-wrap leading-tight">
 										{app.previousGymnast.lastName} {app.previousGymnast.firstName}
 									</span>
 								</div>
 							) : (
-								<span className="text-xs font-bold text-white/50 uppercase italic">
+								<span className="text-xs font-bold text-muted-foreground uppercase italic">
 									Aucun score
 								</span>
 							)}
@@ -390,7 +399,7 @@ function ApparatusCard({ app, cols }: { app: ApparatusData; cols: number }) {
 							animate={{ scale: 1, opacity: 1 }}
 							className="text-4xl lg:text-6xl font-black tabular-nums tracking-tighter"
 						>
-							{app.previousScore ? app.previousScore.toFixed(2) : "0.00"}
+							{app.previousScore ? app.previousScore.toFixed(2) : "---"}
 						</motion.div>
 					</div>
 				</div>
