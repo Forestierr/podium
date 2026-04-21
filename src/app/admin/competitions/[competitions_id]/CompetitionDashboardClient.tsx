@@ -25,7 +25,9 @@ import {
 	CardTitle,
 } from "~/components/ui/card";
 
-export default function CompetitionDashboardClient({ competitionId }: { competitionId: Id<"competition"> }) {
+export default function CompetitionDashboardClient({
+	competitionId,
+}: { competitionId: Id<"competition"> }) {
 	const competition = useQuery(api.competitions.getCompetition, {
 		competitionId,
 	});

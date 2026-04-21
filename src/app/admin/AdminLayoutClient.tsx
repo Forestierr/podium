@@ -34,7 +34,9 @@ const isNavItemActive = (pathname: string, href: string) => {
 	return pathname === href || pathname.startsWith(`${href}/`);
 };
 
-export default function AdminLayoutClient({ children }: AdminLayoutClientProps) {
+export default function AdminLayoutClient({
+	children,
+}: AdminLayoutClientProps) {
 	const pathname = usePathname();
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 

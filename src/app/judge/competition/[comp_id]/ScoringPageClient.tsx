@@ -46,7 +46,9 @@ type ActiveGymnast = {
 	category: string;
 };
 
-export default function ScoringPageClient({ comp_id }: { comp_id: Id<"competition"> }) {
+export default function ScoringPageClient({
+	comp_id,
+}: { comp_id: Id<"competition"> }) {
 	const [activeGymnast, setActiveGymnast] = useState<ActiveGymnast | null>(
 		null,
 	);
@@ -98,24 +100,30 @@ export default function ScoringPageClient({ comp_id }: { comp_id: Id<"competitio
 		judgePanel?._id ? { judgesPanelId: judgePanel._id } : "skip",
 	);
 
-	const allGymnastsScored =
-		gymnastsData &&
-		gymnastsData.length > 0 &&
-		scoresForPanel &&
-		gymnastsData.every((g: Doc<"gymnast">) =>
-			scoresForPanel.some((s) => s.gymnastId === g._id),
-		);
-
 	const [showFinishedPage, setShowFinishedPage] = useState(false);
+	const [
+		hasManuallyDismissedFinishedPage,
+		setHasManuallyDismissedFinishedPage,
+	] = useState(false);
+
+	const allGymnastsScored =
+		turnus?.isFinished ||
+		(gymnastsData &&
+			gymnastsData.length > 0 &&
+			scoresForPanel &&
+			gymnastsData.every((g: Doc<"gymnast">) =>
+				scoresForPanel.some((s) => s.gymnastId === g._id),
+			));
 
 	// Automatically show finished page when all are scored
 	useEffect(() => {
-		if (allGymnastsScored) {
+		if (allGymnastsScored && !hasManuallyDismissedFinishedPage) {
 			setShowFinishedPage(true);
-		} else {
+		} else if (!allGymnastsScored) {
 			setShowFinishedPage(false);
+			setHasManuallyDismissedFinishedPage(false);
 		}
-	}, [allGymnastsScored]);
+	}, [allGymnastsScored, hasManuallyDismissedFinishedPage]);
 
 	const judgesPanelId = judgePanel;
 	const gymnastId = activeGymnast?.id;
@@ -458,7 +466,10 @@ export default function ScoringPageClient({ comp_id }: { comp_id: Id<"competitio
 					<CardFooter className="bg-muted/50 p-6 flex flex-col gap-3">
 						{showFinishedPage && (
 							<Button
-								onClick={() => setShowFinishedPage(false)}
+								onClick={() => {
+									setShowFinishedPage(false);
+									setHasManuallyDismissedFinishedPage(true);
+								}}
 								variant="outline"
 								className="w-full h-12 text-lg rounded-xl"
 							>

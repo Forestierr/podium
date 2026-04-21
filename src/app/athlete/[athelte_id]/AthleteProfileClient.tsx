@@ -34,7 +34,9 @@ interface CompetitionGroup {
 	scores: AthleteScore[];
 }
 
-export default function AthleteProfileClient({ athlete_id }: { athlete_id: Id<"gymnast"> }) {
+export default function AthleteProfileClient({
+	athlete_id,
+}: { athlete_id: Id<"gymnast"> }) {
 	const router = useRouter();
 
 	const gymnast = useQuery(api.gymnast.getGymnastDetails, {

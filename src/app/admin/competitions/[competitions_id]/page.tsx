@@ -1,7 +1,7 @@
-import { fetchQuery } from "convex/nextjs";
-import type { Metadata } from "next";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
+import { fetchQuery } from "convex/nextjs";
+import type { Metadata } from "next";
 import CompetitionDashboardClient from "./CompetitionDashboardClient";
 
 type Props = {
@@ -22,5 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CompetitionDashboardPage({ params }: Props) {
 	const { competitions_id } = await params;
-	return <CompetitionDashboardClient competitionId={competitions_id as Id<"competition">} />;
+	return (
+		<CompetitionDashboardClient
+			competitionId={competitions_id as Id<"competition">}
+		/>
+	);
 }

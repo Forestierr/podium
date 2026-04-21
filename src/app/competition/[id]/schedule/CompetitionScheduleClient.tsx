@@ -48,7 +48,9 @@ interface TurnusData {
 	} | null;
 }
 
-export default function CompetitionScheduleClient({ id }: { id: Id<"competition"> }) {
+export default function CompetitionScheduleClient({
+	id,
+}: { id: Id<"competition"> }) {
 	const schedule = useQuery(api.schedule.schedule, {
 		competitionId: id,
 	});

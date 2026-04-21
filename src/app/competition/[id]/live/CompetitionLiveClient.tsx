@@ -29,7 +29,9 @@ interface LiveResult {
 	club?: string | null;
 }
 
-export default function CompetitionLiveClient({ id }: { id: Id<"competition"> }) {
+export default function CompetitionLiveClient({
+	id,
+}: { id: Id<"competition"> }) {
 	const [limit, setLimit] = useState(20);
 
 	const competition = useQuery(api.competitions.getCompetition, {

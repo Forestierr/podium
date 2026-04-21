@@ -39,7 +39,9 @@ interface CategoryResult {
 	results: AthleteResult[];
 }
 
-export default function CompetitionResultsClient({ id }: { id: Id<"competition"> }) {
+export default function CompetitionResultsClient({
+	id,
+}: { id: Id<"competition"> }) {
 	const [openCards, setOpenCards] = useState<Record<number, boolean>>({});
 	const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
 
@@ -199,7 +201,8 @@ export default function CompetitionResultsClient({ id }: { id: Id<"competition">
 										).sort((a, b) => {
 											const indexA = preferredOrder.indexOf(a);
 											const indexB = preferredOrder.indexOf(b);
-											if (indexA === -1 && indexB === -1) return a.localeCompare(b);
+											if (indexA === -1 && indexB === -1)
+												return a.localeCompare(b);
 											if (indexA === -1) return 1;
 											if (indexB === -1) return -1;
 											return indexA - indexB;

@@ -237,7 +237,7 @@ export const getGymnastsForTurnus = query({
 	},
 	handler: async (ctx, { turnusId, apparatus }) => {
 		const turnus = await ctx.db.get(turnusId);
-		if (!turnus || turnus.isFinished) return [];
+		if (!turnus) return [];
 		// ... rest of getGymnastsForTurnus code
 
 		// Find all groups for the given turnus
