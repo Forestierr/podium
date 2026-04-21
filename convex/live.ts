@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { query } from "./_generated/server";
-import { getNextApparatus } from "./turnus";
+import { getNextApparatus, shouldGymnastPerformAtApparatus } from "./turnus";
 
 export const getLiveTV = query({
 	args: { competitionId: v.id("competition") },
@@ -137,6 +137,9 @@ export const getLiveTV = query({
 					}
 
 					for (const g of rotatedGymnasts) {
+						if (!shouldGymnastPerformAtApparatus(g.gender, apparatus)) {
+							continue;
+						}
 						const category = await ctx.db.get(g.categoryId);
 						const club = await ctx.db.get(g.clubId);
 						allGymnastsAtApparatus.push({

@@ -172,7 +172,9 @@ export const allResults = query({
 		// call categoryResults for each available result
 		const resultsByCategory: {
 			category: Doc<"category">;
-			results: any[];
+			results: Array<
+				Awaited<ReturnType<typeof getCategoryResultsInternal>>[number]
+			>;
 		}[] = [];
 		const availableResultsList = available as {
 			category: Doc<"category"> | null;
@@ -184,15 +186,23 @@ export const allResults = query({
 			final: boolean;
 		}[];
 
+		// deduplicate categories
+		const seenCategoryIds = new Set<string>();
+		const uniqueAvailableResults = [];
 		for (const res of availableResultsList) {
+			if (res.category?._id && !seenCategoryIds.has(res.category._id)) {
+				seenCategoryIds.add(res.category._id);
+				uniqueAvailableResults.push(res);
+			}
+		}
+
+		for (const res of uniqueAvailableResults) {
 			if (res.category?._id) {
-				const categoryResultsData = (await ctx.runQuery(
-					api.results.categoryResults,
-					{
-						competitionId: competitionId as Id<"competition">,
-						categoryId: res.category._id as Id<"category">,
-					},
-				)) as any[];
+				const categoryResultsData = await getCategoryResultsInternal(
+					ctx,
+					competitionId,
+					res.category._id as Id<"category">,
+				);
 				resultsByCategory.push({
 					category: res.category,
 					results: categoryResultsData,
@@ -200,7 +210,7 @@ export const allResults = query({
 			}
 		}
 
-		return resultsByCategory as any;
+		return resultsByCategory;
 	},
 });
 
@@ -249,7 +259,9 @@ async function getCategoryResultsInternal(
 		groups.push(...groupForTurnus);
 	}
 
-	const gymnastIds = groups.flatMap((group: Doc<"group">) => group.gymnastsId);
+	const gymnastIds = [
+		...new Set(groups.flatMap((group: Doc<"group">) => group.gymnastsId)),
+	];
 
 	const gymnasts = (
 		await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
@@ -281,17 +293,23 @@ async function getCategoryResultsInternal(
 		allRawScores.push(...s);
 	}
 
-	const judgesPanelIds = [...new Set(allRawScores.map((s) => s.judgesPanelId))];
-	const judgesPanels = await Promise.all(
-		judgesPanelIds.map((id) => ctx.db.get(id)),
-	);
-	const judgesPanelMap = new Map(
-		judgesPanels
-			.filter((jp): jp is Doc<"judgePanel"> => jp !== null)
-			.map((jp) => [jp._id, jp]),
+	const competitionJudgePanels = await ctx.db
+		.query("judgePanel")
+		.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+		.collect();
+	const competitionJudgePanelIds = new Set(
+		competitionJudgePanels.map((jp) => jp._id),
 	);
 
-	const allScores = allRawScores.map((score) => ({
+	const competitionScores = allRawScores.filter((s) =>
+		competitionJudgePanelIds.has(s.judgesPanelId),
+	);
+
+	const judgesPanelMap = new Map(
+		competitionJudgePanels.map((jp) => [jp._id, jp]),
+	);
+
+	const allScores = competitionScores.map((score) => ({
 		...score,
 		apparatus: judgesPanelMap.get(score.judgesPanelId)?.apparatus || "Inconnu",
 	}));
@@ -302,16 +320,49 @@ async function getCategoryResultsInternal(
 			const gscores = allScores.filter((s) => s.gymnastId === g._id);
 			const total = gscores.reduce((sum, s) => sum + (s.average ?? 0), 0);
 			const club = g.clubId ? (clubMap.get(g.clubId)?.name ?? null) : null;
+			// Sort individual scores descending for tie-breaking
+			const sortedIndividualScores = gscores
+				.map((s) => s.average ?? 0)
+				.sort((a, b) => b - a);
+
 			return {
 				...g,
 				id: g._id,
 				scores: gscores,
+				sortedIndividualScores,
 				total,
 				club,
 			};
 		});
 
-	results.sort((a, b) => b.total - a.total);
+	results.sort((a, b) => {
+		// 1. Total score
+		if (Math.abs(b.total - a.total) > 0.0001) {
+			return b.total - a.total;
+		}
+
+		// 2. Highest individual scores
+		const maxLen = Math.max(
+			a.sortedIndividualScores.length,
+			b.sortedIndividualScores.length,
+		);
+		for (let i = 0; i < maxLen; i++) {
+			const scoreA = a.sortedIndividualScores[i] ?? 0;
+			const scoreB = b.sortedIndividualScores[i] ?? 0;
+			if (Math.abs(scoreB - scoreA) > 0.0001) {
+				return scoreB - scoreA;
+			}
+		}
+
+		// 3. Youngest first (higher birthYear value means younger)
+		const yearA = Number.parseInt(a.birthYear) || 0;
+		const yearB = Number.parseInt(b.birthYear) || 0;
+		if (yearA !== yearB) {
+			return yearB - yearA;
+		}
+
+		return 0;
+	});
 
 	return results.map((g, i) => ({
 		...g,
@@ -378,8 +429,22 @@ export const listResults = query({
 							processedGymnastIds.add(gIdStr);
 							totalGymnasts++;
 
-							// Vérification des notes
-							const expectedScores = turnus.judgePanelsId.length;
+							// Determine relevant apparatuses for this gymnast based on gender
+							const isBoy = category?.gender === "M";
+							const relevantApparatuses = isBoy
+								? ["SOL", "ST", "BP", "RE"]
+								: ["SOL", "AB", "ST", "RE"];
+
+							// Check if gymnast has scores for all RELEVANT panels in this turnus
+							const turnusRelevantPanels: Id<"judgePanel">[] = [];
+							for (const pid of turnus.judgePanelsId) {
+								const panel = await ctx.db.get(pid);
+								if (panel && relevantApparatuses.includes(panel.apparatus)) {
+									turnusRelevantPanels.push(pid);
+								}
+							}
+
+							const expectedScores = turnusRelevantPanels.length;
 							if (expectedScores > 0) {
 								const scores = await ctx.db
 									.query("score")
@@ -387,7 +452,7 @@ export const listResults = query({
 									.collect();
 
 								const turnusScoresCount = scores.filter((s) =>
-									turnus.judgePanelsId.some(
+									turnusRelevantPanels.some(
 										(pid) => String(pid) === String(s.judgesPanelId),
 									),
 								).length;
@@ -395,6 +460,13 @@ export const listResults = query({
 								if (turnusScoresCount >= expectedScores) {
 									fullyScoredGymnasts++;
 								}
+							} else {
+								// If no relevant apparatuses in this turnus for this gymnast,
+								// we consider them "fully scored" for this turnus (it's a no-op turnus for them)
+								// Wait, if totalGymnasts is incremented, we need to decide if they are "fullyScored".
+								// In the original logic, if expectedScores was 0, they weren't counted as fullyScored.
+								// But they should be if they have nothing to do.
+								fullyScoredGymnasts++;
 							}
 						}
 					}
@@ -564,19 +636,28 @@ export const scoresToVerify = query({
 
 		const gymnastIdSet = new Set(gymnasts.map((g: Doc<"gymnast">) => g._id));
 
+		const competitionJudgePanels = await ctx.db
+			.query("judgePanel")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+		const competitionJudgePanelIds = new Set(
+			competitionJudgePanels.map((jp) => jp._id),
+		);
+
 		let scores: Doc<"score">[] = [];
 		for (const gymnastId of gymnastIdSet) {
 			const gymnastScores = await ctx.db
 				.query("score")
 				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
 				.collect();
-			scores = scores.concat(gymnastScores);
+
+			const filteredScores = gymnastScores.filter((s) =>
+				competitionJudgePanelIds.has(s.judgesPanelId),
+			);
+			scores = scores.concat(filteredScores);
 		}
 
-		const gymnastScores = scores.filter((score: Doc<"score">) =>
-			gymnasts.some((g: Doc<"gymnast">) => g._id === score.gymnastId),
-		);
-		return gymnastScores;
+		return scores;
 	},
 });
 
@@ -603,14 +684,20 @@ export const gymnastScores = query({
 			throw new Error("Gymnaste not found");
 		}
 
+		const competitionJudgePanels = await ctx.db
+			.query("judgePanel")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+		const competitionJudgePanelIds = new Set(
+			competitionJudgePanels.map((jp) => jp._id),
+		);
+
 		const scores = await ctx.db
 			.query("score")
-			.filter((q) => q.eq(q.field("gymnastId"), gymnastId))
+			.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
 			.collect();
 
-		// TODO: ???
-
-		return scores;
+		return scores.filter((s) => competitionJudgePanelIds.has(s.judgesPanelId));
 	},
 });
 
@@ -657,8 +744,12 @@ export const allResultsForExport = query({
 
 		// 5. For each category that has a result entry, get the full data
 		const exportData = [];
+		const processedCategoryIds = new Set<string>();
 
 		for (const entry of resultsEntries) {
+			if (processedCategoryIds.has(entry.categoryId)) continue;
+			processedCategoryIds.add(entry.categoryId);
+
 			const category = categoryMap.get(entry.categoryId);
 			if (!category) continue;
 

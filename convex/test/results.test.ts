@@ -37,7 +37,7 @@ describe("results", () => {
 			});
 			categoryId = await ctx.db.insert("category", {
 				name: "P1",
-				sex: "M",
+				gender: "M",
 			});
 			gymnast1Id = await ctx.db.insert("gymnast", {
 				firstName: "Alice",
@@ -168,5 +168,25 @@ describe("results", () => {
 		});
 		expect(results[0]?.firstName).toBe("Bob");
 		expect(results[0]?.total).toBe(9.7);
+	});
+
+	it("should not duplicate gymnasts if they are in multiple groups", async () => {
+		// Add another group with the same gymnast
+		await t.run(async (ctx) => {
+			await ctx.db.insert("group", {
+				turnusId,
+				apparatusStart: "SOL",
+				apparatusCurrent: "SOL",
+				gymnastsId: [gymnast1Id],
+			});
+		});
+
+		const results = await t.query(api.results.categoryResults, {
+			competitionId,
+			categoryId,
+		});
+
+		// Should still be only 2 gymnasts even if gymnast1 is in two groups
+		expect(results.length).toBe(2);
 	});
 });

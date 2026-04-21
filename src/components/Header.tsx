@@ -61,9 +61,9 @@ export function Header({
 								/>
 								{/* Logo mobile */}
 								<img
-									src="/icon.svg"
+									src="/icon-text.svg"
 									alt="Podium Icon"
-									className="md:hidden h-8 w-auto max-w-[40px] fill-current text-foreground dark:invert"
+									className="md:hidden h-8 w-auto max-w-[150px] fill-current text-foreground dark:invert"
 								/>
 							</div>
 						</div>
@@ -84,28 +84,10 @@ export function Header({
 									Voir les compétitions
 								</Button>
 							)}
-							{status === "unauthenticated" && (
-								<Dialog open={showLogin} onOpenChange={setShowLogin}>
-									<DialogTrigger asChild>
-										<Button
-											variant="outline"
-											className="items-center transition-colors"
-										>
-											Connexion
-										</Button>
-									</DialogTrigger>
-									<DialogContent>
-										<DialogHeader>
-											<DialogTitle>Connexion Admin</DialogTitle>
-										</DialogHeader>
-										<PopupLogin onClose={() => setShowLogin(false)} />
-									</DialogContent>
-								</Dialog>
-							)}
 						</div>
 
 						{/* Burger menu for mobile (à droite) - Only show if there's content */}
-						{(children || pathname === "/" || status === "unauthenticated") && (
+						{(children || pathname === "/") && (
 							<div className="md:hidden flex items-center ml-auto">
 								<button
 									className="flex items-center p-2 rounded text-muted-foreground hover:bg-accent focus:outline-none"
@@ -193,21 +175,6 @@ export function Header({
 							>
 								Voir les compétitions
 							</Button>
-						)}
-						{status === "unauthenticated" && (
-							<Dialog open={showLogin} onOpenChange={setShowLogin}>
-								<DialogTrigger asChild>
-									<Button variant="outline" className="w-full">
-										Connexion
-									</Button>
-								</DialogTrigger>
-								<DialogContent>
-									<DialogHeader>
-										<DialogTitle>Connexion Admin</DialogTitle>
-									</DialogHeader>
-									<PopupLogin onClose={() => setShowLogin(false)} />
-								</DialogContent>
-							</Dialog>
 						)}
 					</div>
 					{/* Click outside to close */}

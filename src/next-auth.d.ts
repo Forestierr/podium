@@ -8,6 +8,7 @@ declare module "next-auth" {
 			active?: boolean;
 			expiresAt?: number;
 			allowedSignInAfter?: number;
+			competitionId?: string;
 		} & DefaultSession["user"];
 	}
 
@@ -17,6 +18,7 @@ declare module "next-auth" {
 		active?: boolean;
 		expiresAt?: number;
 		allowedSignInAfter?: number;
+		competitionId?: string;
 	}
 }
 
@@ -27,5 +29,6 @@ declare module "@auth/core/adapters" {
 		active?: boolean;
 		expiresAt?: number;
 		allowedSignInAfter?: number;
+		competitionId?: string;
 	}
 }

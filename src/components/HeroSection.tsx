@@ -109,10 +109,11 @@ export function HeroSection() {
 					>
 						<div className="relative z-10">
 							<ImageWithFallback
-								src="https://images.unsplash.com/photo-1696875036596-6f72dd25eab5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxneW1uYXN0aWNzJTIwY29tcGV0aXRpb258ZW58MXx8fHwxNzU1NTg4MzcyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
+								src="photo-note.webp"
 								alt="Compétition de gymnastique"
 								className="w-full rounded-2xl shadow-2xl transform hover:scale-105 transition-transform duration-500"
 							/>
+							{/*OLD IMAGE : https://images.unsplash.com/photo-1696875036596-6f72dd25eab5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxneW1uYXN0aWNzJTIwY29tcGV0aXRpb258ZW58MXx8fHwxNzU1NTg4MzcyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral */}
 						</div>
 					</motion.div>
 				</div>

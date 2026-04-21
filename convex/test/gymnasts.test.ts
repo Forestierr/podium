@@ -34,7 +34,7 @@ describe("gymnasts and categories", () => {
 		it("should create, list, and update categories", async () => {
 			const id = await t.mutation(api.category.createCategory, {
 				name: "P1",
-				sex: "M",
+				gender: "M",
 			});
 
 			const categories = await t.query(api.category.listCategory, {});
@@ -44,7 +44,7 @@ describe("gymnasts and categories", () => {
 			await t.mutation(api.category.updateCategory, {
 				id,
 				name: "P2",
-				sex: "M",
+				gender: "M",
 			});
 
 			const updated = await t.query(api.category.getCategory, { id });
@@ -57,7 +57,7 @@ describe("gymnasts and categories", () => {
 			await t.run(async (ctx) => {
 				categoryId = await ctx.db.insert("category", {
 					name: "P1",
-					sex: "M",
+					gender: "M",
 				});
 			});
 		});

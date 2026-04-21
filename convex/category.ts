@@ -5,21 +5,21 @@ import { type QueryCtx, action, mutation, query } from "./_generated/server";
 export const createCategory = mutation({
 	args: {
 		name: v.string(),
-		sex: v.string(),
+		gender: v.string(),
 	},
 	handler: async (
 		ctx,
 		{
 			name,
-			sex,
+			gender,
 		}: {
 			name: string;
-			sex: string;
+			gender: string;
 		},
 	) => {
 		const category = await ctx.db.insert("category", {
 			name,
-			sex,
+			gender,
 		});
 		return category;
 	},
@@ -29,12 +29,12 @@ export const updateCategory = mutation({
 	args: {
 		id: v.id("category"),
 		name: v.string(),
-		sex: v.string(),
+		gender: v.string(),
 	},
-	handler: async (ctx, { id, name, sex }) => {
+	handler: async (ctx, { id, name, gender }) => {
 		const category = await ctx.db.patch(id, {
 			name,
-			sex,
+			gender,
 		});
 		return category;
 	},

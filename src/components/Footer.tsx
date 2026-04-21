@@ -2,7 +2,15 @@
 
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
-import { Button } from "./ui/button";
+import { useState } from "react";
+import { PopupLogin } from "./PopUpLogin";
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "./ui/dialog";
 
 export function Footer({
 	className,
@@ -10,6 +18,7 @@ export function Footer({
 	className?: string;
 }) {
 	const { status } = useSession();
+	const [showLogin, setShowLogin] = useState(false);
 
 	return (
 		<footer
@@ -26,54 +35,72 @@ export function Footer({
 				</div>
 
 				{/* Bottom row: copyright + discrete links */}
-				<div className="border-t border-gray-800 pt-4 flex flex-col md:flex-row justify-between items-center text-gray-400 text-sm gap-4">
-					<div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
-						<p>&copy; {new Date().getFullYear()} Podium.</p>
-						<div className="flex items-center gap-4">
-							<Link
-								href="/about"
-								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
-							>
-								À propos
-							</Link>
-							<Link
-								href="/contact"
-								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
-							>
-								Contact
-							</Link>
-							<Link
-								href="/legal"
-								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
-							>
-								Mentions légales
-							</Link>
-							<Link
-								href="/privacy"
-								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
-							>
-								Confidentialité
-							</Link>
-						</div>
-					</div>
+				<div className="border-t border-gray-800 pt-4 flex flex-col md:flex-row justify-between items-center text-gray-400 text-sm gap-6">
+					<p className="md:mr-auto">
+						&copy; {new Date().getFullYear()} Podium.
+					</p>
 
-					{status === "authenticated" && (
-						<div className="flex items-center gap-6">
-							<Link
-								href="/admin"
-								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
-							>
-								Espace Admin
-							</Link>
-							<button
-								type="button"
-								onClick={() => signOut()}
-								className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
-							>
-								Déconnexion
-							</button>
-						</div>
-					)}
+					<div className="grid grid-cols-2 gap-x-8 gap-y-4 md:flex md:items-center md:gap-6 text-center md:text-left">
+						<Link
+							href="/about"
+							className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+						>
+							À propos
+						</Link>
+						<Link
+							href="/contact"
+							className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+						>
+							Contact
+						</Link>
+						<Link
+							href="/legal"
+							className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+						>
+							Mentions légales
+						</Link>
+						<Link
+							href="/privacy"
+							className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+						>
+							Confidentialité
+						</Link>
+
+						{status === "authenticated" ? (
+							<>
+								<Link
+									href="/admin"
+									className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+								>
+									Espace Admin
+								</Link>
+								<button
+									type="button"
+									onClick={() => signOut()}
+									className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+								>
+									Déconnexion
+								</button>
+							</>
+						) : (
+							<Dialog open={showLogin} onOpenChange={setShowLogin}>
+								<DialogTrigger asChild>
+									<button
+										type="button"
+										className="hover:text-white grid-spa col-span-2 justify-self-center transition-colors underline underline-offset-4 decoration-gray-700 text-left md:mr-auto"
+									>
+										Connexion
+									</button>
+								</DialogTrigger>
+								<DialogContent>
+									<DialogHeader>
+										<DialogTitle>Connexion Admin</DialogTitle>
+									</DialogHeader>
+									<PopupLogin onClose={() => setShowLogin(false)} />
+								</DialogContent>
+							</Dialog>
+						)}
+					</div>
 				</div>
 			</div>
 		</footer>

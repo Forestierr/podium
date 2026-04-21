@@ -559,7 +559,7 @@ export default function AdminGymnastsPage() {
 								<SelectContent>
 									{categories?.map((c: Doc<"category">) => (
 										<SelectItem key={c._id} value={c._id}>
-											{c.name} ({c.sex})
+											{c.name} ({c.gender})
 										</SelectItem>
 									))}
 								</SelectContent>

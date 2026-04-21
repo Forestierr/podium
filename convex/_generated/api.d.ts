@@ -18,6 +18,7 @@ import type * as gymnast from "../gymnast.js";
 import type * as http from "../http.js";
 import type * as judge from "../judge.js";
 import type * as live from "../live.js";
+import type * as migrations from "../migrations.js";
 import type * as presence from "../presence.js";
 import type * as results from "../results.js";
 import type * as schedule from "../schedule.js";
@@ -50,6 +51,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   judge: typeof judge;
   live: typeof live;
+  migrations: typeof migrations;
   presence: typeof presence;
   results: typeof results;
   schedule: typeof schedule;

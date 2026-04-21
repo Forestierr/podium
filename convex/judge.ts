@@ -196,7 +196,7 @@ export const listGymnastsForCompetition = query({
 	},
 });
 
-export const getCurrentPanelForJudge = query({
+export const getAssignedPanelsForJudge = query({
 	args: {
 		judgeId: v.id("users"),
 		competitionId: v.id("competition"),
@@ -214,31 +214,27 @@ export const getCurrentPanelForJudge = query({
 			.withIndex("by_competition", (t) => t.eq("competitionId", competitionId))
 			.collect();
 
-		let currentPanel: Doc<"judgePanel"> | null = null;
-		let currentTurnus: Doc<"turnus"> | null = null;
+		const assignments = [];
 
 		for (const turnus of allTurnus) {
 			const isTimeActive =
-				bypass ||
-				(currentTime >= turnus.startTime && currentTime <= turnus.endTime);
+				currentTime >= turnus.startTime && currentTime <= turnus.endTime;
 
-			if (isTimeActive) {
-				for (const panelId of turnus.judgePanelsId) {
-					const judgePanel = await ctx.db.get(panelId);
-					const isJudgeInPanel = judgePanel?.judgesId.includes(judgeId);
+			for (const panelId of turnus.judgePanelsId) {
+				const judgePanel = await ctx.db.get(panelId);
+				const isJudgeInPanel = judgePanel?.judgesId.includes(judgeId);
 
-					if (isJudgeInPanel) {
-						currentPanel = judgePanel;
-						currentTurnus = turnus;
-						break;
-					}
+				if (isJudgeInPanel) {
+					assignments.push({
+						panel: judgePanel,
+						turnus: turnus,
+						isActive: isTimeActive || bypass,
+					});
 				}
-				// If we found something and we are in bypass mode, or if it's naturally active, stop here
-				if (currentPanel) break;
 			}
 		}
 
-		return { panelId: currentPanel, turnus: currentTurnus };
+		return assignments;
 	},
 });
 
@@ -499,7 +495,7 @@ export const generateJudgeAccessCode = mutation({
 	},
 });
 
-export const checkRateLimit = mutation({
+export const checkRateLimit = query({
 	args: { key: v.string() },
 	handler: async (ctx, args) => {
 		const limit = await ctx.db
@@ -508,7 +504,6 @@ export const checkRateLimit = mutation({
 			.unique();
 
 		const now = Date.now();
-		const COOLDOWN_MS = 2000; // 2 seconds between attempts
 		const MAX_ATTEMPTS = 5;
 		const LOCKOUT_MS = 60000; // 1 minute lockout after max attempts
 
@@ -525,12 +520,24 @@ export const checkRateLimit = mutation({
 					`Trop de tentatives. Réessayez dans ${remaining} secondes.`,
 				);
 			}
+		}
+		return true;
+	},
+});
 
-			// Check if trying too fast
-			if (now - limit.lastAttempt < COOLDOWN_MS) {
-				throw new Error("Veuillez patienter entre deux tentatives.");
-			}
+export const incrementRateLimit = mutation({
+	args: { key: v.string() },
+	handler: async (ctx, args) => {
+		const limit = await ctx.db
+			.query("rateLimits")
+			.withIndex("by_key", (q) => q.eq("key", args.key))
+			.unique();
 
+		const now = Date.now();
+		const COOLDOWN_MS = 2000;
+		const LOCKOUT_MS = 60000;
+
+		if (limit) {
 			// Reset attempts if lockout period passed
 			const newAttempts =
 				now - limit.lastAttempt > LOCKOUT_MS ? 1 : limit.attempts + 1;
@@ -545,6 +552,20 @@ export const checkRateLimit = mutation({
 				attempts: 1,
 				lastAttempt: now,
 			});
+		}
+	},
+});
+
+export const resetRateLimit = mutation({
+	args: { key: v.string() },
+	handler: async (ctx, args) => {
+		const limit = await ctx.db
+			.query("rateLimits")
+			.withIndex("by_key", (q) => q.eq("key", args.key))
+			.unique();
+
+		if (limit) {
+			await ctx.db.delete(limit._id);
 		}
 	},
 });

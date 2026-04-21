@@ -82,4 +82,48 @@ describe("competitions", () => {
 		expect(competitions[0]?.name).toBe("Compétition 1");
 		expect(competitions[1]?.name).toBe("Compétition 2");
 	});
+
+	it("should update a competition", async () => {
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.competitions.updateCompetition, {
+				id: mockCompetitionId,
+				name: "Updated Name",
+				location: "Updated Location",
+				startDate: "2025-08-01",
+				endDate: "2025-08-02",
+				region: "IDF",
+				type: "National",
+			});
+
+		const competition = await t.query(api.competitions.getCompetition, {
+			competitionId: mockCompetitionId,
+		});
+		expect(competition?.name).toBe("Updated Name");
+	});
+
+	it("should validate all scores in a competition", async () => {
+		await t.run(async (ctx) => {
+			const turnusId = await ctx.db.insert("turnus", {
+				competitionId: mockCompetitionId,
+				date: "2025-08-01",
+				startTime: 1000,
+				endTime: 1200,
+				side: "A",
+				judgePanelsId: [],
+			});
+			const groupId = await ctx.db.insert("group", {
+				turnusId,
+				apparatusStart: "SOL",
+				apparatusCurrent: "SOL",
+				gymnastsId: [],
+			});
+			// In a real scenario we would have gymnasts and scores
+		});
+
+		const result = await t.mutation(api.competitions.validateAll, {
+			competitionId: mockCompetitionId,
+		});
+		expect(result).toBe(true);
+	});
 });

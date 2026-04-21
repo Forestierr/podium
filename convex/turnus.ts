@@ -91,6 +91,16 @@ export const listTurnus = query({
 
 const APPARATUS_ORDER = ["RE", "SOL", "AB", "ST", "BP"];
 
+export const shouldGymnastPerformAtApparatus = (
+	gender: string,
+	apparatus: string,
+): boolean => {
+	if (apparatus === "BP") {
+		return gender === "M";
+	}
+	return true;
+};
+
 export const getNextApparatus = (
 	current: string,
 	availableApparatus: string[],
@@ -128,7 +138,7 @@ export const internalRotateIfComplete = async (
 		.filter((p): p is Doc<"judgePanel"> => p !== null)
 		.map((p) => p.apparatus);
 
-	// Check if every gymnast in the turnus has a score for the current apparatus
+	// Check if every gymnast in the turnus who SHOULD perform has a score for the current apparatus
 	for (const panel of panels) {
 		if (!panel) continue;
 		const groupsAtApparatus = groups.filter(
@@ -136,13 +146,23 @@ export const internalRotateIfComplete = async (
 		);
 		const gymnastIds = groupsAtApparatus.flatMap((g) => g.gymnastsId);
 
+		const gymnasts = await Promise.all(gymnastIds.map((id) => ctx.db.get(id)));
+
+		const gymnastsWhoShouldPerform = gymnasts.filter(
+			(g): g is Doc<"gymnast"> =>
+				g !== null &&
+				shouldGymnastPerformAtApparatus(g.gender, panel.apparatus),
+		);
+
 		const scores = await ctx.db
 			.query("score")
 			.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", panel._id))
 			.collect();
 
 		const scoredGymnastIds = new Set(scores.map((s) => s.gymnastId));
-		const missing = gymnastIds.filter((id) => !scoredGymnastIds.has(id)).length;
+		const missing = gymnastsWhoShouldPerform.filter(
+			(g) => !scoredGymnastIds.has(g._id),
+		).length;
 
 		if (missing > 0) return; // Still scores missing for at least one apparatus
 	}
@@ -217,7 +237,7 @@ export const getGymnastsForTurnus = query({
 	},
 	handler: async (ctx, { turnusId, apparatus }) => {
 		const turnus = await ctx.db.get(turnusId);
-		if (!turnus || turnus.isFinished) return [];
+		if (!turnus) return [];
 		// ... rest of getGymnastsForTurnus code
 
 		// Find all groups for the given turnus
@@ -283,6 +303,14 @@ export const getGymnastsForTurnus = query({
 			for (let i = 0; i < rotatedGymnasts.length; i++) {
 				const gymnast = rotatedGymnasts[i];
 				if (!gymnast) continue;
+
+				const performsAtApparatus = apparatus
+					? shouldGymnastPerformAtApparatus(gymnast.gender, apparatus)
+					: true;
+
+				// If an apparatus is specified, we filter out those who don't perform
+				if (apparatus && !performsAtApparatus) continue;
+
 				const category = categories.find((c) => c._id === gymnast.categoryId);
 				allGymnasts.push({
 					...gymnast,
@@ -325,21 +353,31 @@ export const getTurnusStatus = query({
 			);
 			const gymnastIds = groupsAtApparatus.flatMap((g) => g.gymnastsId);
 
+			const gymnasts = await Promise.all(
+				gymnastIds.map((id) => ctx.db.get(id)),
+			);
+
+			const gymnastsWhoShouldPerform = gymnasts.filter(
+				(g): g is Doc<"gymnast"> =>
+					g !== null &&
+					shouldGymnastPerformAtApparatus(g.gender, panel.apparatus),
+			);
+
 			const scores = await ctx.db
 				.query("score")
 				.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", panel._id))
 				.collect();
 
 			const scoredGymnastIds = new Set(scores.map((s) => s.gymnastId));
-			const scoredCount = gymnastIds.filter((id) =>
-				scoredGymnastIds.has(id),
+			const scoredCount = gymnastsWhoShouldPerform.filter((g) =>
+				scoredGymnastIds.has(g._id),
 			).length;
 
 			status.push({
 				apparatus: panel.apparatus,
-				total: gymnastIds.length,
+				total: gymnastsWhoShouldPerform.length,
 				scored: scoredCount,
-				missing: gymnastIds.length - scoredCount,
+				missing: gymnastsWhoShouldPerform.length - scoredCount,
 			});
 		}
 

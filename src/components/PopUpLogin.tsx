@@ -19,6 +19,9 @@ export function PopupLogin({ onClose }: PopupLoginProps) {
 					<DialogDescription className="text-sm text-muted-foreground">
 						Entrez votre adresse email pour recevoir un lien de connexion
 						magique.
+						<br />
+						<br />
+						Si vous n'êtes pas admin vous ne recevrez pas d'email !
 					</DialogDescription>
 					<div className="grid gap-4 py-4">
 						<input

@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { api } from "convex/_generated/api";
-import { useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation, useQuery } from "convex/react";
 
 export default function JudgeLoginPage() {
 	const params = useParams();
@@ -14,7 +14,9 @@ export default function JudgeLoginPage() {
 	const code = params.code as string;
 	const [error, setError] = useState<string | null>(null);
 	const hasAttempted = useRef(false);
-	const checkRateLimit = useMutation(api.judge.checkRateLimit);
+	const convex = useConvex();
+	const incrementRateLimit = useMutation(api.judge.incrementRateLimit);
+	const resetRateLimit = useMutation(api.judge.resetRateLimit);
 
 	const accessInfo = useQuery(api.judge.getJudgeAccessInfo, {
 		accessCode: code,
@@ -34,8 +36,8 @@ export default function JudgeLoginPage() {
 						localStorage.setItem("judge_fp", fp);
 					}
 
-					// 2. Check rate limit
-					await checkRateLimit({ key: fp });
+					// 2. Check rate limit (Query)
+					await convex.query(api.judge.checkRateLimit, { key: fp });
 
 					// 3. SignIn
 					const result = await signIn("judge-code", {
@@ -44,16 +46,22 @@ export default function JudgeLoginPage() {
 					});
 
 					if (result?.error) {
+						await incrementRateLimit({ key: fp });
 						setError("Code invalide ou expiré.");
 					} else {
+						await resetRateLimit({ key: fp });
 						if (accessInfo.competitionId) {
 							router.push(`/judge/competition/${accessInfo.competitionId}`);
 						} else {
 							router.push("/");
 						}
 					}
-				} catch (e: any) {
-					setError(e.message || "Trop de tentatives. Veuillez patienter.");
+				} catch (e) {
+					const message =
+						e instanceof Error
+							? e.message
+							: "Trop de tentatives. Veuillez patienter.";
+					setError(message);
 				}
 			} else if (code && accessInfo === null && !hasAttempted.current) {
 				setError("Code invalide ou expiré.");
@@ -61,7 +69,7 @@ export default function JudgeLoginPage() {
 		};
 
 		attemptLogin();
-	}, [code, accessInfo, router, checkRateLimit]);
+	}, [code, accessInfo, router, incrementRateLimit, resetRateLimit, convex]);
 
 	return (
 		<div className="flex h-screen w-screen flex-col items-center justify-center space-y-4">
