@@ -76,7 +76,7 @@ describe("Authentication and Roles", () => {
 				email: "e",
 				password: "p",
 			});
-			const catId = await ctx.db.insert("category", { name: "C", sex: "M" });
+			const catId = await ctx.db.insert("category", { name: "C", gender: "M" });
 			gymnastId = await ctx.db.insert("gymnast", {
 				firstName: "J",
 				lastName: "D",

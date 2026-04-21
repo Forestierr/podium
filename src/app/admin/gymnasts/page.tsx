@@ -333,7 +333,7 @@ export default function GymnastsPage() {
 								<SelectContent>
 									{categories?.map((c) => (
 										<SelectItem key={c._id} value={c._id}>
-											{c.name} ({c.sex})
+											{c.name} ({c.gender})
 										</SelectItem>
 									))}
 								</SelectContent>

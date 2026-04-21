@@ -190,137 +190,132 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 										))}
 									</div>
 
-									<div className="hidden sm:grid grid-cols-20 gap-4 w-full p-4 text-sm font-medium text-foreground dark:text-foreground border-b pb-2 mb-4 sticky top-0 bg-background dark:bg-background z-10">
-										<p>Dist</p>
-										<p>Rang</p>
-										<p className="col-span-4">Nom</p>
-										<p className="col-span-4">Société</p>
-										<p>Année</p>
-										<Image
-											src="/icons/icon_ab.svg"
-											alt="Scores"
-											width={35}
-											height={35}
-											className="mx-auto col-start-15"
-										/>
-										<Image
-											src="/icons/icon_re.svg"
-											alt="Scores"
-											width={35}
-											height={35}
-											className="mx-auto"
-										/>
-										<Image
-											src="/icons/icon_st.svg"
-											alt="Scores"
-											width={35}
-											height={35}
-											className="mx-auto"
-										/>
-										<Image
-											src="/icons/icon_sol.svg"
-											alt="Scores"
-											width={35}
-											height={35}
-											className="mx-auto"
-										/>
-										<p className="col-span-2 col-start-19 text-center">Total</p>
-									</div>
+									{(() => {
+										const preferredOrder = ["RE", "SOL", "AB", "ST", "BP"];
+										const categoryApparatuses = Array.from(
+											new Set(
+												result.results.flatMap((g) =>
+													g.scores.map((s) => s.apparatus),
+												),
+											),
+										).sort((a, b) => {
+											const indexA = preferredOrder.indexOf(a);
+											const indexB = preferredOrder.indexOf(b);
+											if (indexA === -1 && indexB === -1)
+												return a.localeCompare(b);
+											if (indexA === -1) return 1;
+											if (indexB === -1) return -1;
+											return indexA - indexB;
+										});
 
-									<div className="space-y-3">
-										{result.results.map((gymnast: AthleteResult, i: number) => (
-											<motion.div
-												key={gymnast?.id ?? i}
-												initial={{ opacity: 0, x: 30 }}
-												animate={{ opacity: 1, x: 0 }}
-												transition={{ delay: i * 0.15 }}
-												className="p-4 bg-muted rounded-lg hover:shadow-md"
-											>
-												<div className="flex flex-col space-y-3 sm:space-y-0 sm:grid sm:grid-cols-20 sm:gap-4 w-full items-center">
-													{/* Ligne 1 sur Mobile / Partie gauche sur Desktop */}
-													<div className="flex flex-col sm:flex-row sm:items-center justify-between w-full sm:contents gap-1">
-														<div className="flex items-center gap-3 sm:contents">
-															<div className="flex items-center gap-2 sm:contents">
-																<div className="w-8 sm:w-auto text-xs font-bold text-primary sm:col-span-1">
-																	{i === 0 && <p>OR</p>}
-																	{i === 1 && <p>AG</p>}
-																	{i === 2 && <p>BR</p>}
-																	{i > 2 &&
-																		i <=
-																			Math.ceil(
-																				result.results.length * 0.3,
-																			) && <p>Dist.</p>}
-																</div>
-																<p className="font-bold sm:font-normal w-6 sm:w-auto sm:col-span-1">
-																	{gymnast?.rank}
-																</p>
-																<p className="font-semibold sm:col-span-4">
-																	{gymnast?.lastName} {gymnast?.firstName}
-																</p>
-															</div>
-														</div>
-														<div className="flex items-center gap-2 sm:contents justify-between sm:justify-start">
-															<p className="text-sm text-muted-foreground sm:col-span-4">
-																{gymnast?.club}
-															</p>
-															<p className="text-sm text-muted-foreground sm:col-span-1">
-																{gymnast?.birthYear}
-															</p>
-														</div>
-													</div>
+										const startCol = 19 - categoryApparatuses.length;
 
-													{/* Ligne 2 sur Mobile / Partie droite sur Desktop */}
-													<div className="flex items-center justify-between w-full sm:contents border-t sm:border-0 pt-2 sm:pt-0 mt-1 sm:mt-0">
-														<div className="flex justify-between flex-1 sm:contents gap-1">
-															<div className="flex flex-col items-center sm:block sm:col-start-15">
-																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																	AB
-																</span>
-																<p className="text-sm sm:text-base">
-																	{gymnast.scores
-																		.find((s) => s.apparatus === "AB")
-																		?.average?.toFixed(2) || "0.00"}
-																</p>
-															</div>
-															<div className="flex flex-col items-center sm:block sm:col-span-1">
-																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																	RE
-																</span>
-																<p className="text-sm sm:text-base">
-																	{gymnast.scores
-																		.find((s) => s.apparatus === "RE")
-																		?.average?.toFixed(2) || "0.00"}
-																</p>
-															</div>
-															<div className="flex flex-col items-center sm:block sm:col-span-1">
-																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																	ST
-																</span>
-																<p className="text-sm sm:text-base">
-																	{gymnast.scores
-																		.find((s) => s.apparatus === "ST")
-																		?.average?.toFixed(2) || "0.00"}
-																</p>
-															</div>
-															<div className="flex flex-col items-center sm:block sm:col-span-1">
-																<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
-																	SOL
-																</span>
-																<p className="text-sm sm:text-base">
-																	{gymnast.scores
-																		.find((s) => s.apparatus === "SOL")
-																		?.average?.toFixed(2) || "0.00"}
-																</p>
-															</div>
+										return (
+											<>
+												<div className="hidden sm:grid grid-cols-20 gap-4 w-full p-4 text-sm font-medium text-foreground dark:text-foreground border-b pb-2 mb-4 sticky top-0 bg-background dark:bg-background z-10">
+													<p>Dist</p>
+													<p>Rang</p>
+													<p className="col-span-4">Nom</p>
+													<p className="col-span-4">Société</p>
+													<p>Année</p>
+													{categoryApparatuses.map((app, idx) => (
+														<div
+															key={app}
+															className="flex justify-center"
+															style={{ gridColumnStart: startCol + idx }}
+														>
+															<Image
+																src={`/icons/icon_${app.toLowerCase()}.svg`}
+																alt={app}
+																width={35}
+																height={35}
+																className="mx-auto"
+															/>
 														</div>
-														<p className="text-xl font-bold text-primary sm:col-span-2 sm:col-start-19 text-right ml-4">
-															{gymnast.total?.toFixed(2)}
-														</p>
-													</div>
+													))}
+													<p className="col-span-2 col-start-19 text-center">
+														Total
+													</p>
 												</div>
-											</motion.div>
-										))}
-									</div>
+
+												<div className="space-y-3">
+													{result.results.map(
+														(gymnast: AthleteResult, i: number) => (
+															<motion.div
+																key={gymnast?.id ?? i}
+																initial={{ opacity: 0, x: 30 }}
+																animate={{ opacity: 1, x: 0 }}
+																transition={{ delay: i * 0.15 }}
+																className="p-4 bg-muted rounded-lg hover:shadow-md"
+															>
+																<div className="flex flex-col space-y-3 sm:space-y-0 sm:grid sm:grid-cols-20 sm:gap-4 w-full items-center">
+																	{/* Ligne 1 sur Mobile / Partie gauche sur Desktop */}
+																	<div className="flex flex-col sm:flex-row sm:items-center justify-between w-full sm:contents gap-1">
+																		<div className="flex items-center gap-3 sm:contents">
+																			<div className="flex items-center gap-2 sm:contents">
+																				<div className="w-8 sm:w-auto text-xs font-bold text-primary sm:col-span-1">
+																					{i === 0 && <p>OR</p>}
+																					{i === 1 && <p>AG</p>}
+																					{i === 2 && <p>BR</p>}
+																					{i > 2 &&
+																						i <=
+																							Math.ceil(
+																								result.results.length * 0.3,
+																							) && <p>Dist.</p>}
+																				</div>
+																				<p className="font-bold sm:font-normal w-6 sm:w-auto sm:col-span-1">
+																					{gymnast?.rank}
+																				</p>
+																				<p className="font-semibold sm:col-span-4">
+																					{gymnast?.lastName}{" "}
+																					{gymnast?.firstName}
+																				</p>
+																			</div>
+																		</div>
+																		<div className="flex items-center gap-2 sm:contents justify-between sm:justify-start">
+																			<p className="text-sm text-muted-foreground sm:col-span-4">
+																				{gymnast?.club}
+																			</p>
+																			<p className="text-sm text-muted-foreground sm:col-span-1">
+																				{gymnast?.birthYear}
+																			</p>
+																		</div>
+																	</div>
+
+																	{/* Ligne 2 sur Mobile / Partie droite sur Desktop */}
+																	<div className="flex items-center justify-between w-full sm:contents border-t sm:border-0 pt-2 sm:pt-0 mt-1 sm:mt-0">
+																		<div className="flex justify-between flex-1 sm:contents gap-1">
+																			{categoryApparatuses.map((app, idx) => (
+																				<div
+																					key={app}
+																					className="flex flex-col items-center sm:block"
+																					style={{
+																						gridColumnStart: startCol + idx,
+																					}}
+																				>
+																					<span className="sm:hidden text-[10px] uppercase text-muted-foreground">
+																						{app}
+																					</span>
+																					<p className="text-sm sm:text-base">
+																						{gymnast.scores
+																							.find((s) => s.apparatus === app)
+																							?.average?.toFixed(2) || "0.00"}
+																					</p>
+																				</div>
+																			))}
+																		</div>
+																		<p className="text-xl font-bold text-primary sm:col-span-2 sm:col-start-19 text-right ml-4">
+																			{gymnast.total?.toFixed(2)}
+																		</p>
+																	</div>
+																</div>
+															</motion.div>
+														),
+													)}
+												</div>
+											</>
+										);
+									})()}
 								</CardContent>
 							)}
 						</Card>

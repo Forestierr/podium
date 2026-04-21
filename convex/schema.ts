@@ -144,7 +144,7 @@ export default defineSchema({
 
 	category: defineTable({
 		name: v.string(),
-		sex: v.string(),
+		gender: v.string(),
 	}),
 
 	gymnast: defineTable({

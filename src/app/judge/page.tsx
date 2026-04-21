@@ -26,7 +26,8 @@ export default function JudgeManualLoginPage() {
 	const [isLoading, setIsLoading] = useState(false);
 	const [fingerprint, setFingerprint] = useState("");
 	const convex = useConvex();
-	const checkRateLimit = useMutation(api.judge.checkRateLimit);
+	const incrementRateLimit = useMutation(api.judge.incrementRateLimit);
+	const resetRateLimit = useMutation(api.judge.resetRateLimit);
 
 	// Simple client fingerprint to track attempts even if code changes
 	useEffect(() => {
@@ -45,8 +46,8 @@ export default function JudgeManualLoginPage() {
 
 		setIsLoading(true);
 		try {
-			// 1. Check Rate Limit in Convex
-			await checkRateLimit({ key: fingerprint });
+			// 1. Check Rate Limit in Convex (Query - throws if locked out)
+			await convex.query(api.judge.checkRateLimit, { key: fingerprint });
 
 			// 2. Fetch access info to know where to redirect
 			const accessInfo = await convex.query(api.judge.getJudgeAccessInfo, {
@@ -60,8 +61,12 @@ export default function JudgeManualLoginPage() {
 			});
 
 			if (result?.error) {
+				// Increment rate limit on failure
+				await incrementRateLimit({ key: fingerprint });
 				toast.error("Code d'accès invalide.");
 			} else {
+				// Reset rate limit on success
+				await resetRateLimit({ key: fingerprint });
 				toast.success("Connexion réussie !");
 				if (accessInfo?.competitionId) {
 					router.push(`/judge/competition/${accessInfo.competitionId}`);

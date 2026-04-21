@@ -69,13 +69,21 @@ export default function Page() {
 			<Header />
 			<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-screen">
 				{competitions === undefined ? (
-					<p className="col-span-full text-center text-gray-600">
-						Chargement des compétitions...
-					</p>
+					<div className="flex items-center justify-center min-h-[50vh]">
+						<div className="animate-pulse flex flex-col items-center">
+							<div className="h-12 w-12 rounded-full bg-primary/20 mb-4" />
+							<div className="h-4 w-48 bg-muted rounded mb-2" />
+						</div>
+					</div>
 				) : sortedCompetitions.length === 0 ? (
-					<p className="col-span-full text-center text-gray-600">
-						Aucune compétition trouvée.
-					</p>
+					<div className="flex flex-col items-center justify-center py-20 text-center">
+						<Calendar className="w-20 h-20 text-muted-foreground mb-4 opacity-20" />
+						<h2 className="text-2xl font-semibold">Aucune compétition</h2>
+						<p className="text-muted-foreground max-w-md mx-auto">
+							Il n&apos;y a aucune compétition prévue pour le moment. Revenez
+							bientôt pour découvrir les prochains événements !
+						</p>
+					</div>
 				) : (
 					sortedCompetitions.map((competition) => (
 						<Card

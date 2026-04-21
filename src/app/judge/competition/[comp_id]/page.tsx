@@ -4,9 +4,12 @@ import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
 import {
 	Check,
+	Loader2,
 	RotateCcw,
 	Save,
 	Send,
+	ShieldAlert,
+	Trophy,
 	User,
 	Wifi,
 	WifiOff,
@@ -19,7 +22,13 @@ import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -54,17 +63,31 @@ export default function ScoringPage({
 	// Add presence tracking to make the judge appear online in admin dashboard
 	usePresence(api.presence, comp_id, session?.user?.id || "");
 
-	const panelAndTurnusData = useQuery(api.judge.getCurrentPanelForJudge, {
+	const assignedPanels = useQuery(api.judge.getAssignedPanelsForJudge, {
 		judgeId: session?.user.id as Id<"users">,
 		competitionId: comp_id as Id<"competition">,
 	});
+
+	const [selectedAssignmentIndex, setSelectedAssignmentIndex] =
+		useState<number>(0);
+
+	// Automatically select the active assignment on load if not set
+	useEffect(() => {
+		if (assignedPanels && assignedPanels.length > 0) {
+			const activeIndex = assignedPanels.findIndex((a) => a.isActive);
+			if (activeIndex !== -1) {
+				setSelectedAssignmentIndex(activeIndex);
+			}
+		}
+	}, [assignedPanels]);
 
 	const competition = useQuery(api.competitions.getCompetition, {
 		competitionId: comp_id as Id<"competition">,
 	});
 
-	const turnus = panelAndTurnusData?.turnus;
-	const judgePanel = panelAndTurnusData?.panelId;
+	const currentAssignment = assignedPanels?.[selectedAssignmentIndex];
+	const turnus = currentAssignment?.turnus;
+	const judgePanel = currentAssignment?.panel;
 
 	const turnusId = turnus?._id;
 	const gymnastsData = useQuery(
@@ -78,6 +101,25 @@ export default function ScoringPage({
 		api.scores.getScoresForPanel,
 		judgePanel?._id ? { judgesPanelId: judgePanel._id } : "skip",
 	);
+
+	const allGymnastsScored =
+		gymnastsData &&
+		gymnastsData.length > 0 &&
+		scoresForPanel &&
+		gymnastsData.every((g: Doc<"gymnast">) =>
+			scoresForPanel.some((s) => s.gymnastId === g._id),
+		);
+
+	const [showFinishedPage, setShowFinishedPage] = useState(false);
+
+	// Automatically show finished page when all are scored
+	useEffect(() => {
+		if (allGymnastsScored) {
+			setShowFinishedPage(true);
+		} else {
+			setShowFinishedPage(false);
+		}
+	}, [allGymnastsScored]);
 
 	const judgesPanelId = judgePanel;
 	const gymnastId = activeGymnast?.id;
@@ -335,7 +377,7 @@ export default function ScoringPage({
 
 	// Refined loading condition
 	if (
-		panelAndTurnusData === undefined ||
+		assignedPanels === undefined ||
 		(turnusId && gymnastsData === undefined)
 	) {
 		return (
@@ -350,39 +392,90 @@ export default function ScoringPage({
 		);
 	}
 
-	if (!judgePanel || !turnus) {
+	const now = new Date().getTime();
+	const isWaiting =
+		turnus && now < turnus.startTime && !competition?.bypassTimeCheck;
+	const isFinished = showFinishedPage && !competition?.bypassTimeCheck;
+
+	if (!judgePanel || !turnus || isWaiting || isFinished) {
+		const isTimeFinished = turnus && now > turnus.endTime;
+
 		return (
 			<div className="flex h-screen items-center justify-center p-6">
-				<Card className="max-w-md w-full border-2 border-dashed">
-					<CardHeader className="text-center">
-						<CardTitle className="text-2xl text-destructive">
-							Aucune session active
+				<Card className="max-w-md w-full border-2 shadow-xl rounded-3xl overflow-hidden">
+					<CardHeader className="text-center bg-muted/50 pb-8">
+						<div className="flex justify-center mb-4">
+							<div className="p-4 rounded-full bg-background shadow-sm">
+								{showFinishedPage ? (
+									<Trophy className="h-12 w-12 text-yellow-500" />
+								) : isWaiting ? (
+									<Loader2 className="h-12 w-12 text-blue-500 animate-spin" />
+								) : (
+									<ShieldAlert className="h-12 w-12 text-destructive" />
+								)}
+							</div>
+						</div>
+						<CardTitle className="text-3xl font-bold">
+							{showFinishedPage
+								? "Travail terminé !"
+								: isWaiting
+									? "En attente..."
+									: isTimeFinished
+										? "Session terminée"
+										: "Aucune session"}
 						</CardTitle>
 					</CardHeader>
-					<CardContent className="text-center space-y-4">
-						<p className="text-muted-foreground">
-							Vous n'êtes actuellement affecté à aucun jury actif pour cette
-							compétition.
+					<CardContent className="text-center space-y-6 pt-8">
+						<p className="text-muted-foreground text-lg">
+							{showFinishedPage
+								? "Toutes les notes pour cet engin ont été saisies avec succès. Bravo !"
+								: isWaiting
+									? `Le tournus n'a pas encore commencé. Début prévu à ${new Date(turnus.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`
+									: isTimeFinished
+										? "Le temps imparti pour ce tournus est écoulé."
+										: "Vous n'êtes actuellement affecté à aucun jury actif pour cette compétition."}
 						</p>
 
-						<div className="bg-muted p-4 rounded-lg text-sm text-left">
-							<p>
-								<strong>Vérifications possibles :</strong>
-							</p>
-							<ul className="list-disc ml-5 mt-2 space-y-1">
-								<li>Le tournus a-t-il bien commencé ?</li>
-								<li>Êtes-vous bien affecté à un engin dans ce tournus ?</li>
-								<li>L'heure de votre ordinateur est-elle correcte ?</li>
-							</ul>
-						</div>
+						{assignedPanels && assignedPanels.length > 1 && (
+							<div className="pt-4 border-t">
+								<p className="text-sm font-medium mb-3">
+									Vérifier vos autres tournus :
+								</p>
+								<div className="flex flex-wrap justify-center gap-2">
+									{assignedPanels.map((assignment, idx) => (
+										<Button
+											key={assignment.turnus._id}
+											variant={
+												selectedAssignmentIndex === idx ? "default" : "outline"
+											}
+											size="sm"
+											onClick={() => setSelectedAssignmentIndex(idx)}
+											className="rounded-full"
+										>
+											Tournus {idx + 1}
+										</Button>
+									))}
+								</div>
+							</div>
+						)}
+					</CardContent>
+					<CardFooter className="bg-muted/50 p-6 flex flex-col gap-3">
+						{showFinishedPage && (
+							<Button
+								onClick={() => setShowFinishedPage(false)}
+								variant="outline"
+								className="w-full h-12 text-lg rounded-xl"
+							>
+								<RotateCcw className="mr-2 h-5 w-5" /> Réviser les notes
+							</Button>
+						)}
 						<Button
 							onClick={() => window.location.reload()}
-							variant="outline"
-							className="w-full"
+							className="w-full h-12 text-lg rounded-xl"
 						>
-							<RotateCcw className="mr-2 h-4 w-4" /> Actualiser
+							<RotateCcw className="mr-2 h-5 w-5" /> Actualiser
 						</Button>
-					</CardContent>
+					</CardFooter>
 				</Card>
 			</div>
 		);
@@ -398,6 +491,40 @@ export default function ScoringPage({
 
 	return (
 		<div className="space-y-8 p-6 md:p-10 min-h-screen">
+			{/* Turnus Selector for multiple assignments */}
+			{assignedPanels && assignedPanels.length > 1 && (
+				<Card className="rounded-2xl shadow-sm border bg-background/50">
+					<CardContent className="p-4">
+						<div className="flex flex-col md:flex-row items-center gap-4">
+							<span className="text-sm font-medium whitespace-nowrap">
+								Choisir votre tournus :
+							</span>
+							<div className="flex flex-wrap gap-2">
+								{assignedPanels.map((assignment, idx) => (
+									<Button
+										key={assignment.turnus._id}
+										variant={
+											selectedAssignmentIndex === idx ? "default" : "outline"
+										}
+										size="sm"
+										onClick={() => {
+											setSelectedAssignmentIndex(idx);
+											setActiveGymnast(null);
+										}}
+										className="rounded-full"
+									>
+										{assignment.panel?.apparatus} - Tournus {idx + 1}
+										{assignment.isActive && (
+											<span className="ml-2 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+										)}
+									</Button>
+								))}
+							</div>
+						</div>
+					</CardContent>
+				</Card>
+			)}
+
 			{/* Session Info */}
 			<Card className="rounded-2xl shadow-lg border-0 backdrop-blur-sm">
 				<CardHeader className="pb-6">

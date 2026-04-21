@@ -34,7 +34,7 @@ describe("tie-breaking", () => {
 			});
 			categoryId = await ctx.db.insert("category", {
 				name: "P1",
-				sex: "M",
+				gender: "M",
 			});
 			panelSolId = await ctx.db.insert("judgePanel", {
 				judgesId: [],
@@ -50,11 +50,8 @@ describe("tie-breaking", () => {
 	});
 
 	it("should break tie using highest individual score", async () => {
-		let g1Id: Id<"gymnast">;
-		let g2Id: Id<"gymnast">;
-
-		await t.run(async (ctx) => {
-			g1Id = await ctx.db.insert("gymnast", {
+		const { g1Id, g2Id } = await t.run(async (ctx) => {
+			const g1Id = await ctx.db.insert("gymnast", {
 				firstName: "Alice",
 				lastName: "One",
 				birthYear: "2010",
@@ -62,7 +59,7 @@ describe("tie-breaking", () => {
 				clubId,
 				categoryId,
 			});
-			g2Id = await ctx.db.insert("gymnast", {
+			const g2Id = await ctx.db.insert("gymnast", {
 				firstName: "Bob",
 				lastName: "Two",
 				birthYear: "2010",
@@ -86,6 +83,7 @@ describe("tie-breaking", () => {
 				apparatusCurrent: "SOL",
 				gymnastsId: [g1Id, g2Id],
 			});
+			return { g1Id, g2Id };
 		});
 
 		// Alice: SOL=9.0, RE=8.0 -> Total 17.0, Max=9.0
@@ -133,11 +131,8 @@ describe("tie-breaking", () => {
 	});
 
 	it("should break tie using second highest individual score", async () => {
-		let g1Id: Id<"gymnast">;
-		let g2Id: Id<"gymnast">;
-
-		await t.run(async (ctx) => {
-			g1Id = await ctx.db.insert("gymnast", {
+		const { g1Id, g2Id } = await t.run(async (ctx) => {
+			const g1Id = await ctx.db.insert("gymnast", {
 				firstName: "Charlie",
 				lastName: "Three",
 				birthYear: "2010",
@@ -145,7 +140,7 @@ describe("tie-breaking", () => {
 				clubId,
 				categoryId,
 			});
-			g2Id = await ctx.db.insert("gymnast", {
+			const g2Id = await ctx.db.insert("gymnast", {
 				firstName: "Dave",
 				lastName: "Four",
 				birthYear: "2010",
@@ -167,6 +162,7 @@ describe("tie-breaking", () => {
 				apparatusCurrent: "SOL",
 				gymnastsId: [g1Id, g2Id],
 			});
+			return { g1Id, g2Id };
 		});
 
 		// Charlie: 9.0, 8.0 -> 17.0
@@ -216,11 +212,8 @@ describe("tie-breaking", () => {
 	});
 
 	it("should break tie using birthYear (younger first) if scores are identical", async () => {
-		let g1Id: Id<"gymnast">;
-		let g2Id: Id<"gymnast">;
-
-		await t.run(async (ctx) => {
-			g1Id = await ctx.db.insert("gymnast", {
+		const { g1Id, g2Id } = await t.run(async (ctx) => {
+			const g1Id = await ctx.db.insert("gymnast", {
 				firstName: "Older",
 				lastName: "Gymnast",
 				birthYear: "2010",
@@ -228,7 +221,7 @@ describe("tie-breaking", () => {
 				clubId,
 				categoryId,
 			});
-			g2Id = await ctx.db.insert("gymnast", {
+			const g2Id = await ctx.db.insert("gymnast", {
 				firstName: "Younger",
 				lastName: "Gymnast",
 				birthYear: "2012",
@@ -250,6 +243,7 @@ describe("tie-breaking", () => {
 				apparatusCurrent: "SOL",
 				gymnastsId: [g1Id, g2Id],
 			});
+			return { g1Id, g2Id };
 		});
 
 		await t

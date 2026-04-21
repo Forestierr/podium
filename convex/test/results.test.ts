@@ -37,7 +37,7 @@ describe("results", () => {
 			});
 			categoryId = await ctx.db.insert("category", {
 				name: "P1",
-				sex: "M",
+				gender: "M",
 			});
 			gymnast1Id = await ctx.db.insert("gymnast", {
 				firstName: "Alice",

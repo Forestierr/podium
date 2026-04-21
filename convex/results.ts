@@ -293,17 +293,23 @@ async function getCategoryResultsInternal(
 		allRawScores.push(...s);
 	}
 
-	const judgesPanelIds = [...new Set(allRawScores.map((s) => s.judgesPanelId))];
-	const judgesPanels = await Promise.all(
-		judgesPanelIds.map((id) => ctx.db.get(id)),
-	);
-	const judgesPanelMap = new Map(
-		judgesPanels
-			.filter((jp): jp is Doc<"judgePanel"> => jp !== null)
-			.map((jp) => [jp._id, jp]),
+	const competitionJudgePanels = await ctx.db
+		.query("judgePanel")
+		.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+		.collect();
+	const competitionJudgePanelIds = new Set(
+		competitionJudgePanels.map((jp) => jp._id),
 	);
 
-	const allScores = allRawScores.map((score) => ({
+	const competitionScores = allRawScores.filter((s) =>
+		competitionJudgePanelIds.has(s.judgesPanelId),
+	);
+
+	const judgesPanelMap = new Map(
+		competitionJudgePanels.map((jp) => [jp._id, jp]),
+	);
+
+	const allScores = competitionScores.map((score) => ({
 		...score,
 		apparatus: judgesPanelMap.get(score.judgesPanelId)?.apparatus || "Inconnu",
 	}));
@@ -423,8 +429,22 @@ export const listResults = query({
 							processedGymnastIds.add(gIdStr);
 							totalGymnasts++;
 
-							// Vérification des notes
-							const expectedScores = turnus.judgePanelsId.length;
+							// Determine relevant apparatuses for this gymnast based on gender
+							const isBoy = category?.gender === "M";
+							const relevantApparatuses = isBoy
+								? ["SOL", "ST", "BP", "RE"]
+								: ["SOL", "AB", "ST", "RE"];
+
+							// Check if gymnast has scores for all RELEVANT panels in this turnus
+							const turnusRelevantPanels: Id<"judgePanel">[] = [];
+							for (const pid of turnus.judgePanelsId) {
+								const panel = await ctx.db.get(pid);
+								if (panel && relevantApparatuses.includes(panel.apparatus)) {
+									turnusRelevantPanels.push(pid);
+								}
+							}
+
+							const expectedScores = turnusRelevantPanels.length;
 							if (expectedScores > 0) {
 								const scores = await ctx.db
 									.query("score")
@@ -432,7 +452,7 @@ export const listResults = query({
 									.collect();
 
 								const turnusScoresCount = scores.filter((s) =>
-									turnus.judgePanelsId.some(
+									turnusRelevantPanels.some(
 										(pid) => String(pid) === String(s.judgesPanelId),
 									),
 								).length;
@@ -440,6 +460,13 @@ export const listResults = query({
 								if (turnusScoresCount >= expectedScores) {
 									fullyScoredGymnasts++;
 								}
+							} else {
+								// If no relevant apparatuses in this turnus for this gymnast,
+								// we consider them "fully scored" for this turnus (it's a no-op turnus for them)
+								// Wait, if totalGymnasts is incremented, we need to decide if they are "fullyScored".
+								// In the original logic, if expectedScores was 0, they weren't counted as fullyScored.
+								// But they should be if they have nothing to do.
+								fullyScoredGymnasts++;
 							}
 						}
 					}
@@ -609,19 +636,28 @@ export const scoresToVerify = query({
 
 		const gymnastIdSet = new Set(gymnasts.map((g: Doc<"gymnast">) => g._id));
 
+		const competitionJudgePanels = await ctx.db
+			.query("judgePanel")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+		const competitionJudgePanelIds = new Set(
+			competitionJudgePanels.map((jp) => jp._id),
+		);
+
 		let scores: Doc<"score">[] = [];
 		for (const gymnastId of gymnastIdSet) {
 			const gymnastScores = await ctx.db
 				.query("score")
 				.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
 				.collect();
-			scores = scores.concat(gymnastScores);
+
+			const filteredScores = gymnastScores.filter((s) =>
+				competitionJudgePanelIds.has(s.judgesPanelId),
+			);
+			scores = scores.concat(filteredScores);
 		}
 
-		const gymnastScores = scores.filter((score: Doc<"score">) =>
-			gymnasts.some((g: Doc<"gymnast">) => g._id === score.gymnastId),
-		);
-		return gymnastScores;
+		return scores;
 	},
 });
 
@@ -648,14 +684,20 @@ export const gymnastScores = query({
 			throw new Error("Gymnaste not found");
 		}
 
+		const competitionJudgePanels = await ctx.db
+			.query("judgePanel")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+		const competitionJudgePanelIds = new Set(
+			competitionJudgePanels.map((jp) => jp._id),
+		);
+
 		const scores = await ctx.db
 			.query("score")
-			.filter((q) => q.eq(q.field("gymnastId"), gymnastId))
+			.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
 			.collect();
 
-		// TODO: ???
-
-		return scores;
+		return scores.filter((s) => competitionJudgePanelIds.has(s.judgesPanelId));
 	},
 });
 
