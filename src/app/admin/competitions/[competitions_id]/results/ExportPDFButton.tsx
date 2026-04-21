@@ -75,7 +75,10 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 			const headerLogo = await svgToPng("/icon.svg", 10, 10);
 
 			// Pre-load apparatus icons (small but high quality)
-			const apparatusIcons: Record<string, any> = {
+			const apparatusIcons: Record<
+				string,
+				{ data: string; width: number; height: number } | null
+			> = {
 				RE: await svgToPng("/icons/icon_re.svg", 7, 7),
 				SOL: await svgToPng("/icons/icon_sol.svg", 7, 7),
 				AB: await svgToPng("/icons/icon_ab.svg", 7, 7),

@@ -79,7 +79,8 @@ describe("turnus", () => {
 		// No scores added yet
 		await t.run(async (ctx) => {
 			const { internalRotateIfComplete } = await import("../turnus");
-			await internalRotateIfComplete(ctx as unknown as any, turnusId);
+			// @ts-ignore - internalRotateIfComplete expects MutationCtx but convex-test ctx is slightly different in type
+			await internalRotateIfComplete(ctx, turnusId);
 		});
 
 		const turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));

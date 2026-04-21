@@ -1,7 +1,7 @@
-import { fetchQuery } from "convex/nextjs";
-import type { Metadata } from "next";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
+import { fetchQuery } from "convex/nextjs";
+import type { Metadata } from "next";
 import ScoringPageClient from "./ScoringPageClient";
 
 type Props = {
