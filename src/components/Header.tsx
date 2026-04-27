@@ -2,6 +2,7 @@
 
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
+import Link from "next/link";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
 
@@ -51,22 +52,15 @@ export function Header({
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div className="flex justify-between items-center py-4">
 						{/* Logo */}
-						<div className="flex items-center">
-							<div className="rounded-lg flex items-center justify-center mr-3">
-								{/* Logo desktop */}
+						<Link href="/competition" className="flex items-center">
+							<div className="rounded-lg flex items-center justify-center mr-3 hover:opacity-80 transition-opacity">
 								<img
 									src="/icon-text.svg"
 									alt="Podium Logo"
-									className="hidden md:block h-8 w-auto max-w-[160px] fill-current text-background dark:invert"
-								/>
-								{/* Logo mobile */}
-								<img
-									src="/icon-text.svg"
-									alt="Podium Icon"
-									className="md:hidden h-8 w-auto max-w-[150px] fill-current text-foreground dark:invert"
+									className="h-8 w-auto max-w-[150px] md:max-w-[160px] dark:invert"
 								/>
 							</div>
-						</div>
+						</Link>
 						{/* Nav sections desktop */}
 						<nav className="hidden md:flex items-center space-x-6">
 							{children}
