@@ -200,9 +200,10 @@ export const getAssignedPanelsForJudge = query({
 	args: {
 		judgeId: v.id("users"),
 		competitionId: v.id("competition"),
+		currentTime: v.optional(v.number()),
 	},
-	handler: async (ctx, { judgeId, competitionId }) => {
-		const currentTime = new Date().getTime();
+	handler: async (ctx, { judgeId, competitionId, currentTime: providedTime }) => {
+		const currentTime = providedTime ?? new Date().getTime();
 
 		// Fetch competition info to check for bypass
 		const competition = await ctx.db.get(competitionId);
@@ -217,8 +218,13 @@ export const getAssignedPanelsForJudge = query({
 		const assignments = [];
 
 		for (const turnus of allTurnus) {
-			const isTimeActive =
-				currentTime >= turnus.startTime && currentTime <= turnus.endTime;
+			const earlyAccessMs = (competition?.earlyAccessMinutes ?? 0) * 60 * 1000;
+			const isStartActive = currentTime >= turnus.startTime - earlyAccessMs;
+			
+			const shouldCloseOnTime = competition?.closeOnTimeEnd ?? true;
+			const isEndActive = !shouldCloseOnTime || currentTime <= turnus.endTime;
+
+			const isTimeActive = isStartActive && isEndActive;
 
 			for (const panelId of turnus.judgePanelsId) {
 				const judgePanel = await ctx.db.get(panelId);

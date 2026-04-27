@@ -108,6 +108,8 @@ export default defineSchema({
 		region: v.string(),
 		type: v.string(),
 		bypassTimeCheck: v.optional(v.boolean()),
+		closeOnTimeEnd: v.optional(v.boolean()),
+		earlyAccessMinutes: v.optional(v.number()),
 	}).index("by_date", ["startDate"]),
 
 	club: defineTable({

@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
 	Card,
@@ -38,11 +39,14 @@ export default function CompetitionEditPage() {
 		region: "",
 		type: "",
 		bypassTimeCheck: false,
+		closeOnTimeEnd: true,
+		earlyAccessMinutes: 0,
 	});
+	const [initialData, setInitialData] = useState<typeof formData | null>(null);
 
 	useEffect(() => {
 		if (competition) {
-			setFormData({
+			const data = {
 				name: competition.name,
 				location: competition.location,
 				startDate: competition.startDate,
@@ -50,9 +54,29 @@ export default function CompetitionEditPage() {
 				region: competition.region,
 				type: competition.type,
 				bypassTimeCheck: competition.bypassTimeCheck ?? false,
-			});
+				closeOnTimeEnd: competition.closeOnTimeEnd ?? true,
+				earlyAccessMinutes: competition.earlyAccessMinutes ?? 0,
+			};
+			setFormData(data);
+			setInitialData(data);
 		}
 	}, [competition]);
+
+	const isDirty =
+		initialData !== null && JSON.stringify(formData) !== JSON.stringify(initialData);
+
+	// Warn before leaving the page if there are unsaved changes
+	useEffect(() => {
+		const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+			if (isDirty) {
+				e.preventDefault();
+				e.returnValue = "";
+			}
+		};
+
+		window.addEventListener("beforeunload", handleBeforeUnload);
+		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+	}, [isDirty]);
 
 	const updateCompetition = useMutation(api.competitions.updateCompetition);
 	const deleteCompetition = useMutation(api.competitions.deleteCompetition);
@@ -64,6 +88,7 @@ export default function CompetitionEditPage() {
 				id: competitions_id,
 				...formData,
 			});
+			setInitialData(formData);
 			toast.success("Compétition mise à jour avec succès.");
 		} catch (error) {
 			console.error(error);
@@ -89,13 +114,20 @@ export default function CompetitionEditPage() {
 
 	return (
 		<div className="max-w-2xl mx-auto space-y-6">
-			<div>
-				<h1 className="text-2xl font-bold tracking-tight">
-					Paramètres de la compétition
-				</h1>
-				<p className="text-muted-foreground">
-					Modifiez les informations générales de l'événement.
-				</p>
+			<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+				<div>
+					<h1 className="text-2xl font-bold tracking-tight">
+						Paramètres de la compétition
+					</h1>
+					<p className="text-muted-foreground">
+						Modifiez les informations générales de l'événement.
+					</p>
+				</div>
+				{isDirty && (
+					<Badge variant="outline" className="w-fit bg-orange-50 text-orange-700 border-orange-200 animate-pulse">
+						<AlertCircle className="mr-1 h-3 w-3" /> Modifications non enregistrées
+					</Badge>
+				)}
 			</div>
 
 			<form onSubmit={handleSave}>
@@ -178,7 +210,87 @@ export default function CompetitionEditPage() {
 							</div>
 						</div>
 
-						<div className="pt-4 border-t border-border mt-4">
+						<div className="pt-4 border-t border-border mt-4 space-y-4">
+							<h3 className="text-lg font-semibold px-1">
+								Paramètres de notation
+							</h3>
+
+							<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-lg border p-4 bg-muted/30">
+								<div className="space-y-0.5">
+									<Label className="text-base font-semibold">
+										Fermeture automatique
+									</Label>
+									<p className="text-sm text-muted-foreground">
+										Bloque l'accès à la notation dès que l'heure de fin du
+										tournus est dépassée.
+									</p>
+								</div>
+								<Switch
+									id="closeOnTimeEnd"
+									checked={formData.closeOnTimeEnd}
+									onCheckedChange={(checked) =>
+										setFormData({ ...formData, closeOnTimeEnd: checked })
+									}
+								/>
+							</div>
+
+							<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-lg border p-4 bg-muted/30">
+								<div className="space-y-0.5">
+									<Label className="text-base font-semibold">
+										Accès anticipé (Minutes)
+									</Label>
+									<p className="text-sm text-muted-foreground">
+										Nombre de minutes avant le début officiel où la notation
+										devient possible.
+									</p>
+								</div>
+								<div className="flex items-center gap-3">
+									<div className="flex items-center gap-1.5">
+										<Input
+											type="number"
+											min="0"
+											max="23"
+											value={Math.floor(formData.earlyAccessMinutes / 60)}
+											onChange={(e) => {
+												const h = Math.max(0, Number.parseInt(e.target.value) || 0);
+												const m = formData.earlyAccessMinutes % 60;
+												setFormData({
+													...formData,
+													earlyAccessMinutes: h * 60 + m,
+												});
+											}}
+											className="w-16 text-center h-10"
+										/>
+										<span className="text-sm font-medium text-muted-foreground">
+											h
+										</span>
+									</div>
+									<div className="flex items-center gap-1.5">
+										<Input
+											type="number"
+											min="0"
+											max="59"
+											value={formData.earlyAccessMinutes % 60}
+											onChange={(e) => {
+												const h = Math.floor(formData.earlyAccessMinutes / 60);
+												const m = Math.max(
+													0,
+													Math.min(59, Number.parseInt(e.target.value) || 0),
+												);
+												setFormData({
+													...formData,
+													earlyAccessMinutes: h * 60 + m,
+												});
+											}}
+											className="w-16 text-center h-10"
+										/>
+										<span className="text-sm font-medium text-muted-foreground">
+											min
+										</span>
+									</div>
+								</div>
+							</div>
+
 							<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-lg border p-4 bg-muted/30">
 								<div className="space-y-0.5">
 									<Label className="text-base font-semibold">

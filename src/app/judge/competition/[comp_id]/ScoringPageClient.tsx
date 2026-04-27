@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import {
 	Check,
 	Loader2,
-	RotateCcw,
+	RotateCw,
 	Save,
 	Send,
 	ShieldAlert,
@@ -56,13 +56,13 @@ export default function ScoringPageClient({
 	const [scoreInput2, setScoreInput2] = useState<string>("");
 	const [averageScore, setAverageScore] = useState<string>("0.00");
 
-	const { data: session, status } = useSession();
+	const { data: session } = useSession();
 
 	// Add presence tracking to make the judge appear online in admin dashboard
 	usePresence(api.presence, comp_id, session?.user?.id || "");
 
 	const assignedPanels = useQuery(api.judge.getAssignedPanelsForJudge, {
-		judgeId: session?.user.id as Id<"users">,
+		judgeId: session?.user?.id as Id<"users">,
 		competitionId: comp_id,
 	});
 
@@ -70,6 +70,7 @@ export default function ScoringPageClient({
 		useState<number>(0);
 
 	// Automatically select the active assignment on load if not set
+	// Or when the active turnus changes (e.g. current one ends, next one starts)
 	useEffect(() => {
 		if (assignedPanels && assignedPanels.length > 0) {
 			const activeIndex = assignedPanels.findIndex((a) => a.isActive);
@@ -387,7 +388,7 @@ export default function ScoringPageClient({
 		return (
 			<div className="flex h-screen items-center justify-center">
 				<div className="text-center">
-					<RotateCcw className="h-10 w-10 animate-spin text-primary mx-auto mb-4" />
+					<RotateCw className="h-10 w-10 animate-spin text-primary mx-auto mb-4" />
 					<p className="text-xl font-medium text-muted-foreground">
 						Chargement de la page de notation...
 					</p>
@@ -396,14 +397,27 @@ export default function ScoringPageClient({
 		);
 	}
 
-	const now = new Date().getTime();
+	const now = Date.now();
+	const earlyAccessMs = (competition?.earlyAccessMinutes ?? 0) * 60 * 1000;
 	const isWaiting =
-		turnus && now < turnus.startTime && !competition?.bypassTimeCheck;
+		turnus &&
+		now < turnus.startTime - earlyAccessMs &&
+		!competition?.bypassTimeCheck;
+
+	const shouldCloseOnTime = competition?.closeOnTimeEnd ?? true;
+	const isTimeFinished =
+		turnus &&
+		now > turnus.endTime &&
+		!competition?.bypassTimeCheck &&
+		shouldCloseOnTime;
+
 	const isFinished = showFinishedPage && !competition?.bypassTimeCheck;
 
-	if (!judgePanel || !turnus || isWaiting || isFinished) {
-		const isTimeFinished = turnus && now > turnus.endTime;
+	// Show waiting/finished page if no active panel or if turnus is not active yet or if finished
+	// The "isFinished" condition is to cover the case where the judge has finished scoring but the time is not yet up, 
+	// so we show a finished page based on the scoring completion rather than time.
 
+	if (!judgePanel || !turnus || isWaiting || isFinished || isTimeFinished) {
 		return (
 			<div className="flex h-screen items-center justify-center p-6">
 				<Card className="max-w-md w-full border-2 shadow-xl rounded-3xl overflow-hidden">
@@ -414,6 +428,8 @@ export default function ScoringPageClient({
 									<Trophy className="h-12 w-12 text-yellow-500" />
 								) : isWaiting ? (
 									<Loader2 className="h-12 w-12 text-blue-500 animate-spin" />
+								) : isTimeFinished ? (
+									<ShieldAlert className="h-12 w-12 text-orange-500" />
 								) : (
 									<ShieldAlert className="h-12 w-12 text-destructive" />
 								)}
@@ -436,7 +452,7 @@ export default function ScoringPageClient({
 								: isWaiting
 									? `Le tournus n'a pas encore commencé. Début prévu à ${new Date(turnus.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`
 									: isTimeFinished
-										? "Le temps imparti pour ce tournus est écoulé."
+										? "Le temps imparti pour ce tournus est écoulé. La session est maintenant fermée."
 										: "Vous n'êtes actuellement affecté à aucun jury actif pour cette compétition."}
 						</p>
 
@@ -457,6 +473,9 @@ export default function ScoringPageClient({
 											className="rounded-full"
 										>
 											Tournus {idx + 1}
+											{assignment.isActive && (
+												<span className="ml-2 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+											)}
 										</Button>
 									))}
 								</div>
@@ -473,14 +492,14 @@ export default function ScoringPageClient({
 								variant="outline"
 								className="w-full h-12 text-lg rounded-xl"
 							>
-								<RotateCcw className="mr-2 h-5 w-5" /> Réviser les notes
+								<RotateCw className="mr-2 h-5 w-5" /> Réviser les notes
 							</Button>
 						)}
 						<Button
 							onClick={() => window.location.reload()}
 							className="w-full h-12 text-lg rounded-xl"
 						>
-							<RotateCcw className="mr-2 h-5 w-5" /> Actualiser
+							<RotateCw className="mr-2 h-5 w-5" /> Actualiser
 						</Button>
 					</CardFooter>
 				</Card>
@@ -518,6 +537,7 @@ export default function ScoringPageClient({
 											setSelectedAssignmentIndex(idx);
 											setActiveGymnast(null);
 										}}
+										disabled={!assignment.isActive && selectedAssignmentIndex !== idx}
 										className="rounded-full"
 									>
 										{assignment.panel?.apparatus} - Tournus {idx + 1}
@@ -746,7 +766,7 @@ export default function ScoringPageClient({
 										setScoreInput2("");
 									}}
 								>
-									<RotateCcw className="w-5 h-5 mr-2" />
+									<RotateCw className="w-5 h-5 mr-2" />
 									Réinitialiser
 								</Button>
 								<Button

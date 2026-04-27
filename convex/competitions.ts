@@ -65,6 +65,8 @@ export const updateCompetition = mutation({
 		region: v.string(),
 		type: v.string(),
 		bypassTimeCheck: v.optional(v.boolean()),
+		closeOnTimeEnd: v.optional(v.boolean()),
+		earlyAccessMinutes: v.optional(v.number()),
 	},
 	handler: async (ctx, args) => {
 		await requireAdmin(ctx);

@@ -76,8 +76,13 @@ function convertTimeStringToNumber(date: Date, timeString: string) {
 	if (hours === undefined || minutes === undefined) {
 		throw new Error("Bad Time convertion");
 	}
-	const combinedDate = new Date(date);
-	combinedDate.setHours(hours, minutes, 0, 0);
+	
+	const year = date.getFullYear();
+	const month = date.getMonth();
+	const day = date.getDate();
+	
+	// Create a date in local time with the correct parts
+	const combinedDate = new Date(year, month, day, hours, minutes, 0, 0);
 	return combinedDate.getTime();
 }
 
