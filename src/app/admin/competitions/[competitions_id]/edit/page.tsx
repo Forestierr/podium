@@ -63,7 +63,8 @@ export default function CompetitionEditPage() {
 	}, [competition]);
 
 	const isDirty =
-		initialData !== null && JSON.stringify(formData) !== JSON.stringify(initialData);
+		initialData !== null &&
+		JSON.stringify(formData) !== JSON.stringify(initialData);
 
 	// Warn before leaving the page if there are unsaved changes
 	useEffect(() => {
@@ -124,8 +125,12 @@ export default function CompetitionEditPage() {
 					</p>
 				</div>
 				{isDirty && (
-					<Badge variant="outline" className="w-fit bg-orange-50 text-orange-700 border-orange-200 animate-pulse">
-						<AlertCircle className="mr-1 h-3 w-3" /> Modifications non enregistrées
+					<Badge
+						variant="outline"
+						className="w-fit bg-orange-50 text-orange-700 border-orange-200 animate-pulse"
+					>
+						<AlertCircle className="mr-1 h-3 w-3" /> Modifications non
+						enregistrées
 					</Badge>
 				)}
 			</div>
@@ -252,7 +257,10 @@ export default function CompetitionEditPage() {
 											max="23"
 											value={Math.floor(formData.earlyAccessMinutes / 60)}
 											onChange={(e) => {
-												const h = Math.max(0, Number.parseInt(e.target.value) || 0);
+												const h = Math.max(
+													0,
+													Number.parseInt(e.target.value) || 0,
+												);
 												const m = formData.earlyAccessMinutes % 60;
 												setFormData({
 													...formData,

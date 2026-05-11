@@ -189,4 +189,44 @@ describe("results", () => {
 		// Should still be only 2 gymnasts even if gymnast1 is in two groups
 		expect(results.length).toBe(2);
 	});
+
+	it("should return isProvisional: true if results are not checked, and isUnpublished if checked but not final", async () => {
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.generateResults, { competitionId });
+
+		const exportData = await t.query(api.results.allResultsForExport, {
+			competitionId,
+		});
+		expect(exportData.isProvisional).toBe(true);
+		expect(exportData.isUnpublished).toBe(false);
+
+		// Validate but not final
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.validateCategoryResults, {
+				competitionId,
+				categoryId,
+			});
+
+		const exportData2 = await t.query(api.results.allResultsForExport, {
+			competitionId,
+		});
+		expect(exportData2.isProvisional).toBe(false);
+		expect(exportData2.isUnpublished).toBe(true);
+
+		// Make final
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.publishCategoryResults, {
+				competitionId,
+				categoryId,
+			});
+
+		const exportData3 = await t.query(api.results.allResultsForExport, {
+			competitionId,
+		});
+		expect(exportData3.isProvisional).toBe(false);
+		expect(exportData3.isUnpublished).toBe(false);
+	});
 });

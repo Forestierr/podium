@@ -49,29 +49,38 @@ describe("Judge Page Conditions (Waiting and Finished)", () => {
 
 		// 1. Before startTime -> Should be waiting
 		vi.setSystemTime(NOW);
-		const assignmentsWaiting = await t.query(api.judge.getAssignedPanelsForJudge, {
-			judgeId,
-			competitionId,
-		});
+		const assignmentsWaiting = await t.query(
+			api.judge.getAssignedPanelsForJudge,
+			{
+				judgeId,
+				competitionId,
+			},
+		);
 
-		expect(assignmentsWaiting[0]!.isActive).toBe(false);
-		expect(assignmentsWaiting[0]!.turnus.startTime).toBeGreaterThan(NOW);
+		expect(assignmentsWaiting[0]?.isActive).toBe(false);
+		expect(assignmentsWaiting[0]?.turnus.startTime).toBeGreaterThan(NOW);
 
 		// 2. During time range -> Should be active
 		vi.setSystemTime(START_FUTURE + 100);
-		const assignmentsActive = await t.query(api.judge.getAssignedPanelsForJudge, {
-			judgeId,
-			competitionId,
-		});
-		expect(assignmentsActive[0]!.isActive).toBe(true);
+		const assignmentsActive = await t.query(
+			api.judge.getAssignedPanelsForJudge,
+			{
+				judgeId,
+				competitionId,
+			},
+		);
+		expect(assignmentsActive[0]?.isActive).toBe(true);
 
 		// 3. After endTime -> Should not be active (Session terminée)
 		vi.setSystemTime(END_FUTURE + 100);
-		const assignmentsEnded = await t.query(api.judge.getAssignedPanelsForJudge, {
-			judgeId,
-			competitionId,
-		});
-		expect(assignmentsEnded[0]!.isActive).toBe(false);
+		const assignmentsEnded = await t.query(
+			api.judge.getAssignedPanelsForJudge,
+			{
+				judgeId,
+				competitionId,
+			},
+		);
+		expect(assignmentsEnded[0]?.isActive).toBe(false);
 	});
 
 	it("should correctly identify 'Finished' state based on gymnast scores", async () => {
@@ -228,8 +237,8 @@ describe("Judge Page Conditions (Waiting and Finished)", () => {
 
 		// A girl at BP should not be expected to perform
 		const status = await t.query(api.turnus.getTurnusStatus, { turnusId });
-		expect(status?.status[0]!.total).toBe(0); // No gymnasts expected
-		expect(status?.status[0]!.missing).toBe(0); // So no scores missing
+		expect(status?.status[0]?.total).toBe(0); // No gymnasts expected
+		expect(status?.status[0]?.missing).toBe(0); // So no scores missing
 	});
 
 	it("should handle boundary times correctly (inclusive start, exclusive end)", async () => {
@@ -269,7 +278,7 @@ describe("Judge Page Conditions (Waiting and Finished)", () => {
 			judgeId,
 			competitionId: compId,
 		});
-		expect(atStart[0]!.isActive).toBe(true);
+		expect(atStart[0]?.isActive).toBe(true);
 
 		// Exactly at end -> Active (Based on current implementation: currentTime <= turnus.endTime)
 		vi.setSystemTime(END);
@@ -277,7 +286,7 @@ describe("Judge Page Conditions (Waiting and Finished)", () => {
 			judgeId,
 			competitionId: compId,
 		});
-		expect(atEnd[0]!.isActive).toBe(true);
+		expect(atEnd[0]?.isActive).toBe(true);
 
 		// One millisecond after end -> Inactive
 		vi.setSystemTime(END + 1);
@@ -285,7 +294,7 @@ describe("Judge Page Conditions (Waiting and Finished)", () => {
 			judgeId,
 			competitionId: compId,
 		});
-		expect(afterEnd[0]!.isActive).toBe(false);
+		expect(afterEnd[0]?.isActive).toBe(false);
 	});
 
 	it("should respect earlyAccessMinutes and closeOnTimeEnd settings", async () => {
@@ -329,7 +338,7 @@ describe("Judge Page Conditions (Waiting and Finished)", () => {
 			competitionId: compId,
 			currentTime: earlyTime,
 		});
-		expect(earlyAccess[0]!.isActive).toBe(true);
+		expect(earlyAccess[0]?.isActive).toBe(true);
 
 		// 2. No Auto-Close: Should still be active long after END (2,000,000)
 		const lateTime = END + 1000000;
@@ -338,7 +347,7 @@ describe("Judge Page Conditions (Waiting and Finished)", () => {
 			competitionId: compId,
 			currentTime: lateTime,
 		});
-		expect(noClose[0]!.isActive).toBe(true);
+		expect(noClose[0]?.isActive).toBe(true);
 	});
 });
 

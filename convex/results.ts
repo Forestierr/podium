@@ -708,6 +708,8 @@ export const allResultsForExport = query({
 		{ competitionId },
 	): Promise<{
 		competition: Doc<"competition">;
+		isProvisional: boolean;
+		isUnpublished: boolean;
 		data: Array<{
 			category: Doc<"category">;
 			athletes: Array<{
@@ -736,19 +738,64 @@ export const allResultsForExport = query({
 		const categories = await ctx.db.query("category").collect();
 		const categoryMap = new Map(categories.map((c) => [c._id, c]));
 
-		// 4. Get all results entries to see which categories are ready
+		// 4. Get all results entries for this competition
 		const resultsEntries = await ctx.db
 			.query("result")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
+
+		// Determine all categories involved in this competition by looking at the turnuses/groups
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		const involvedCategoryIds = new Set<string>();
+		for (const turnus of turnuses) {
+			const groups = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+				.collect();
+
+			for (const group of groups) {
+				for (const gymnastId of group.gymnastsId) {
+					const gymnast = await ctx.db.get(gymnastId);
+					if (gymnast) {
+						involvedCategoryIds.add(String(gymnast.categoryId));
+					}
+				}
+			}
+		}
+
+		// Create a map for quick lookup, stringifying the ID for safety
+		const resultByCat = new Map(
+			resultsEntries.map((re) => [String(re.categoryId), re]),
+		);
+
+		// A competition is provisional if any involved category is NOT checked
+		const isProvisional =
+			involvedCategoryIds.size === 0 ||
+			Array.from(involvedCategoryIds).some((catId) => {
+				const re = resultByCat.get(catId);
+				return !re || !re.checked;
+			});
+
+		// A competition is unpublished if it's not provisional but at least one involved category is NOT final
+		const isUnpublished =
+			!isProvisional &&
+			Array.from(involvedCategoryIds).some((catId) => {
+				const re = resultByCat.get(catId);
+				return !re || !re.final;
+			});
 
 		// 5. For each category that has a result entry, get the full data
 		const exportData = [];
 		const processedCategoryIds = new Set<string>();
 
 		for (const entry of resultsEntries) {
-			if (processedCategoryIds.has(entry.categoryId)) continue;
-			processedCategoryIds.add(entry.categoryId);
+			const entryCatId = String(entry.categoryId);
+			if (processedCategoryIds.has(entryCatId)) continue;
+			processedCategoryIds.add(entryCatId);
 
 			const category = categoryMap.get(entry.categoryId);
 			if (!category) continue;
@@ -767,6 +814,8 @@ export const allResultsForExport = query({
 
 		return {
 			competition,
+			isProvisional,
+			isUnpublished,
 			data: exportData,
 		};
 	},

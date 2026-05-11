@@ -65,7 +65,7 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 
 		setIsLoading(true);
 		try {
-			const { competition, data } = exportData;
+			const { competition, data, isProvisional, isUnpublished } = exportData;
 			const doc = new jsPDF();
 			const pageWidth = doc.internal.pageSize.getWidth();
 			const pageHeight = doc.internal.pageSize.getHeight();
@@ -73,6 +73,46 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 			// Pre-load logos with specific target bounds
 			const titleLogo = await svgToPng("/icon-text.svg", 100, 30);
 			const headerLogo = await svgToPng("/icon.svg", 10, 10);
+			const watermarkLogo = await svgToPng("/icon-text.svg", 70, 30);
+
+			// Helper for watermark
+			const addWatermark = (pdf: jsPDF) => {
+				pdf.saveGraphicsState();
+				// @ts-ignore - GState is available in jsPDF but sometimes missing from types
+				pdf.setGState(new pdf.GState({ opacity: 0.08 }));
+				pdf.setFontSize(40);
+				pdf.setTextColor(100, 116, 139); // muted-foreground-ish
+
+				const watermarkText = isProvisional ? "PROVISOIRE" : "NON PUBLIÉ";
+
+				// Create a repeating pattern
+				let i = 0;
+				for (let y = 20; y < pageHeight + 50; y += 80) {
+					for (let x = 0; x < pageWidth + 50; x += 100) {
+						if (i % 2 === 0) {
+							pdf.text(watermarkText, x, y, {
+								align: "center",
+								angle: 45,
+							});
+						} else if (watermarkLogo) {
+							// Draw logo rotated
+							pdf.addImage(
+								watermarkLogo.data,
+								"PNG",
+								x - watermarkLogo.width / 2,
+								y - watermarkLogo.height / 2,
+								watermarkLogo.width,
+								watermarkLogo.height,
+								undefined,
+								undefined,
+								45,
+							);
+						}
+						i++;
+					}
+				}
+				pdf.restoreGraphicsState();
+			};
 
 			// Pre-load apparatus icons (small but high quality)
 			const apparatusIcons: Record<
@@ -107,9 +147,19 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 			doc.setLineWidth(0.5);
 			doc.line(pageWidth / 2 - 30, 90, pageWidth / 2 + 30, 90);
 
+			// Subtitle for Provisoire / Non publié
+			if (isProvisional || isUnpublished) {
+				doc.setFontSize(14);
+				doc.setTextColor(220, 38, 38); // red-600
+				const statusText = isProvisional
+					? "Résultats Provisoires et Non publiés"
+					: "Résultats Non publiés";
+				doc.text(statusText, pageWidth / 2, 97, { align: "center" });
+			}
+
 			doc.setFontSize(22);
 			doc.setTextColor(30, 41, 59); // text-foreground
-			doc.text(competition.name, pageWidth / 2, 105, { align: "center" });
+			doc.text(competition.name, pageWidth / 2, 110, { align: "center" });
 
 			doc.setFontSize(14);
 			doc.setTextColor(100, 116, 139); // muted-foreground
@@ -121,7 +171,7 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 					year: "numeric",
 				},
 			);
-			doc.text(`${competition.location} - ${dateStr}`, pageWidth / 2, 115, {
+			doc.text(`${competition.location} - ${dateStr}`, pageWidth / 2, 120, {
 				align: "center",
 			});
 
@@ -136,9 +186,12 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 				align: "center",
 			});
 
+			if (isProvisional || isUnpublished) addWatermark(doc);
+
 			// --- CATEGORY PAGES ---
 			for (const categoryData of data) {
 				doc.addPage();
+				const isGirl = categoryData.category.gender === "F";
 
 				// Header on every results page
 				doc.setFontSize(10);
@@ -163,21 +216,25 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 				doc.text(`Catégorie : ${categoryData.category.name}`, 14, 25);
 
 				// Prepare Table Data
-				const head = [
-					[
-						"Dist.",
-						"Rang",
-						"Nom Prénom",
-						"Société",
-						"Année",
-						"RE",
-						"SOL",
-						"AB",
-						"ST",
-						"BP",
-						"Total",
-					],
+				const baseHead = [
+					"Dist.",
+					"Rang",
+					"Nom Prénom",
+					"Société",
+					"Année",
+					"RE",
+					"SOL",
+					"AB",
+					"ST",
+					"BP",
+					"Total",
 				];
+
+				// Hide BP for girls
+				const columnsToKeep = isGirl
+					? [0, 1, 2, 3, 4, 5, 6, 7, 8, 10]
+					: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+				const head = [columnsToKeep.map((i) => baseHead[i] ?? "")];
 
 				const body = categoryData.athletes.map((athlete) => {
 					const totalAthletes = categoryData.athletes.length;
@@ -197,7 +254,7 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 						return s ? s.average.toFixed(2) : "-";
 					};
 
-					return [
+					const fullRow = [
 						dist,
 						athlete.rank,
 						`${athlete.lastName} ${athlete.firstName}`,
@@ -210,6 +267,8 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 						getScore("BP"),
 						athlete.total.toFixed(2),
 					];
+
+					return columnsToKeep.map((i) => fullRow[i] ?? "");
 				});
 
 				autoTable(doc, {
@@ -226,30 +285,31 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 					},
 					didDrawCell: (data) => {
 						// Custom drawing for apparatus icons in headers
-						if (
-							data.section === "head" &&
-							data.column.index >= 5 &&
-							data.column.index <= 9
-						) {
-							const apps = ["RE", "SOL", "AB", "ST", "BP"];
-							const app = apps[data.column.index - 5];
-							const icon = apparatusIcons[app as string];
+						if (data.section === "head") {
+							// Find which apparatus this column corresponds to
+							const headerText = data.cell.text[0];
+							const apparatusNames = ["RE", "SOL", "AB", "ST", "BP"];
 
-							if (icon) {
-								// Clear the text
-								doc.setFillColor(37, 99, 235);
-								doc.rect(
-									data.cell.x + 2,
-									data.cell.y + 2,
-									data.cell.width - 4,
-									data.cell.height - 4,
-									"F",
-								);
+							if (headerText && apparatusNames.includes(headerText)) {
+								const icon = apparatusIcons[headerText];
 
-								// Draw the icon centered
-								const x = data.cell.x + data.cell.width / 2 - icon.width / 2;
-								const y = data.cell.y + data.cell.height / 2 - icon.height / 2;
-								doc.addImage(icon.data, "PNG", x, y, icon.width, icon.height);
+								if (icon) {
+									// Clear the text
+									doc.setFillColor(37, 99, 235);
+									doc.rect(
+										data.cell.x + 2,
+										data.cell.y + 2,
+										data.cell.width - 4,
+										data.cell.height - 4,
+										"F",
+									);
+
+									// Draw the icon centered
+									const x = data.cell.x + data.cell.width / 2 - icon.width / 2;
+									const y =
+										data.cell.y + data.cell.height / 2 - icon.height / 2;
+									doc.addImage(icon.data, "PNG", x, y, icon.width, icon.height);
+								}
 							}
 						}
 					},
@@ -259,22 +319,45 @@ export function ExportPDFButton({ competitionId }: ExportPDFButtonProps) {
 						2: { cellWidth: "auto" },
 						3: { cellWidth: "auto" },
 						4: { halign: "center", cellWidth: 15 },
-						5: { halign: "right", cellWidth: 15 },
-						6: { halign: "right", cellWidth: 15 },
-						7: { halign: "right", cellWidth: 15 },
-						8: { halign: "right", cellWidth: 15 },
-						9: { halign: "right", cellWidth: 15 },
-						10: { fontStyle: "bold", halign: "right", cellWidth: 15 },
+						// Adaptive styles for the remaining columns
 					},
 					styles: {
 						fontSize: 9,
 						cellPadding: 2,
 					},
+					// Apply right alignment for all numeric columns (the last 5 or 6 depending on isGirl)
+					didParseCell: (data) => {
+						if (data.section === "body" && data.column.index >= 5) {
+							data.cell.styles.halign = "right";
+							if (data.column.index === columnsToKeep.length - 1) {
+								data.cell.styles.fontStyle = "bold";
+							}
+						}
+					},
+				});
+
+				if (isProvisional || isUnpublished) addWatermark(doc);
+			}
+
+			// --- PAGINATION ---
+			const pageCount = doc.internal.pages.length - 1;
+			for (let i = 1; i <= pageCount; i++) {
+				doc.setPage(i);
+				doc.setFontSize(10);
+				doc.setTextColor(148, 163, 184);
+				doc.text(`Page ${i} sur ${pageCount}`, pageWidth / 2, pageHeight - 10, {
+					align: "center",
 				});
 			}
 
 			// Save the PDF
-			doc.save(`resultats_${competition.name.replace(/\s+/g, "_")}.pdf`);
+			let fileNamePrefix = "";
+			if (isProvisional) fileNamePrefix = "PROVISOIRE_";
+			else if (isUnpublished) fileNamePrefix = "NON_PUBLIE_";
+
+			doc.save(
+				`${fileNamePrefix}resultats_${competition.name.replace(/\s+/g, "_")}.pdf`,
+			);
 			toast.success("PDF téléchargé avec succès.");
 		} catch (error) {
 			console.error("PDF generation error:", error);

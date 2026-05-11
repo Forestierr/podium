@@ -414,7 +414,7 @@ export default function ScoringPageClient({
 	const isFinished = showFinishedPage && !competition?.bypassTimeCheck;
 
 	// Show waiting/finished page if no active panel or if turnus is not active yet or if finished
-	// The "isFinished" condition is to cover the case where the judge has finished scoring but the time is not yet up, 
+	// The "isFinished" condition is to cover the case where the judge has finished scoring but the time is not yet up,
 	// so we show a finished page based on the scoring completion rather than time.
 
 	if (!judgePanel || !turnus || isWaiting || isFinished || isTimeFinished) {
@@ -537,7 +537,9 @@ export default function ScoringPageClient({
 											setSelectedAssignmentIndex(idx);
 											setActiveGymnast(null);
 										}}
-										disabled={!assignment.isActive && selectedAssignmentIndex !== idx}
+										disabled={
+											!assignment.isActive && selectedAssignmentIndex !== idx
+										}
 										className="rounded-full"
 									>
 										{assignment.panel?.apparatus} - Tournus {idx + 1}
