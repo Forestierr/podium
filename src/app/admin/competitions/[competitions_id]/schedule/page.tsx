@@ -972,7 +972,7 @@ export default function Page({
 				<h2 className="text-2xl font-semibold mb-4">Horaire Actuel</h2>
 				{turnusList && turnusList.length > 0 ? (
 					<div className="space-y-6">
-						{turnusList.map((turnus: any) => (
+						{turnusList.map((turnus) => (
 							<TurnusCard
 								key={turnus._id}
 								turnus={turnus}

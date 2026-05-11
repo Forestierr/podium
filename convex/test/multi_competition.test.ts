@@ -10,12 +10,12 @@ describe("bug reproduction: mixed scores between competitions", () => {
 		const t = convexTest(schema);
 		const adminId = await setupTestUser(t, "admin");
 
-		let competition1Id: Id<"competition">;
-		let competition2Id: Id<"competition">;
-		let gymnastId: Id<"gymnast">;
-		let judgePanel1Id: Id<"judgePanel">;
-		let judgePanel2Id: Id<"judgePanel">;
-		let categoryId: Id<"category">;
+		let competition1Id = "" as Id<"competition">;
+		let competition2Id = "" as Id<"competition">;
+		let gymnastId = "" as Id<"gymnast">;
+		let judgePanel1Id = "" as Id<"judgePanel">;
+		let judgePanel2Id = "" as Id<"judgePanel">;
+		let categoryId = "" as Id<"category">;
 
 		await t.run(async (ctx) => {
 			categoryId = await ctx.db.insert("category", {
@@ -99,16 +99,16 @@ describe("bug reproduction: mixed scores between competitions", () => {
 		await t
 			.withIdentity({ subject: adminId })
 			.mutation(api.scores.upsertGymnastScore, {
-				gymnastId: gymnastId!,
-				judgesPanelId: judgePanel1Id!,
+				gymnastId: gymnastId,
+				judgesPanelId: judgePanel1Id,
 				score1: 9.5,
 				score2: 0,
 			});
 
 		// 2. Check results for Competition 1
 		const results1 = await t.query(api.results.categoryResults, {
-			competitionId: competition1Id!,
-			categoryId: categoryId!,
+			competitionId: competition1Id,
+			categoryId: categoryId,
 		});
 		expect(results1[0]).toBeDefined();
 		expect(results1[0]?.total).toBe(9.5);
@@ -116,8 +116,8 @@ describe("bug reproduction: mixed scores between competitions", () => {
 
 		// 3. Check results for Competition 2 - SHOULD BE EMPTY OR 0
 		const results2 = await t.query(api.results.categoryResults, {
-			competitionId: competition2Id!,
-			categoryId: categoryId!,
+			competitionId: competition2Id,
+			categoryId: categoryId,
 		});
 
 		// If the bug exists, results2[0].total will be 9.5 because it picks up the score from Competition 1

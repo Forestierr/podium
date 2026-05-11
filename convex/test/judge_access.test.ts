@@ -11,11 +11,11 @@ describe("judge access bug", () => {
 		const adminId = await setupTestUser(t, "admin");
 		const judgeId = await setupTestUser(t, "judge");
 
-		let competitionId: Id<"competition">;
-		let panel1Id: Id<"judgePanel">;
-		let panel2Id: Id<"judgePanel">;
-		let turnus1Id: Id<"turnus">;
-		let turnus2Id: Id<"turnus">;
+		let competitionId = "" as Id<"competition">;
+		let panel1Id = "" as Id<"judgePanel">;
+		let panel2Id = "" as Id<"judgePanel">;
+		let turnus1Id = "" as Id<"turnus">;
+		let turnus2Id = "" as Id<"turnus">;
 
 		const T1_START = 1000000;
 		const T1_END = 2000000;
@@ -67,8 +67,8 @@ describe("judge access bug", () => {
 		// Mock time to Turnus 1
 		vi.setSystemTime(T1_START + 500);
 		const assignments1 = await t.query(api.judge.getAssignedPanelsForJudge, {
-			judgeId: judgeId!,
-			competitionId: competitionId!,
+			judgeId: judgeId,
+			competitionId: competitionId,
 		});
 		expect(assignments1.length).toBe(2);
 		expect(assignments1.find((a) => a.turnus._id === turnus1Id)?.isActive).toBe(
@@ -81,8 +81,8 @@ describe("judge access bug", () => {
 		// Mock time to Turnus 2
 		vi.setSystemTime(T2_START + 500);
 		const assignments2 = await t.query(api.judge.getAssignedPanelsForJudge, {
-			judgeId: judgeId!,
-			competitionId: competitionId!,
+			judgeId: judgeId,
+			competitionId: competitionId,
 		});
 		expect(assignments2.find((a) => a.turnus._id === turnus1Id)?.isActive).toBe(
 			false,
@@ -93,14 +93,14 @@ describe("judge access bug", () => {
 
 		// Test with bypassTimeCheck = true
 		await t.run(async (ctx) => {
-			await ctx.db.patch(competitionId!, { bypassTimeCheck: true });
+			await ctx.db.patch(competitionId, { bypassTimeCheck: true });
 		});
 
 		const assignmentsBypass = await t.query(
 			api.judge.getAssignedPanelsForJudge,
 			{
-				judgeId: judgeId!,
-				competitionId: competitionId!,
+				judgeId: judgeId,
+				competitionId: competitionId,
 			},
 		);
 
