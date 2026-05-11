@@ -76,8 +76,13 @@ function convertTimeStringToNumber(date: Date, timeString: string) {
 	if (hours === undefined || minutes === undefined) {
 		throw new Error("Bad Time convertion");
 	}
-	const combinedDate = new Date(date);
-	combinedDate.setHours(hours, minutes, 0, 0);
+
+	const year = date.getFullYear();
+	const month = date.getMonth();
+	const day = date.getDate();
+
+	// Create a date in local time with the correct parts
+	const combinedDate = new Date(year, month, day, hours, minutes, 0, 0);
 	return combinedDate.getTime();
 }
 
@@ -967,7 +972,7 @@ export default function Page({
 				<h2 className="text-2xl font-semibold mb-4">Horaire Actuel</h2>
 				{turnusList && turnusList.length > 0 ? (
 					<div className="space-y-6">
-						{turnusList.map((turnus: any) => (
+						{turnusList.map((turnus) => (
 							<TurnusCard
 								key={turnus._id}
 								turnus={turnus}

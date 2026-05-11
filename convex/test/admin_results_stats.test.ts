@@ -10,12 +10,12 @@ describe("admin results stats bug", () => {
 		const t = convexTest(schema);
 		const adminId = await setupTestUser(t, "admin");
 
-		let competitionId: Id<"competition">;
-		let catGirlId: Id<"category">;
-		let catBoyId: Id<"category">;
-		let gymnastGirlId: Id<"gymnast">;
-		let panelGirlId: Id<"judgePanel">;
-		let panelBoyId: Id<"judgePanel">;
+		let competitionId = "" as Id<"competition">;
+		let catGirlId = "" as Id<"category">;
+		let catBoyId = "" as Id<"category">;
+		let gymnastGirlId = "" as Id<"gymnast">;
+		let panelGirlId = "" as Id<"judgePanel">;
+		let panelBoyId = "" as Id<"judgePanel">;
 
 		await t.run(async (ctx) => {
 			catGirlId = await ctx.db.insert("category", {
@@ -92,8 +92,8 @@ describe("admin results stats bug", () => {
 		await t
 			.withIdentity({ subject: adminId })
 			.mutation(api.scores.upsertGymnastScore, {
-				gymnastId: gymnastGirlId!,
-				judgesPanelId: panelGirlId!,
+				gymnastId: gymnastGirlId,
+				judgesPanelId: panelGirlId,
 				score1: 9.5,
 				score2: 0,
 			});
@@ -101,7 +101,7 @@ describe("admin results stats bug", () => {
 		// 2. Check stats. Alice has 1/1 required scores (AB), but the turnus has 2 panels (AB, BP).
 		// If the bug exists, fullyScoredGymnasts will be 0 because it expects 2 scores.
 		const results = await t.query(api.results.listResults, {
-			competitionId: competitionId!,
+			competitionId: competitionId,
 		});
 		const girlResult = results.find((r) => r.categoryId === catGirlId);
 

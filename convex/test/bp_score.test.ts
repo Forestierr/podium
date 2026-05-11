@@ -10,10 +10,10 @@ describe("bug reproduction: missing BP scores for boys", () => {
 		const t = convexTest(schema);
 		const adminId = await setupTestUser(t, "admin");
 
-		let competitionId: Id<"competition">;
-		let gymnastId: Id<"gymnast">;
-		let judgePanelBPId: Id<"judgePanel">;
-		let categoryId: Id<"category">;
+		let competitionId = "" as Id<"competition">;
+		let gymnastId = "" as Id<"gymnast">;
+		let judgePanelBPId = "" as Id<"judgePanel">;
+		let categoryId = "" as Id<"category">;
 
 		await t.run(async (ctx) => {
 			categoryId = await ctx.db.insert("category", {
@@ -77,15 +77,15 @@ describe("bug reproduction: missing BP scores for boys", () => {
 		await t
 			.withIdentity({ subject: adminId })
 			.mutation(api.scores.upsertGymnastScore, {
-				gymnastId: gymnastId!,
-				judgesPanelId: judgePanelBPId!,
+				gymnastId: gymnastId,
+				judgesPanelId: judgePanelBPId,
 				score1: 9.5,
 				score2: 0,
 			});
 
 		// Check results
 		const allResults = await t.query(api.results.allResults, {
-			competitionId: competitionId!,
+			competitionId: competitionId,
 		});
 
 		const boyResults = allResults.find((r) => r.category?._id === categoryId);
