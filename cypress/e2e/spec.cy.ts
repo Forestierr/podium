@@ -9,12 +9,13 @@ describe("Admin Dashboard", () => {
   context("when not logged in", () => {
     beforeEach(() => {
       cy.visit("/");
-      cy.contains("#login-button", "Connexion")
+      // The login button is now in the footer, so we might need to scroll or just check its existence
+      cy.get("#login-button").should("contain", "Connexion");
     });
 
-    it("should display an auth wall", () => {
-      // Test cases
+    it("should redirect to home when accessing admin page unauthenticated", () => {
       cy.visit("/admin/competitions");
+      cy.url().should("eq", Cypress.config().baseUrl + "/");
     });
   });
 
@@ -26,22 +27,20 @@ describe("Admin Dashboard", () => {
         name: adminUser.name,
         email: adminUser.email,
         role: "admin",
-        active: false,
-        expiresAt: 0
       };
-      // cy.visit('/api/auth/signin')
+      
       cy.login(jwtPayload);
-      cy.request("/api/auth/session").then((r) => {
-        cy.log(JSON.stringify(r.body));
-      });
-      cy.visit('/api/auth/signin');
       cy.visit("/");
     });
 
-    it("should be authenticated", () => {
-      // Test cases
+    it("should show the admin link in the footer when authenticated", () => {
+      cy.get("footer").contains("Espace Admin").should("be.visible");
     });
 
-
-  })
-})
+    it("should allow access to admin competitions page", () => {
+      cy.visit("/admin/competitions");
+      cy.url().should("include", "/admin/competitions");
+      cy.contains("Compétitions").should("be.visible");
+    });
+  });
+});

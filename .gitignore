@@ -8,11 +8,6 @@
 # testing
 /coverage
 
-# database
-/prisma/db.sqlite
-/prisma/db.sqlite-journal
-db.sqlite
-
 # next.js
 /.next/
 /out/
@@ -45,3 +40,6 @@ yarn-error.log*
 
 # idea files
 .idea
+
+# Cypress secrets
+cypress.env.json

@@ -86,6 +86,7 @@ export function Footer({
 							<Dialog open={showLogin} onOpenChange={setShowLogin}>
 								<DialogTrigger asChild>
 									<button
+										id="login-button"
 										type="button"
 										className="hover:text-white grid-spa col-span-2 justify-self-center transition-colors underline underline-offset-4 decoration-gray-700 text-left md:mr-auto"
 									>

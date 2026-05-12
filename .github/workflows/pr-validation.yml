@@ -47,3 +47,5 @@ jobs:
           CONVEX_AUTH_ADAPTER_SECRET: ${{ secrets.CONVEX_AUTH_ADAPTER_SECRET }}
           CONVEX_AUTH_PRIVATE_KEY: ${{ secrets.CONVEX_AUTH_PRIVATE_KEY }}
           NEXT_PUBLIC_CONVEX_URL: ${{ secrets.NEXT_PUBLIC_CONVEX_URL }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          CYPRESS_AUTH_SECRET: ${{ secrets.AUTH_SECRET }}

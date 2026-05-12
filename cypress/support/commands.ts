@@ -3,24 +3,25 @@
 import hkdf from "@panva/hkdf";
 import { type JWTPayload, EncryptJWT } from "jose";
 
-// Function logic derived from https://github.com/nextauthjs/next-auth/blob/5c1826a8d1f8d8c2d26959d12375704b0a693bfc/packages/next-auth/src/jwt/index.ts#L113-L121
-async function getDerivedEncryptionKey(secret: string) {
+// Function logic derived from https://github.com/nextauthjs/next-auth/blob/main/packages/core/src/jwt.ts
+async function getDerivedEncryptionKey(secret: string, salt: string) {
     return await hkdf(
         "sha256",
         secret,
-        "",
-        "NextAuth.js Generated Encryption Key",
+        salt,
+        `Auth.js Generated Encryption Key (${salt})`,
         32
     );
 }
 
-// Function logic derived from https://github.com/nextauthjs/next-auth/blob/5c1826a8d1f8d8c2d26959d12375704b0a693bfc/packages/next-auth/src/jwt/index.ts#L16-L25
+// Function logic derived from https://github.com/nextauthjs/next-auth/blob/main/packages/core/src/jwt.ts
 export async function encode(
     token: JWTPayload,
-    secret: string
+    secret: string,
+    salt: string
 ): Promise<string> {
     const maxAge = 30 * 24 * 60 * 60; // 30 days
-    const encryptionSecret = await getDerivedEncryptionKey(secret);
+    const encryptionSecret = await getDerivedEncryptionKey(secret, salt);
     return await new EncryptJWT(token)
         .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
         .setIssuedAt()
@@ -30,14 +31,14 @@ export async function encode(
 }
 
 Cypress.Commands.add("login", (userObj: JWTPayload) => {
+    const cookieName = "authjs.session-token";
     // Generate and set a valid cookie from the fixture that next-auth can decrypt
     cy.wrap(null)
         .then(() => {
-            return encode(userObj, Cypress.env("AUTH_SECRET"));
+            return encode(userObj, Cypress.env("AUTH_SECRET"), cookieName);
         })
         .then((encryptedToken) =>
-            // cy.setCookie("authjs.session-token", encryptedToken)
-            cy.setCookie("authjs.session-token", encryptedToken, {
+            cy.setCookie(cookieName, encryptedToken, {
                 domain: "localhost",
                 path: "/",
                 secure: false,
