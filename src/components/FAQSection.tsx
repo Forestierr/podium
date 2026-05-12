@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 
 const faqs = [
@@ -44,17 +45,20 @@ export function FAQSection() {
 	};
 
 	return (
-		<section id="faq" className="py-20 bg-gradient-to-b from-white to-gray-50">
+		<section
+			id="faq"
+			className="py-20 bg-gradient-to-b from-white to-gray-50 dark:from-slate-950 dark:to-slate-900"
+		>
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 				{/* Header */}
 				<div className="text-center mb-16">
-					<span className="inline-block text-sm font-semibold tracking-wide text-blue-600 uppercase mb-3">
+					<span className="inline-block text-sm font-semibold tracking-wide text-blue-600 dark:text-blue-400 uppercase mb-3">
 						Questions fréquentes
 					</span>
-					<h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+					<h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
 						Vous avez des questions ?
 					</h2>
-					<p className="text-lg text-gray-600 max-w-2xl mx-auto">
+					<p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
 						Trouvez les réponses aux questions les plus fréquemment posées sur
 						Podium. Si vous ne trouvez pas votre réponse, n'hésitez pas à nous
 						contacter.
@@ -70,7 +74,7 @@ export function FAQSection() {
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
 							transition={{ duration: 0.5, delay: index * 0.1 }}
-							className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+							className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow"
 						>
 							<button
 								type="button"
@@ -78,14 +82,14 @@ export function FAQSection() {
 								className="w-full text-left p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-2xl"
 							>
 								<div className="flex justify-between items-center">
-									<h3 className="text-lg font-semibold text-gray-900 pr-8">
+									<h3 className="text-lg font-semibold text-gray-900 dark:text-white pr-8">
 										{faq.question}
 									</h3>
 									<div className="flex-shrink-0">
 										{openIndex === index ? (
-											<ChevronUp className="w-5 h-5 text-blue-600" />
+											<ChevronUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
 										) : (
-											<ChevronDown className="w-5 h-5 text-gray-400" />
+											<ChevronDown className="w-5 h-5 text-gray-400 dark:text-gray-500" />
 										)}
 									</div>
 								</div>
@@ -100,7 +104,7 @@ export function FAQSection() {
 										transition={{ duration: 0.3 }}
 										className="overflow-hidden"
 									>
-										<div className="px-6 pb-6 text-gray-600 leading-relaxed">
+										<div className="px-6 pb-6 text-gray-600 dark:text-gray-300 leading-relaxed">
 											{faq.answer}
 										</div>
 									</motion.div>
@@ -112,17 +116,15 @@ export function FAQSection() {
 
 				{/* CTA */}
 				<div className="text-center mt-12">
-					<p className="text-gray-600 mb-4">Vous avez d'autres questions ?</p>
-					<button
-						type="button"
-						onClick={() => {
-							const contactSection = document.getElementById("contact");
-							contactSection?.scrollIntoView({ behavior: "smooth" });
-						}}
-						className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+					<p className="text-gray-600 dark:text-gray-400 mb-4">
+						Vous avez d'autres questions ?
+					</p>
+					<Link
+						href="/contact"
+						className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-md"
 					>
 						Contactez-nous
-					</button>
+					</Link>
 				</div>
 			</div>
 		</section>

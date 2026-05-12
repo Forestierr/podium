@@ -1,18 +1,19 @@
-"use client";
-
+import type { Metadata } from "next";
 import type React from "react";
+import AdminLayoutClient from "./AdminLayoutClient";
 
-interface AdminNoSidebarLayoutProps {
+export const metadata: Metadata = {
+	title: {
+		default: "Administration",
+		template: "%s | Administration | Podium",
+	},
+	description: "Interface d'administration de Podium",
+};
+
+interface AdminLayoutProps {
 	children: React.ReactNode;
 }
 
-export default function AdminNoSidebarLayout({
-	children,
-}: AdminNoSidebarLayoutProps) {
-	return (
-		<div className="flex flex-col min-h-screen bg-gray-50">
-			{/* Main content */}
-			<main className="flex-1 p-8 bg-gray-50">{children}</main>
-		</div>
-	);
+export default function AdminLayout({ children }: AdminLayoutProps) {
+	return <AdminLayoutClient>{children}</AdminLayoutClient>;
 }

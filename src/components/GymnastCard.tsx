@@ -1,29 +1,35 @@
 "use client";
 
-import { User } from "lucide-react";
+import { Link, User } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent } from "~/components/ui/card";
 
+import type { Id } from "convex/_generated/dataModel";
+
 interface GymnastCardProps {
-	name: string;
-	club: string;
 	category: string;
-	level: string;
-	age: number;
-	events: string[];
-	status: string;
-	onAssign?: () => void; // facultatif pour admin
+	club: string;
+	_id: Id<"gymnast">;
+	_creationTime: number;
+	clubId: Id<"club">;
+	lastName: string;
+	firstName: string;
+	birthYear: string;
+	gender: string;
+	categoryId: Id<"category">;
 }
 
 export default function GymnastCard({
-	name,
-	club,
 	category,
-	level,
-	age,
-	events,
-	status,
-	onAssign,
+	club,
+	_id,
+	_creationTime,
+	clubId,
+	lastName,
+	firstName,
+	birthYear,
+	gender,
+	categoryId,
 }: GymnastCardProps) {
 	return (
 		<Card className="hover:shadow-2xl transition-all rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-lg text-gray-900">
@@ -34,7 +40,7 @@ export default function GymnastCard({
 							<User className="w-6 h-6 text-purple-600" />
 						</div>
 						<div>
-							<h3 className="font-semibold text-gray-900">{name}</h3>
+							<h3 className="font-semibold text-gray-900">{`${firstName} ${lastName}`}</h3>
 							<p className="text-gray-900 text-sm">{club}</p>
 						</div>
 					</div>
@@ -42,50 +48,10 @@ export default function GymnastCard({
 					<div className="flex items-center space-x-6 text-gray-900">
 						<div className="text-center">
 							<p className="text-sm font-medium">{category}</p>
-							<p className="text-xs">Niveau {level}</p>
+							<p className="text-sm font-medium">{birthYear}</p>
 						</div>
-						<div className="text-center">
-							<p className="text-sm font-medium">{age} ans</p>
-							<p className="text-xs">{events.length} épreuves</p>
-						</div>
-						<Badge
-							variant={status === "Inscrite" ? "default" : "secondary"}
-							className={`px-3 py-1 rounded-full shadow-sm ${
-								status === "Inscrite"
-									? "bg-green-100 text-green-800"
-									: "bg-orange-100 text-orange-700"
-							}`}
-						>
-							{status}
-						</Badge>
 					</div>
 				</div>
-
-				<div className="mt-4 pt-4 border-t text-gray-900">
-					<p className="text-xs mb-2">Épreuves :</p>
-					<div className="flex flex-wrap gap-2">
-						{events.map((event, i) => (
-							<Badge
-								// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-								key={i}
-								variant="outline"
-								className="text-xs px-2 py-1 rounded-lg text-gray-900"
-							>
-								{event}
-							</Badge>
-						))}
-					</div>
-				</div>
-
-				{onAssign && (
-					<button
-						type="button"
-						onClick={onAssign}
-						className="mt-4 w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition"
-					>
-						Assigner
-					</button>
-				)}
 			</CardContent>
 		</Card>
 	);

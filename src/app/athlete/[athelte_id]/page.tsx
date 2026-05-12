@@ -1,53 +1,26 @@
-"use client";
+import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
+import { fetchQuery } from "convex/nextjs";
+import type { Metadata } from "next";
+import AthleteProfileClient from "./AthleteProfileClient";
 
-import { motion } from "framer-motion";
-import GymnastCard from "~/components/GymnastCard";
+type Props = {
+	params: Promise<{ athelte_id: string }>;
+};
 
-// mock gymnastes pour public
-const mockGymnasts = [
-	{
-		id: 1,
-		name: "Emma Dubois",
-		club: "Gym Lausanne",
-		category: "Senior Féminin",
-		level: "Élite",
-		age: 18,
-		events: ["Sol", "Saut", "Barres", "Poutre"],
-		status: "Inscrite",
-	},
-	{
-		id: 2,
-		name: "Lucas Martin",
-		club: "Club Genève",
-		category: "Junior Masculin",
-		level: "National",
-		age: 16,
-		events: ["Sol", "Anneaux", "Saut"],
-		status: "Inscrite",
-	},
-	{
-		id: 3,
-		name: "Léa Moreau",
-		club: "Gym Nyon",
-		category: "Cadette",
-		level: "Régional",
-		age: 14,
-		events: ["Sol", "Saut", "Poutre"],
-		status: "En attente",
-	},
-];
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+	const { athelte_id } = await params;
+	const gymnast = await fetchQuery(api.gymnast.getGymnastDetails, {
+		gymnastId: athelte_id as Id<"gymnast">,
+	});
 
-export default function PublicGymnastsPage() {
-	return (
-		<motion.div
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
-			transition={{ duration: 0.8 }}
-			className="px-6 py-10 grid gap-6"
-		>
-			{mockGymnasts.map((g) => (
-				<GymnastCard key={g.id} {...g} />
-			))}
-		</motion.div>
-	);
+	return {
+		title: `${gymnast?.firstName} ${gymnast?.lastName} | Athlète`,
+		description: `Profil et palmarès de ${gymnast?.firstName} ${gymnast?.lastName} sur Podium.`,
+	};
+}
+
+export default async function AthleteProfilePage({ params }: Props) {
+	const { athelte_id } = await params;
+	return <AthleteProfileClient athlete_id={athelte_id as Id<"gymnast">} />;
 }

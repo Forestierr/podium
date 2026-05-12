@@ -1,6 +1,5 @@
 import { SignJWT, importPKCS8 } from "jose";
 import type { NextAuthConfig } from "next-auth";
-import EmailProvider from "next-auth/providers/nodemailer";
 
 import { env } from "~/env";
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
@@ -19,46 +18,53 @@ const CONVEX_SITE_URL = env.NEXT_PUBLIC_CONVEX_URL?.replace(/.cloud$/, ".site");
  * @see https://next-auth.js.org/configuration/options
  */
 export const authConfig = {
-	providers: [
-		EmailProvider({
-			server: {
-				host: env.SMTP_HOST,
-				port: Number(env.SMTP_PORT),
-				auth: {
-					user: env.SMTP_USER,
-					pass: env.SMTP_PASSWORD,
-				},
-			},
-			from: env.EMAIL_FROM,
-		}),
-	],
 	adapter: ConvexAdapter,
-	session: {
-		strategy: "jwt",
-	},
+	providers: [],
+	session: { strategy: "jwt" },
 	callbacks: {
-		async signIn({ user }) {
-			// Only allow seeded admins to log in
+		async signIn({ user, account }) {
+			// Always allow admins from database
 			if (user.role === "admin") {
 				return true;
 			}
 
+			// For judge credentials login
+			if (account?.provider === "judge-code") {
+				if (user.role === "judge") {
+					const now = Date.now();
+					// Use a safe check for expiresAt
+					const expiresAt = user.expiresAt as number | undefined;
+					if (!expiresAt || expiresAt >= now) {
+						return true;
+					}
+				}
+				return false;
+			}
+
+			// For judge email login
 			if (user.role === "judge") {
 				const now = Date.now();
-
-				// Check if the judge account is active and not expired.
-				// We assume 'active' is set to true by the admin when inviting,
-				// and 'expiresAt' defines when their access is revoked.
-				if (
-					user.active && // Account must be active
-					(!user.expiresAt || user.expiresAt >= now) && // Account must not be expired
-					(!user.allowedSignInAfter || user.allowedSignInAfter <= now) // Current time must be on or after allowedSignInAfter
-				) {
-					return true; // Judge is allowed to sign in
+				const expiresAt = user.expiresAt as number | undefined;
+				if (!expiresAt || expiresAt >= now) {
+					return true;
 				}
-				// TODO Disable active, set time to undefined
+				return false;
 			}
-			return false;
+
+			// Fallback for email-admin or new users (handled by ConvexAdapter)
+			// If we want to be strict, only allow if they already have a role
+			return !!user.role;
+		},
+
+		async jwt({ token, user }) {
+			if (user) {
+				token.id = user.id;
+				token.role = user.role;
+				token.active = user.active;
+				token.expiresAt = user.expiresAt;
+				token.competitionId = user.competitionId;
+			}
+			return token;
 		},
 		async jwt({ token, user }) {
 			if (user) {
@@ -73,22 +79,25 @@ export const authConfig = {
 		// Attach a JWT
 		// for authenticating with Convex
 		async session({ session, token }) {
-			// session.user.role = user.role;
-			// session.user.active = user.active;
-			// session.user.expiresAt = user.expiresAt;
-			session.user = {
-				...session.user,
-				// _id: token.sub,
-			};
+			if (token) {
+				session.user.id = token.id as string;
+				session.user.role = token.role as "admin" | "judge";
+				session.user.active = token.active as boolean;
+				session.user.expiresAt = token.expiresAt as number;
+				session.user.competitionId = token.competitionId as string;
+			}
+
 			const privateKey = await importPKCS8(
 				// biome-ignore lint/style/noNonNullAssertion: We know this is defined
-				env.CONVEX_AUTH_PRIVATE_KEY!,
+				env
+					.CONVEX_AUTH_PRIVATE_KEY!.replace(/^"|"$/g, "")
+					.replace(/\\n/g, "\n"),
 				"RS256",
 			);
 			const convexToken = await new SignJWT({
 				// These fields will be available on `ctx.auth.getUserIdentity()`
 				// in Convex functions:
-				sub: token.sub,
+				sub: session.user.id,
 			})
 				.setProtectedHeader({ alg: "RS256" })
 				.setIssuedAt()

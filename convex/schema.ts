@@ -12,8 +12,10 @@ export const userSchema = {
 	role: v.optional(v.union(v.literal("admin"), v.literal("judge"))),
 	invitedBy: v.optional(v.id("users")),
 	expiresAt: v.optional(v.number()),
-	allowedSignInAfter: v.optional(v.number()),
 	active: v.optional(v.boolean()),
+
+	accessCode: v.optional(v.string()),
+	accessCodeExpiresAt: v.optional(v.number()),
 };
 
 export const sessionSchema = {
@@ -59,7 +61,9 @@ export const authenticatorSchema = {
 };
 
 const authTables = {
-	users: defineTable(userSchema).index("email", ["email"]),
+	users: defineTable(userSchema)
+		.index("email", ["email"])
+		.index("accessCode", ["accessCode"]),
 	sessions: defineTable(sessionSchema)
 		.index("sessionToken", ["sessionToken"])
 		.index("userId", ["userId"]),
@@ -82,7 +86,8 @@ export default defineSchema({
 		// TODO make sure this user is a judge
 		judgesId: v.array(v.id("users")),
 		apparatus: v.string(),
-	}),
+		competitionId: v.id("competition"),
+	}).index("by_competition", ["competitionId"]),
 
 	score: defineTable({
 		judgesPanelId: v.id("judgePanel"),
@@ -90,6 +95,7 @@ export default defineSchema({
 		score1: v.number(),
 		score2: v.number(),
 		average: v.number(),
+		validated: v.optional(v.boolean()),
 	})
 		.index("by_gymnast", ["gymnastId"])
 		.index("by_judgePanel", ["judgesPanelId"]),
@@ -101,6 +107,9 @@ export default defineSchema({
 		endDate: v.string(),
 		region: v.string(),
 		type: v.string(),
+		bypassTimeCheck: v.optional(v.boolean()),
+		closeOnTimeEnd: v.optional(v.boolean()),
+		earlyAccessMinutes: v.optional(v.number()),
 	}).index("by_date", ["startDate"]),
 
 	club: defineTable({
@@ -116,12 +125,17 @@ export default defineSchema({
 
 	turnus: defineTable({
 		date: v.string(),
-		startTime: v.string(),
-		endTime: v.string(),
+		startTime: v.number(),
+		endTime: v.number(),
 		side: v.string(),
 		competitionId: v.id("competition"),
 		judgePanelsId: v.array(v.id("judgePanel")),
-	}).index("by_competition", ["competitionId"]),
+		rotationIndex: v.optional(v.number()),
+		isFinished: v.optional(v.boolean()),
+	})
+		.index("by_competition", ["competitionId"])
+		.index("by_start_time", ["startTime"])
+		.index("by_competition_date_time", ["competitionId", "date", "startTime"]),
 
 	group: defineTable({
 		apparatusStart: v.string(),
@@ -132,7 +146,7 @@ export default defineSchema({
 
 	category: defineTable({
 		name: v.string(),
-		sex: v.string(),
+		gender: v.string(),
 	}),
 
 	gymnast: defineTable({
@@ -159,7 +173,9 @@ export default defineSchema({
 		competitionId: v.id("competition"),
 		checked: v.boolean(),
 		final: v.boolean(),
-	}).index("by_competition", ["competitionId"]),
+	})
+		.index("by_competition", ["competitionId"])
+		.index("by_competition_and_category", ["competitionId", "categoryId"]),
 
 	teamResult: defineTable({
 		teamId: v.id("team"),
@@ -167,4 +183,19 @@ export default defineSchema({
 		checked: v.boolean(),
 		final: v.boolean(),
 	}).index("by_competition", ["competitionId"]),
+
+	judgeCompetitionAccess: defineTable({
+		judgeId: v.id("users"),
+		competitionId: v.id("competition"),
+		code: v.string(),
+		expiresAt: v.optional(v.number()),
+	})
+		.index("by_code", ["code"])
+		.index("by_judge_competition", ["judgeId", "competitionId"]),
+
+	rateLimits: defineTable({
+		key: v.string(), // Identifier (like access code or session id)
+		attempts: v.number(),
+		lastAttempt: v.number(),
+	}).index("by_key", ["key"]),
 });

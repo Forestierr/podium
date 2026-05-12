@@ -2,38 +2,56 @@ import "~/app/globals.css";
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { redirect } from "next/navigation";
 import type React from "react";
 
 import ConvexClientProvider from "~/components/ConvexClientProvider";
-import { Button } from "~/components/ui/button";
-import { auth, signIn } from "~/server/auth";
+import { Toaster } from "~/components/ui/sonner";
+
+import { auth } from "~/server/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
+const baseUrl =
+	process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.gymvaud.ch";
+
 export const metadata: Metadata = {
-	title: "Podium",
-	description: "Système de gestion des compétitions de gymnastique",
+	metadataBase: new URL(baseUrl),
+	title: {
+		default: "Podium | Notation de Gymnastique en Temps Réel",
+		template: "%s | Podium",
+	},
+	description:
+		"La solution moderne et performante pour la gestion et la notation en temps réel des compétitions de gymnastique par GymVaud.",
+	keywords: [
+		"gymnastique",
+		"notation",
+		"compétition",
+		"score",
+		"live",
+		"gymvaud",
+		"podium",
+	],
+	authors: [{ name: "GymVaud" }],
+	creator: "GymVaud",
+	openGraph: {
+		type: "website",
+		locale: "fr_CH",
+		url: baseUrl,
+		siteName: "Podium",
+		title: "Podium | Notation de Gymnastique en Temps Réel",
+		description:
+			"Suivez vos athlètes préférés et gérez vos compétitions de gymnastique en toute simplicité.",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: "Podium | Notation de Gymnastique",
+		description: "Le futur de la notation en gymnastique est ici.",
+	},
+	robots: {
+		index: true,
+		follow: true,
+	},
 };
-
-export function SignIn() {
-	return (
-		<form
-			action={async () => {
-				"use server";
-				const t = await auth();
-				// Skip sign-in screen if the user is already signed in
-				if ((await auth()) !== null) {
-					redirect("/loggedin");
-				}
-
-				await signIn(undefined, { redirectTo: "/loggedin" });
-			}}
-		>
-			<Button type="submit">Sign in</Button>
-		</form>
-	);
-}
 
 export default async function RootLayout({
 	children,
@@ -42,7 +60,12 @@ export default async function RootLayout({
 	return (
 		<html lang="fr">
 			<head>
-				<link rel="icon" href="/favicon.ico" />
+				<link rel="icon" href="/favicon-dark.ico" />
+				<link
+					rel="icon"
+					href="/favicon.ico"
+					media="(prefers-color-scheme: dark)"
+				/>
 				<link
 					rel="icon"
 					type="image/png"
@@ -63,17 +86,11 @@ export default async function RootLayout({
 				<link rel="manifest" href="/manifest.json" />
 				<meta name="theme-color" content="#000000" />
 			</head>
-			<body
-				className={`${inter.className} bg-white min-h-screen text-[#111111]`}
-			>
+			<body className={`${inter.className} min-h-screen`}>
 				<ConvexClientProvider session={session}>
+					<Toaster />
 					{/* Main content */}
-					<main className="p-8 bg-white min-h-screen">{children}</main>
-
-					{/* Footer global minimaliste */}
-					<footer className="bg-gray-100 shadow-inner p-6 text-center text-sm text-gray-700 rounded-t-xl">
-						© 2025 Podium
-					</footer>
+					<main className="min-h-screen">{children}</main>
 				</ConvexClientProvider>
 			</body>
 		</html>

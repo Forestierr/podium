@@ -1,57 +1,88 @@
 "use client";
 
-import React, { useState } from "react";
-import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Loader2 } from "lucide-react";
+import { signIn } from "next-auth/react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-interface JudgeLoginPageProps {
-	params: { code: string };
-}
+import { api } from "convex/_generated/api";
+import { useConvex, useMutation, useQuery } from "convex/react";
 
-export default function JudgeLoginPage({ params }: JudgeLoginPageProps) {
-	const [password, setPassword] = useState("");
+export default function JudgeLoginPage() {
+	const params = useParams();
+	const router = useRouter();
+	const code = params.code as string;
+	const [error, setError] = useState<string | null>(null);
+	const hasAttempted = useRef(false);
+	const convex = useConvex();
+	const incrementRateLimit = useMutation(api.judge.incrementRateLimit);
+	const resetRateLimit = useMutation(api.judge.resetRateLimit);
+
+	const accessInfo = useQuery(api.judge.getJudgeAccessInfo, {
+		accessCode: code,
+	});
+
+	useEffect(() => {
+		const attemptLogin = async () => {
+			if (code && accessInfo && !hasAttempted.current) {
+				hasAttempted.current = true;
+
+				try {
+					// 1. Get or create fingerprint
+					let fp = localStorage.getItem("judge_fp");
+					if (!fp) {
+						fp =
+							Math.random().toString(36).substring(2) + Date.now().toString(36);
+						localStorage.setItem("judge_fp", fp);
+					}
+
+					// 2. Check rate limit (Query)
+					await convex.query(api.judge.checkRateLimit, { key: fp });
+
+					// 3. SignIn
+					const result = await signIn("judge-code", {
+						code,
+						redirect: false,
+					});
+
+					if (result?.error) {
+						await incrementRateLimit({ key: fp });
+						setError("Code invalide ou expiré.");
+					} else {
+						await resetRateLimit({ key: fp });
+						if (accessInfo.competitionId) {
+							router.push(`/judge/competition/${accessInfo.competitionId}`);
+						} else {
+							router.push("/");
+						}
+					}
+				} catch (e) {
+					const message =
+						e instanceof Error
+							? e.message
+							: "Trop de tentatives. Veuillez patienter.";
+					setError(message);
+				}
+			} else if (code && accessInfo === null && !hasAttempted.current) {
+				setError("Code invalide ou expiré.");
+			}
+		};
+
+		attemptLogin();
+	}, [code, accessInfo, router, incrementRateLimit, resetRateLimit, convex]);
 
 	return (
-		<div className="flex justify-center items-center min-h-screen bg-gray-100 p-4">
-			<Card className="w-full max-w-md rounded-xl shadow-lg">
-				<CardHeader>
-					<CardTitle className="text-xl font-bold text-center">
-						Login Juge
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-4">
-					<div>
-						<label htmlFor="code" className="block text-sm font-medium mb-1">
-							Code du juge
-						</label>
-						<input
-							type="text"
-							name="code"
-							value={params.code}
-							disabled
-							className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-gray-100 text-gray-700"
-						/>
+		<div className="flex h-screen w-screen flex-col items-center justify-center space-y-4">
+			{error ? (
+				<div className="text-destructive font-semibold text-xl">{error}</div>
+			) : (
+				<>
+					<Loader2 className="h-8 w-8 animate-spin text-primary" />
+					<div className="text-xl font-medium text-muted-foreground animate-pulse">
+						Connexion en cours...
 					</div>
-
-					<div>
-						<label
-							htmlFor="password"
-							className="block text-sm font-medium mb-1"
-						>
-							Mot de passe
-						</label>
-						<input
-							type="password"
-							name="password"
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
-							className="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
-						/>
-					</div>
-
-					<Button className="w-full py-2 rounded-xl">Se connecter</Button>
-				</CardContent>
-			</Card>
+				</>
+			)}
 		</div>
 	);
 }
