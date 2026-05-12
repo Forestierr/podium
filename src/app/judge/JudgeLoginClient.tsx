@@ -5,7 +5,6 @@ import { useConvex, useMutation } from "convex/react";
 import { motion } from "framer-motion";
 import { ArrowRight, KeyRound, Loader2, ShieldAlert } from "lucide-react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
@@ -21,7 +20,6 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 
 export default function JudgeLoginClient() {
-	const router = useRouter();
 	const [code, setCode] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [fingerprint, setFingerprint] = useState("");
@@ -54,7 +52,11 @@ export default function JudgeLoginClient() {
 				accessCode: normalizedCode,
 			});
 
-			// 3. Attempt login
+			// 3. Attempt login and redirect
+			const redirectTo = accessInfo?.competitionId
+				? `/judge/competition/${accessInfo.competitionId}`
+				: "/competition";
+
 			const result = await signIn("judge-code", {
 				code: normalizedCode,
 				redirect: false,
@@ -68,11 +70,9 @@ export default function JudgeLoginClient() {
 				// Reset rate limit on success
 				await resetRateLimit({ key: fingerprint });
 				toast.success("Connexion réussie !");
-				if (accessInfo?.competitionId) {
-					router.push(`/judge/competition/${accessInfo.competitionId}`);
-				} else {
-					router.push("/competition");
-				}
+				
+				// Manually redirect on success
+				window.location.href = redirectTo;
 			}
 		} catch (error) {
 			const message =

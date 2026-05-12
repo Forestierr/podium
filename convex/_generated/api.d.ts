@@ -13,6 +13,7 @@ import type * as authAdapter from "../authAdapter.js";
 import type * as auth_helpers from "../auth_helpers.js";
 import type * as category from "../category.js";
 import type * as competitions from "../competitions.js";
+import type * as e2e_seeds from "../e2e_seeds.js";
 import type * as group from "../group.js";
 import type * as gymnast from "../gymnast.js";
 import type * as http from "../http.js";
@@ -47,6 +48,7 @@ declare const fullApi: ApiFromModules<{
   auth_helpers: typeof auth_helpers;
   category: typeof category;
   competitions: typeof competitions;
+  e2e_seeds: typeof e2e_seeds;
   group: typeof group;
   gymnast: typeof gymnast;
   http: typeof http;

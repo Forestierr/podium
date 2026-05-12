@@ -66,15 +66,6 @@ export const authConfig = {
 			}
 			return token;
 		},
-		async jwt({ token, user }) {
-			if (user) {
-				// On sign in, copy user properties to the token
-				token.role = user.role;
-				token.active = user.active;
-				token.expiresAt = user.expiresAt;
-			}
-			return token;
-		},
 
 		// Attach a JWT
 		// for authenticating with Convex

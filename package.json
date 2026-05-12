@@ -22,6 +22,7 @@
 		"test:debug": "vitest --inspect-brk --no-file-parallelism",
 		"test:coverage": "vitest run --coverage --coverage.reporter=text",
 		"test:e2e": "start-server-and-test 'next dev' http://localhost:3000 'cypress run'",
+		"cy:run": "cypress run",
 		"cy:open": "cypress open"
 	},
 	"dependencies": {

@@ -43,3 +43,4 @@ yarn-error.log*
 
 # Cypress secrets
 cypress.env.json
+cypress/screenshots/*

@@ -312,7 +312,7 @@ export default function ScoringPageClient({
 		}
 
 		// Local save
-		await db.scores.add({
+		await db.scores.put({
 			gymnastId: activeGymnast.id,
 			judgesPanelId: judgesPanelId._id,
 			score1: s1,
