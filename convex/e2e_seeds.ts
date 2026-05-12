@@ -6,16 +6,16 @@ export const seedJudgeFlow = mutation({
 	args: {},
 	handler: async (ctx) => {
 		// --- Exhaustive Cleanup of existing E2E data ---
-		
+
 		// 1. Cleanup Competition and related entities
 		const existingCompetitions = await ctx.db
 			.query("competition")
 			.filter((q) => q.eq(q.field("name"), "E2E Competition"))
 			.collect();
-		
+
 		for (const comp of existingCompetitions) {
 			const compId = comp._id;
-			
+
 			// Delete turnus
 			const turnuses = await ctx.db
 				.query("turnus")
@@ -89,7 +89,10 @@ export const seedJudgeFlow = mutation({
 		}
 
 		// 5. Cleanup Access Code
-		const existingAccess = await ctx.db.query("judgeCompetitionAccess").filter(q => q.eq(q.field("code"), "E2E-JUDGE")).collect();
+		const existingAccess = await ctx.db
+			.query("judgeCompetitionAccess")
+			.filter((q) => q.eq(q.field("code"), "E2E-JUDGE"))
+			.collect();
 		for (const a of existingAccess) await ctx.db.delete(a._id);
 
 		// ---------------------------------------------------------------
@@ -198,25 +201,48 @@ export const seedRotationFlow = mutation({
 			.filter((q) => q.eq(q.field("name"), "Rotation E2E"))
 			.collect();
 		for (const comp of existingComp) {
-			const turnuses = await ctx.db.query("turnus").filter(q => q.eq(q.field("competitionId"), comp._id)).collect();
+			const turnuses = await ctx.db
+				.query("turnus")
+				.filter((q) => q.eq(q.field("competitionId"), comp._id))
+				.collect();
 			for (const t of turnuses) {
-				const groups = await ctx.db.query("group").filter(q => q.eq(q.field("turnusId"), t._id)).collect();
+				const groups = await ctx.db
+					.query("group")
+					.filter((q) => q.eq(q.field("turnusId"), t._id))
+					.collect();
 				for (const g of groups) await ctx.db.delete(g._id);
 				await ctx.db.delete(t._id);
 			}
-			const panels = await ctx.db.query("judgePanel").filter(q => q.eq(q.field("competitionId"), comp._id)).collect();
+			const panels = await ctx.db
+				.query("judgePanel")
+				.filter((q) => q.eq(q.field("competitionId"), comp._id))
+				.collect();
 			for (const p of panels) {
-				const scores = await ctx.db.query("score").withIndex("by_judgePanel", q => q.eq("judgesPanelId", p._id)).collect();
+				const scores = await ctx.db
+					.query("score")
+					.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", p._id))
+					.collect();
 				for (const s of scores) await ctx.db.delete(s._id);
 				await ctx.db.delete(p._id);
 			}
-			const accesses = await ctx.db.query("judgeCompetitionAccess").filter(q => q.eq(q.field("competitionId"), comp._id)).collect();
+			const accesses = await ctx.db
+				.query("judgeCompetitionAccess")
+				.filter((q) => q.eq(q.field("competitionId"), comp._id))
+				.collect();
 			for (const a of accesses) await ctx.db.delete(a._id);
 			await ctx.db.delete(comp._id);
 		}
 
 		// Cleanup potential leftover users/access
-		const leftoverUsers = await ctx.db.query("users").filter(q => q.or(q.eq(q.field("email"), "j1@gym.ch"), q.eq(q.field("email"), "j2@gym.ch"))).collect();
+		const leftoverUsers = await ctx.db
+			.query("users")
+			.filter((q) =>
+				q.or(
+					q.eq(q.field("email"), "j1@gym.ch"),
+					q.eq(q.field("email"), "j2@gym.ch"),
+				),
+			)
+			.collect();
 		for (const u of leftoverUsers) await ctx.db.delete(u._id);
 
 		// --- Seeding ---
@@ -230,19 +256,70 @@ export const seedRotationFlow = mutation({
 			bypassTimeCheck: true,
 		});
 
-		const categoryId = await ctx.db.insert("category", { name: "P1", gender: "M" });
-		const clubId = await ctx.db.insert("club", { name: "Club1", email: "c1@gym.ch", password: "p" });
-		
-		const g1 = await ctx.db.insert("gymnast", { firstName: "G1", lastName: "L1", gender: "M", categoryId, birthYear: "2015", clubId });
-		const g2 = await ctx.db.insert("gymnast", { firstName: "G2", lastName: "L2", gender: "M", categoryId, birthYear: "2015", clubId });
-		const g3 = await ctx.db.insert("gymnast", { firstName: "G3", lastName: "L3", gender: "M", categoryId, birthYear: "2015", clubId });
-		const g4 = await ctx.db.insert("gymnast", { firstName: "G4", lastName: "L4", gender: "M", categoryId, birthYear: "2015", clubId });
+		const categoryId = await ctx.db.insert("category", {
+			name: "P1",
+			gender: "M",
+		});
+		const clubId = await ctx.db.insert("club", {
+			name: "Club1",
+			email: "c1@gym.ch",
+			password: "p",
+		});
 
-		const judge1Id = await ctx.db.insert("users", { email: "j1@gym.ch", name: "Judge SOL", role: "judge" });
-		const judge2Id = await ctx.db.insert("users", { email: "j2@gym.ch", name: "Judge RE", role: "judge" });
+		const g1 = await ctx.db.insert("gymnast", {
+			firstName: "G1",
+			lastName: "L1",
+			gender: "M",
+			categoryId,
+			birthYear: "2015",
+			clubId,
+		});
+		const g2 = await ctx.db.insert("gymnast", {
+			firstName: "G2",
+			lastName: "L2",
+			gender: "M",
+			categoryId,
+			birthYear: "2015",
+			clubId,
+		});
+		const g3 = await ctx.db.insert("gymnast", {
+			firstName: "G3",
+			lastName: "L3",
+			gender: "M",
+			categoryId,
+			birthYear: "2015",
+			clubId,
+		});
+		const g4 = await ctx.db.insert("gymnast", {
+			firstName: "G4",
+			lastName: "L4",
+			gender: "M",
+			categoryId,
+			birthYear: "2015",
+			clubId,
+		});
 
-		const pSOL = await ctx.db.insert("judgePanel", { apparatus: "SOL", judgesId: [judge1Id], competitionId });
-		const pRE = await ctx.db.insert("judgePanel", { apparatus: "RE", judgesId: [judge2Id], competitionId });
+		const judge1Id = await ctx.db.insert("users", {
+			email: "j1@gym.ch",
+			name: "Judge SOL",
+			role: "judge",
+		});
+		const judge2Id = await ctx.db.insert("users", {
+			email: "j2@gym.ch",
+			name: "Judge RE",
+			role: "judge",
+		});
+
+		const pSOL = await ctx.db.insert("judgePanel", {
+			apparatus: "SOL",
+			judgesId: [judge1Id],
+			competitionId,
+		});
+		const pRE = await ctx.db.insert("judgePanel", {
+			apparatus: "RE",
+			judgesId: [judge2Id],
+			competitionId,
+		});
 
 		const turnusId = await ctx.db.insert("turnus", {
 			competitionId,
@@ -272,8 +349,18 @@ export const seedRotationFlow = mutation({
 
 		const codeSOL = "CODE-SOL";
 		const codeRE = "CODE-RE";
-		await ctx.db.insert("judgeCompetitionAccess", { judgeId: judge1Id, competitionId, code: codeSOL, expiresAt: Date.now() + 86400000 });
-		await ctx.db.insert("judgeCompetitionAccess", { judgeId: judge2Id, competitionId, code: codeRE, expiresAt: Date.now() + 86400000 });
+		await ctx.db.insert("judgeCompetitionAccess", {
+			judgeId: judge1Id,
+			competitionId,
+			code: codeSOL,
+			expiresAt: Date.now() + 86400000,
+		});
+		await ctx.db.insert("judgeCompetitionAccess", {
+			judgeId: judge2Id,
+			competitionId,
+			code: codeRE,
+			expiresAt: Date.now() + 86400000,
+		});
 
 		return { codeSOL, codeRE, pSOL, pRE, g1, g2, g3, g4, turnusId };
 	},
@@ -288,27 +375,48 @@ export const seedSessionEndFlow = mutation({
 			.filter((q) => q.eq(q.field("name"), "Session End E2E"))
 			.collect();
 		for (const comp of existingComp) {
-			const turnuses = await ctx.db.query("turnus").filter(q => q.eq(q.field("competitionId"), comp._id)).collect();
+			const turnuses = await ctx.db
+				.query("turnus")
+				.filter((q) => q.eq(q.field("competitionId"), comp._id))
+				.collect();
 			for (const t of turnuses) {
-				const groups = await ctx.db.query("group").filter(q => q.eq(q.field("turnusId"), t._id)).collect();
+				const groups = await ctx.db
+					.query("group")
+					.filter((q) => q.eq(q.field("turnusId"), t._id))
+					.collect();
 				for (const g of groups) await ctx.db.delete(g._id);
 				await ctx.db.delete(t._id);
 			}
-			const panels = await ctx.db.query("judgePanel").filter(q => q.eq(q.field("competitionId"), comp._id)).collect();
+			const panels = await ctx.db
+				.query("judgePanel")
+				.filter((q) => q.eq(q.field("competitionId"), comp._id))
+				.collect();
 			for (const p of panels) {
-				const scores = await ctx.db.query("score").withIndex("by_judgePanel", q => q.eq("judgesPanelId", p._id)).collect();
+				const scores = await ctx.db
+					.query("score")
+					.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", p._id))
+					.collect();
 				for (const s of scores) await ctx.db.delete(s._id);
 				await ctx.db.delete(p._id);
 			}
-			const accesses = await ctx.db.query("judgeCompetitionAccess").filter(q => q.eq(q.field("competitionId"), comp._id)).collect();
+			const accesses = await ctx.db
+				.query("judgeCompetitionAccess")
+				.filter((q) => q.eq(q.field("competitionId"), comp._id))
+				.collect();
 			for (const a of accesses) await ctx.db.delete(a._id);
 			await ctx.db.delete(comp._id);
 		}
 
-		const existingJudge = await ctx.db.query("users").filter(q => q.eq(q.field("email"), "j_end@gym.ch")).collect();
+		const existingJudge = await ctx.db
+			.query("users")
+			.filter((q) => q.eq(q.field("email"), "j_end@gym.ch"))
+			.collect();
 		for (const j of existingJudge) await ctx.db.delete(j._id);
 
-		const existingAccess = await ctx.db.query("judgeCompetitionAccess").filter(q => q.eq(q.field("code"), "END-CODE")).collect();
+		const existingAccess = await ctx.db
+			.query("judgeCompetitionAccess")
+			.filter((q) => q.eq(q.field("code"), "END-CODE"))
+			.collect();
 		for (const a of existingAccess) await ctx.db.delete(a._id);
 
 		// --- Seeding ---
@@ -323,13 +431,42 @@ export const seedSessionEndFlow = mutation({
 			earlyAccessMinutes: 60,
 		});
 
-		const categoryId = await ctx.db.insert("category", { name: "P1", gender: "F" });
-		const clubId = await ctx.db.insert("club", { name: "Club1", email: "c1@gym.ch", password: "p" });
-		const g1 = await ctx.db.insert("gymnast", { firstName: "Nadia", lastName: "C", gender: "F", categoryId, birthYear: "2010", clubId });
-		const g2 = await ctx.db.insert("gymnast", { firstName: "Simone", lastName: "B", gender: "F", categoryId, birthYear: "2010", clubId });
+		const categoryId = await ctx.db.insert("category", {
+			name: "P1",
+			gender: "F",
+		});
+		const clubId = await ctx.db.insert("club", {
+			name: "Club1",
+			email: "c1@gym.ch",
+			password: "p",
+		});
+		const g1 = await ctx.db.insert("gymnast", {
+			firstName: "Nadia",
+			lastName: "C",
+			gender: "F",
+			categoryId,
+			birthYear: "2010",
+			clubId,
+		});
+		const g2 = await ctx.db.insert("gymnast", {
+			firstName: "Simone",
+			lastName: "B",
+			gender: "F",
+			categoryId,
+			birthYear: "2010",
+			clubId,
+		});
 
-		const judgeId = await ctx.db.insert("users", { email: "j_end@gym.ch", name: "Judge End", role: "judge" });
-		const panelId = await ctx.db.insert("judgePanel", { apparatus: "SOL", judgesId: [judgeId], competitionId });
+		const judgeId = await ctx.db.insert("users", {
+			email: "j_end@gym.ch",
+			name: "Judge End",
+			role: "judge",
+		});
+		const panelId = await ctx.db.insert("judgePanel", {
+			apparatus: "SOL",
+			judgesId: [judgeId],
+			competitionId,
+		});
 
 		const turnusId = await ctx.db.insert("turnus", {
 			competitionId,
@@ -348,19 +485,25 @@ export const seedSessionEndFlow = mutation({
 		});
 
 		const code = "END-CODE";
-		await ctx.db.insert("judgeCompetitionAccess", { judgeId, competitionId, code, expiresAt: Date.now() + 86400000 });
+		await ctx.db.insert("judgeCompetitionAccess", {
+			judgeId,
+			competitionId,
+			code,
+			expiresAt: Date.now() + 86400000,
+		});
 
 		return { code, gymnast1FirstName: "Nadia", gymnast2FirstName: "Simone" };
-	}
+	},
 });
-
-
 
 export const seedSpectatorFlow = mutation({
 	args: {},
 	handler: async (ctx) => {
 		// Cleanup
-		const existing = await ctx.db.query("competition").filter(q => q.eq(q.field("name"), "Spectator E2E")).collect();
+		const existing = await ctx.db
+			.query("competition")
+			.filter((q) => q.eq(q.field("name"), "Spectator E2E"))
+			.collect();
 		for (const c of existing) await ctx.db.delete(c._id);
 
 		const competitionId = await ctx.db.insert("competition", {
@@ -373,15 +516,51 @@ export const seedSpectatorFlow = mutation({
 			bypassTimeCheck: true,
 		});
 
-		const categoryId = await ctx.db.insert("category", { name: "P1", gender: "M" });
-		const clubId = await ctx.db.insert("club", { name: "Spectator Club", email: "spec@club.ch", password: "p" });
-		
-		const g1 = await ctx.db.insert("gymnast", { firstName: "Alice", lastName: "A", gender: "M", categoryId, birthYear: "2015", clubId });
-		const g2 = await ctx.db.insert("gymnast", { firstName: "Bob", lastName: "B", gender: "M", categoryId, birthYear: "2015", clubId });
-		const g3 = await ctx.db.insert("gymnast", { firstName: "Charlie", lastName: "C", gender: "M", categoryId, birthYear: "2015", clubId });
+		const categoryId = await ctx.db.insert("category", {
+			name: "P1",
+			gender: "M",
+		});
+		const clubId = await ctx.db.insert("club", {
+			name: "Spectator Club",
+			email: "spec@club.ch",
+			password: "p",
+		});
 
-		const judgeId = await ctx.db.insert("users", { email: "j_spec@gym.ch", name: "Judge Spec", role: "judge" });
-		const panelId = await ctx.db.insert("judgePanel", { apparatus: "SOL", judgesId: [judgeId], competitionId });
+		const g1 = await ctx.db.insert("gymnast", {
+			firstName: "Alice",
+			lastName: "A",
+			gender: "M",
+			categoryId,
+			birthYear: "2015",
+			clubId,
+		});
+		const g2 = await ctx.db.insert("gymnast", {
+			firstName: "Bob",
+			lastName: "B",
+			gender: "M",
+			categoryId,
+			birthYear: "2015",
+			clubId,
+		});
+		const g3 = await ctx.db.insert("gymnast", {
+			firstName: "Charlie",
+			lastName: "C",
+			gender: "M",
+			categoryId,
+			birthYear: "2015",
+			clubId,
+		});
+
+		const judgeId = await ctx.db.insert("users", {
+			email: "j_spec@gym.ch",
+			name: "Judge Spec",
+			role: "judge",
+		});
+		const panelId = await ctx.db.insert("judgePanel", {
+			apparatus: "SOL",
+			judgesId: [judgeId],
+			competitionId,
+		});
 
 		const turnusId = await ctx.db.insert("turnus", {
 			competitionId,
@@ -419,7 +598,7 @@ export const seedSpectatorFlow = mutation({
 		});
 
 		return { competitionId, categoryId, g1, g2, g3 };
-	}
+	},
 });
 
 export const completePanelScores = mutation({
@@ -438,17 +617,14 @@ export const completePanelScores = mutation({
 				validated: true,
 			});
 		}
-		
+
 		// Trigger rotation check manually
 		const panel = await ctx.db.get(panelId);
 		if (!panel) return;
 		const allTurnus = await ctx.db.query("turnus").collect();
-		const turnus = allTurnus.find(t => t.judgePanelsId.includes(panelId));
+		const turnus = allTurnus.find((t) => t.judgePanelsId.includes(panelId));
 		if (turnus) {
 			await internalRotateIfComplete(ctx, turnus._id);
 		}
-	}
+	},
 });
-
-
-

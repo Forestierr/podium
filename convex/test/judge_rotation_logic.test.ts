@@ -106,9 +106,9 @@ describe("Judge Rotation and Gender Filtering Logic", () => {
 		});
 
 		expect(gymnasts).toHaveLength(3);
-		expect(gymnasts[0].firstName).toBe("Boy1");
-		expect(gymnasts[1].firstName).toBe("Boy2");
-		expect(gymnasts[2].firstName).toBe("Girl1");
+		expect(gymnasts[0]?.firstName).toBe("Boy1");
+		expect(gymnasts[1]?.firstName).toBe("Boy2");
+		expect(gymnasts[2]?.firstName).toBe("Girl1");
 	});
 
 	it("should apply rotation logic (first becomes last) after manual rotation", async () => {
@@ -119,10 +119,10 @@ describe("Judge Rotation and Gender Filtering Logic", () => {
 		expect(turnus?.rotationIndex).toBe(1);
 
 		const group = await t.run(async (ctx) => await ctx.db.get(groupId));
-		expect(group?.apparatusCurrent).toBe("BP"); // Next in order after SOL is AB, then ST, then BP. 
-        // Wait, APPARATUS_ORDER = ["RE", "SOL", "AB", "ST", "BP"]
-        // SOL -> AB -> ST -> BP. 
-        // If only SOL and BP are available, SOL -> BP.
+		expect(group?.apparatusCurrent).toBe("BP"); // Next in order after SOL is AB, then ST, then BP.
+		// Wait, APPARATUS_ORDER = ["RE", "SOL", "AB", "ST", "BP"]
+		// SOL -> AB -> ST -> BP.
+		// If only SOL and BP are available, SOL -> BP.
 
 		// At BP, only boys should perform, and the first (Boy1) should now be last.
 		// Original: [Boy1, Boy2, Girl1]
@@ -135,42 +135,51 @@ describe("Judge Rotation and Gender Filtering Logic", () => {
 		});
 
 		expect(gymnastsAtBP).toHaveLength(2);
-		expect(gymnastsAtBP[0].firstName).toBe("Boy2");
-		expect(gymnastsAtBP[1].firstName).toBe("Boy1");
+		expect(gymnastsAtBP[0]?.firstName).toBe("Boy2");
+		expect(gymnastsAtBP[1]?.firstName).toBe("Boy1");
 	});
 
-    it("should correctly handle gender filtering even if no rotation is applied", async () => {
-        // At BP (Rotation 0 if group started at BP), only boys should appear
-        await t.run(async (ctx) => {
-            await ctx.db.patch(groupId, { apparatusStart: "BP", apparatusCurrent: "BP" });
-        });
+	it("should correctly handle gender filtering even if no rotation is applied", async () => {
+		// At BP (Rotation 0 if group started at BP), only boys should appear
+		await t.run(async (ctx) => {
+			await ctx.db.patch(groupId, {
+				apparatusStart: "BP",
+				apparatusCurrent: "BP",
+			});
+		});
 
-        const gymnastsAtBP = await t.query(api.turnus.getGymnastsForTurnus, {
+		const gymnastsAtBP = await t.query(api.turnus.getGymnastsForTurnus, {
 			turnusId,
 			apparatus: "BP",
 		});
 
-        expect(gymnastsAtBP).toHaveLength(2);
-        expect(gymnastsAtBP.find(g => g.firstName === "Girl1")).toBeUndefined();
-    });
+		expect(gymnastsAtBP).toHaveLength(2);
+		expect(gymnastsAtBP.find((g) => g.firstName === "Girl1")).toBeUndefined();
+	});
 
-    it("should complete a full cycle and show correct rotation and filtering at each step", async () => {
-        // Rotation 0: SOL -> [Boy1, Boy2, Girl1]
-        let gymnasts = await t.query(api.turnus.getGymnastsForTurnus, { turnusId, apparatus: "SOL" });
-        expect(gymnasts.map(g => g.firstName)).toEqual(["Boy1", "Boy2", "Girl1"]);
+	it("should complete a full cycle and show correct rotation and filtering at each step", async () => {
+		// Rotation 0: SOL -> [Boy1, Boy2, Girl1]
+		let gymnasts = await t.query(api.turnus.getGymnastsForTurnus, {
+			turnusId,
+			apparatus: "SOL",
+		});
+		expect(gymnasts.map((g) => g.firstName)).toEqual(["Boy1", "Boy2", "Girl1"]);
 
-        // Rotation 1: BP -> [Boy2, Boy1] (Girl1 filtered, Boy1 moved to end)
-        await t.mutation(api.turnus.rotateTurnus, { turnusId });
-        gymnasts = await t.query(api.turnus.getGymnastsForTurnus, { turnusId, apparatus: "BP" });
-        expect(gymnasts.map(g => g.firstName)).toEqual(["Boy2", "Boy1"]);
-        
-        let turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
-        expect(turnus?.rotationIndex).toBe(1);
-        expect(turnus?.isFinished).toBeFalsy();
+		// Rotation 1: BP -> [Boy2, Boy1] (Girl1 filtered, Boy1 moved to end)
+		await t.mutation(api.turnus.rotateTurnus, { turnusId });
+		gymnasts = await t.query(api.turnus.getGymnastsForTurnus, {
+			turnusId,
+			apparatus: "BP",
+		});
+		expect(gymnasts.map((g) => g.firstName)).toEqual(["Boy2", "Boy1"]);
 
-        // Move to final state
-        await t.mutation(api.turnus.rotateTurnus, { turnusId });
-        turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
-        expect(turnus?.isFinished).toBe(true);
-    });
+		let turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
+		expect(turnus?.rotationIndex).toBe(1);
+		expect(turnus?.isFinished).toBeFalsy();
+
+		// Move to final state
+		await t.mutation(api.turnus.rotateTurnus, { turnusId });
+		turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
+		expect(turnus?.isFinished).toBe(true);
+	});
 });

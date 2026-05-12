@@ -70,7 +70,7 @@ export default function JudgeLoginClient() {
 				// Reset rate limit on success
 				await resetRateLimit({ key: fingerprint });
 				toast.success("Connexion réussie !");
-				
+
 				// Manually redirect on success
 				window.location.href = redirectTo;
 			}

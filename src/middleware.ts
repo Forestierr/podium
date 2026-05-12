@@ -19,7 +19,7 @@ export default auth((request) => {
 	];
 
 	const isPublicPath = publicPaths.some(
-		(path) => pathname === path || pathname.startsWith(path + "/"),
+		(path) => pathname === path || pathname.startsWith(`${path}/`),
 	);
 
 	// Special case: /judge/competition and its subpaths are NOT public

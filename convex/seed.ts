@@ -22,13 +22,13 @@ export const deleteUser = mutation({
 		email: v.string(),
 	},
 	handler: async (ctx, args) => {
-		const users = await ctx.db
+		const user = await ctx.db
 			.query("users")
 			.filter((q) => q.eq(q.field("email"), args.email))
-			.collect();
+			.first();
 
-		if (users !== undefined && users.length >= 1) {
-			await ctx.db.delete(users[0]?._id);
+		if (user) {
+			await ctx.db.delete(user._id);
 		}
 	},
 });
