@@ -628,3 +628,66 @@ export const completePanelScores = mutation({
 		}
 	},
 });
+
+export const seedFullWorkflowBase = mutation({
+	args: {},
+	handler: async (ctx) => {
+		// Cleanup
+		const existingComp = await ctx.db
+			.query("competition")
+			.filter((q) => q.eq(q.field("name"), "Full Workflow Comp"))
+			.collect();
+		for (const c of existingComp) {
+			await ctx.db.delete(c._id);
+		}
+
+		// Cleanup base entities
+		const adminEmail = "admin-full@e2e.com";
+		const judgeEmail = "judge-full@e2e.com";
+		
+		const existingAdmin = await ctx.db.query("users").filter(q => q.eq(q.field("email"), adminEmail)).first();
+		if (existingAdmin) await ctx.db.delete(existingAdmin._id);
+		
+		const existingJudge = await ctx.db.query("users").filter(q => q.eq(q.field("email"), judgeEmail)).first();
+		if (existingJudge) await ctx.db.delete(existingJudge._id);
+
+		const existingClub = await ctx.db.query("club").filter(q => q.eq(q.field("name"), "Full Workflow Club")).first();
+		if (existingClub) await ctx.db.delete(existingClub._id);
+
+		const existingCat = await ctx.db.query("category").filter(q => q.eq(q.field("name"), "Full Workflow Category")).first();
+		if (existingCat) await ctx.db.delete(existingCat._id);
+
+		// Create Admin
+		const adminId = await ctx.db.insert("users", {
+			email: adminEmail,
+			name: "Admin Full",
+			role: "admin",
+		});
+
+		// Create Judge
+		const judgeId = await ctx.db.insert("users", {
+			email: judgeEmail,
+			name: "Judge Full",
+			role: "judge",
+		});
+
+		// Create Club
+		await ctx.db.insert("club", {
+			name: "Full Workflow Club",
+			email: "club@full.com",
+			password: "password",
+		});
+
+		// Create Category
+		await ctx.db.insert("category", {
+			name: "Full Workflow Category",
+			gender: "M",
+		});
+
+		return {
+			admin: { _id: adminId, email: adminEmail, name: "Admin Full" },
+			judgeName: "Judge Full",
+		};
+	},
+});
+

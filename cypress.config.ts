@@ -191,6 +191,20 @@ export default defineConfig({
             throw new Error(`convex run failed with exit code ${result.status}`);
           }
           return null;
+        },
+        async seedFullWorkflowBase() {
+          const args = ["convex", "run", "e2e_seeds:seedFullWorkflowBase"];
+          const result = spawn.sync("npx", args, { encoding: "utf-8" });
+          if (result.status !== 0) {
+            console.error("ERROR", result.stderr.toString());
+            throw new Error(`convex run failed with exit code ${result.status}`);
+          }
+          let stdout = result.stdout.toString();
+          stdout = stdout.replace(/\u001b\[[0-9;]*m/g, '');
+          const jsonStartIndex = stdout.indexOf('{');
+          const jsonEndIndex = stdout.lastIndexOf('}');
+          if (jsonStartIndex === -1 || jsonEndIndex === -1) throw new Error("Invalid JSON");
+          return JSON.parse(stdout.substring(jsonStartIndex, jsonEndIndex + 1));
         }
       })
     },
