@@ -837,7 +837,6 @@ export const allResultsByGenderForExport = query({
 	},
 });
 
-
 // Scores for verification
 export const scoresToVerify = query({
 	args: {

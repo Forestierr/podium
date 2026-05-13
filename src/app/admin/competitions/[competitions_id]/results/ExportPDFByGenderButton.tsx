@@ -14,7 +14,9 @@ interface ExportPDFByGenderButtonProps {
 	competitionId: Id<"competition">;
 }
 
-export function ExportPDFByGenderButton({ competitionId }: ExportPDFByGenderButtonProps) {
+export function ExportPDFByGenderButton({
+	competitionId,
+}: ExportPDFByGenderButtonProps) {
 	const [isGenerating, setIsLoading] = useState(false);
 	const exportData = useQuery(api.results.allResultsByGenderForExport, {
 		competitionId,

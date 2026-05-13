@@ -644,17 +644,29 @@ export const seedFullWorkflowBase = mutation({
 		// Cleanup base entities
 		const adminEmail = "admin-full@e2e.com";
 		const judgeEmail = "judge-full@e2e.com";
-		
-		const existingAdmin = await ctx.db.query("users").filter(q => q.eq(q.field("email"), adminEmail)).first();
+
+		const existingAdmin = await ctx.db
+			.query("users")
+			.filter((q) => q.eq(q.field("email"), adminEmail))
+			.first();
 		if (existingAdmin) await ctx.db.delete(existingAdmin._id);
-		
-		const existingJudge = await ctx.db.query("users").filter(q => q.eq(q.field("email"), judgeEmail)).first();
+
+		const existingJudge = await ctx.db
+			.query("users")
+			.filter((q) => q.eq(q.field("email"), judgeEmail))
+			.first();
 		if (existingJudge) await ctx.db.delete(existingJudge._id);
 
-		const existingClub = await ctx.db.query("club").filter(q => q.eq(q.field("name"), "Full Workflow Club")).first();
+		const existingClub = await ctx.db
+			.query("club")
+			.filter((q) => q.eq(q.field("name"), "Full Workflow Club"))
+			.first();
 		if (existingClub) await ctx.db.delete(existingClub._id);
 
-		const existingCat = await ctx.db.query("category").filter(q => q.eq(q.field("name"), "Full Workflow Category")).first();
+		const existingCat = await ctx.db
+			.query("category")
+			.filter((q) => q.eq(q.field("name"), "Full Workflow Category"))
+			.first();
 		if (existingCat) await ctx.db.delete(existingCat._id);
 
 		// Create Admin
@@ -690,4 +702,3 @@ export const seedFullWorkflowBase = mutation({
 		};
 	},
 });
-
