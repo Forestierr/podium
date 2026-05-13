@@ -11,6 +11,7 @@ import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { ExportPDFButton } from "./ExportPDFButton";
+import { ExportPDFByGenderButton } from "./ExportPDFByGenderButton";
 
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
@@ -63,6 +64,7 @@ export default function Page({
 					Résultats : {competition?.name}
 				</h1>
 				<div className="flex items-center gap-2">
+					<ExportPDFByGenderButton competitionId={competitionId} />
 					<ExportPDFButton competitionId={competitionId} />
 					<Button size="sm" onClick={handleGenerateResults}>
 						<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser

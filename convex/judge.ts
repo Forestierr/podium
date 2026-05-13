@@ -586,7 +586,7 @@ export const getJudgeByAccessCode = query({
 		const access = await ctx.db
 			.query("judgeCompetitionAccess")
 			.withIndex("by_code", (q) => q.eq("code", args.accessCode))
-			.unique();
+			.first();
 
 		if (access) {
 			const judge = await ctx.db.get(access.judgeId);
@@ -607,7 +607,7 @@ export const getJudgeByAccessCode = query({
 		const judge = await ctx.db
 			.query("users")
 			.withIndex("accessCode", (q) => q.eq("accessCode", args.accessCode))
-			.unique();
+			.first();
 
 		if (!judge || judge.role !== "judge") return null;
 
@@ -632,7 +632,7 @@ export const getJudgeAccessInfo = query({
 		const access = await ctx.db
 			.query("judgeCompetitionAccess")
 			.withIndex("by_code", (q) => q.eq("code", args.accessCode))
-			.unique();
+			.first();
 
 		if (access) {
 			return {
@@ -645,7 +645,7 @@ export const getJudgeAccessInfo = query({
 		const judge = await ctx.db
 			.query("users")
 			.withIndex("accessCode", (q) => q.eq("accessCode", args.accessCode))
-			.unique();
+			.first();
 
 		if (judge) {
 			return {

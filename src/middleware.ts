@@ -6,16 +6,32 @@ const { auth } = NextAuth(authConfig);
 export default auth((request) => {
 	const { pathname } = new URL(request.url);
 
-	// Allow unauthenticated access
-	if (
-		pathname === "/" ||
-		pathname === "/athlete" ||
-		pathname.startsWith("/athlete/") ||
-		pathname === "/competition" ||
-		pathname.startsWith("/competition/") ||
-		pathname.startsWith("/judge/login/") ||
-		pathname.startsWith("/api")
-	) {
+	const publicPaths = [
+		"/",
+		"/athlete",
+		"/competition",
+		"/judge",
+		"/api",
+		"/about",
+		"/contact",
+		"/legal",
+		"/privacy",
+	];
+
+	const isPublicPath = publicPaths.some(
+		(path) => pathname === path || pathname.startsWith(`${path}/`),
+	);
+
+	// Special case: /judge/competition and its subpaths are NOT public
+	if (pathname.startsWith("/judge/competition")) {
+		if (!request.auth) {
+			return Response.redirect(new URL("/", request.url));
+		}
+		return;
+	}
+
+	// Allow other public paths
+	if (isPublicPath) {
 		return;
 	}
 

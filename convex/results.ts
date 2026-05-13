@@ -595,7 +595,247 @@ export const publishCategoryResults = mutation({
 	},
 });
 
-// TODO: Results by team
+async function getGenderResultsInternal(
+	ctx: QueryCtx,
+	competitionId: Id<"competition">,
+	gender: string,
+) {
+	const turnusList = await ctx.db
+		.query("turnus")
+		.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+		.collect();
+
+	const groups: Doc<"group">[] = [];
+
+	for (const turnus of turnusList) {
+		const groupForTurnus = await ctx.db
+			.query("group")
+			.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+			.collect();
+
+		groups.push(...groupForTurnus);
+	}
+
+	const gymnastIds = [
+		...new Set(groups.flatMap((group: Doc<"group">) => group.gymnastsId)),
+	];
+
+	const gymnasts = (
+		await Promise.all(gymnastIds.map((id) => ctx.db.get(id)))
+	).filter((g) => g !== null && g.gender === gender);
+
+	const gymnastIdSet = new Set(
+		gymnasts.filter((g): g is Doc<"gymnast"> => g !== null).map((g) => g._id),
+	);
+
+	const clubs: Doc<"club">[] = [];
+
+	for (const g of gymnasts) {
+		if (g?.clubId && !clubs.some((c) => c._id === g.clubId)) {
+			const club = await ctx.db.get(g.clubId);
+			if (club) {
+				clubs.push(club);
+			}
+		}
+	}
+	const clubMap = new Map(clubs.map((c) => [c._id, c]));
+
+	// Pre-fetch all scores to get judge panels
+	const allRawScores = [];
+	for (const gymnastId of gymnastIdSet) {
+		const s = await ctx.db
+			.query("score")
+			.withIndex("by_gymnast", (q) => q.eq("gymnastId", gymnastId))
+			.collect();
+		allRawScores.push(...s);
+	}
+
+	const competitionJudgePanels = await ctx.db
+		.query("judgePanel")
+		.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+		.collect();
+	const competitionJudgePanelIds = new Set(
+		competitionJudgePanels.map((jp) => jp._id),
+	);
+
+	const competitionScores = allRawScores.filter((s) =>
+		competitionJudgePanelIds.has(s.judgesPanelId),
+	);
+
+	const judgesPanelMap = new Map(
+		competitionJudgePanels.map((jp) => [jp._id, jp]),
+	);
+
+	const allScores = competitionScores.map((score) => ({
+		...score,
+		apparatus: judgesPanelMap.get(score.judgesPanelId)?.apparatus || "Inconnu",
+	}));
+
+	const results = gymnasts
+		.filter((g): g is Doc<"gymnast"> => g !== null)
+		.map((g) => {
+			const gscores = allScores.filter((s) => s.gymnastId === g._id);
+			const total = gscores.reduce((sum, s) => sum + (s.average ?? 0), 0);
+			const club = g.clubId ? (clubMap.get(g.clubId)?.name ?? null) : null;
+			// Sort individual scores descending for tie-breaking
+			const sortedIndividualScores = gscores
+				.map((s) => s.average ?? 0)
+				.sort((a, b) => b - a);
+
+			return {
+				...g,
+				id: g._id,
+				scores: gscores,
+				sortedIndividualScores,
+				total,
+				club,
+			};
+		});
+
+	results.sort((a, b) => {
+		// 1. Total score
+		if (Math.abs(b.total - a.total) > 0.0001) {
+			return b.total - a.total;
+		}
+
+		// 2. Highest individual scores
+		const maxLen = Math.max(
+			a.sortedIndividualScores.length,
+			b.sortedIndividualScores.length,
+		);
+		for (let i = 0; i < maxLen; i++) {
+			const scoreA = a.sortedIndividualScores[i] ?? 0;
+			const scoreB = b.sortedIndividualScores[i] ?? 0;
+			if (Math.abs(scoreB - scoreA) > 0.0001) {
+				return scoreB - scoreA;
+			}
+		}
+
+		// 3. Youngest first (higher birthYear value means younger)
+		const yearA = Number.parseInt(a.birthYear) || 0;
+		const yearB = Number.parseInt(b.birthYear) || 0;
+		if (yearA !== yearB) {
+			return yearB - yearA;
+		}
+
+		return 0;
+	});
+
+	return results.map((g, i) => ({
+		...g,
+		rank: i + 1,
+	}));
+}
+
+export const allResultsByGenderForExport = query({
+	args: { competitionId: v.id("competition") },
+	handler: async (
+		ctx,
+		{ competitionId },
+	): Promise<{
+		competition: Doc<"competition">;
+		isProvisional: boolean;
+		isUnpublished: boolean;
+		data: Array<{
+			category: { name: string; gender: string };
+			athletes: Array<{
+				id: Id<"gymnast">;
+				firstName: string;
+				lastName: string;
+				birthYear: string;
+				scores: Array<{
+					_id: Id<"score">;
+					apparatus: string;
+					score1: number;
+					score2: number;
+					average: number;
+				}>;
+				total: number;
+				club: string | null;
+				rank: number;
+			}>;
+		}>;
+	}> => {
+		// 1. Get competition info
+		const competition = await ctx.db.get(competitionId);
+		if (!competition) throw new Error("Compétition non trouvée");
+
+		// 2. Determine statuses (provisional, unpublished)
+		// We reuse the logic from allResultsForExport by checking all categories involved
+		const resultsEntries = await ctx.db
+			.query("result")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		const involvedCategoryIds = new Set<string>();
+		for (const turnus of turnuses) {
+			const groups = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", turnus._id))
+				.collect();
+
+			for (const group of groups) {
+				for (const gymnastId of group.gymnastsId) {
+					const gymnast = await ctx.db.get(gymnastId);
+					if (gymnast) {
+						involvedCategoryIds.add(String(gymnast.categoryId));
+					}
+				}
+			}
+		}
+
+		const resultByCat = new Map(
+			resultsEntries.map((re) => [String(re.categoryId), re]),
+		);
+
+		const isProvisional =
+			involvedCategoryIds.size === 0 ||
+			Array.from(involvedCategoryIds).some((catId) => {
+				const re = resultByCat.get(catId);
+				return !re || !re.checked;
+			});
+
+		const isUnpublished =
+			!isProvisional &&
+			Array.from(involvedCategoryIds).some((catId) => {
+				const re = resultByCat.get(catId);
+				return !re || !re.final;
+			});
+
+		// 3. Get results for each gender
+		const exportData = [];
+
+		for (const gender of ["F", "M"]) {
+			const athletes = await getGenderResultsInternal(
+				ctx,
+				competitionId,
+				gender,
+			);
+
+			if (athletes.length > 0) {
+				exportData.push({
+					category: {
+						name: gender === "F" ? "Classement Féminin" : "Classement Masculin",
+						gender: gender,
+					},
+					athletes: athletes,
+				});
+			}
+		}
+
+		return {
+			competition,
+			isProvisional,
+			isUnpublished,
+			data: exportData,
+		};
+	},
+});
 
 // Scores for verification
 export const scoresToVerify = query({

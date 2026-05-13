@@ -13,6 +13,7 @@ import type * as authAdapter from "../authAdapter.js";
 import type * as auth_helpers from "../auth_helpers.js";
 import type * as category from "../category.js";
 import type * as competitions from "../competitions.js";
+import type * as e2e_seeds from "../e2e_seeds.js";
 import type * as group from "../group.js";
 import type * as gymnast from "../gymnast.js";
 import type * as http from "../http.js";
@@ -23,6 +24,7 @@ import type * as presence from "../presence.js";
 import type * as results from "../results.js";
 import type * as schedule from "../schedule.js";
 import type * as scores from "../scores.js";
+import type * as seed from "../seed.js";
 import type * as test_test_utils from "../test/test_utils.js";
 import type * as turnus from "../turnus.js";
 
@@ -46,6 +48,7 @@ declare const fullApi: ApiFromModules<{
   auth_helpers: typeof auth_helpers;
   category: typeof category;
   competitions: typeof competitions;
+  e2e_seeds: typeof e2e_seeds;
   group: typeof group;
   gymnast: typeof gymnast;
   http: typeof http;
@@ -56,6 +59,7 @@ declare const fullApi: ApiFromModules<{
   results: typeof results;
   schedule: typeof schedule;
   scores: typeof scores;
+  seed: typeof seed;
   "test/test_utils": typeof test_test_utils;
   turnus: typeof turnus;
 }>;
