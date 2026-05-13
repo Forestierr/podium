@@ -484,7 +484,7 @@ export default function Page({
 														))}
 													</SelectContent>
 												</Select>
-												<div className="mt-2 text-sm text-gray-700">
+												<div className="mt-2 text-sm dark:text-foreground">
 													Juges sélectionnés:{" "}
 													{field.value
 														.map(
@@ -561,14 +561,14 @@ export default function Page({
 										name="turnusId"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel>Ajouter à tournus</FormLabel>
+												<FormLabel>Sélectionner un tournus</FormLabel>
 												<Select
 													onValueChange={field.onChange}
 													value={field.value}
 												>
 													<FormControl>
 														<SelectTrigger>
-															<SelectValue placeholder="Select a turnus" />
+															<SelectValue placeholder="Sélectionner un tournus" />
 														</SelectTrigger>
 													</FormControl>
 													<SelectContent>
