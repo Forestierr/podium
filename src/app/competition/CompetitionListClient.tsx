@@ -2,28 +2,28 @@
 import { api } from "convex/_generated/api";
 import { useQuery } from "convex/react";
 import {
+	ArrowRight,
 	Calendar,
+	ChevronRight,
 	MapPin,
 	Search,
 	Trophy,
 	Users,
-	ArrowRight,
-	ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { Footer } from "~/components/Footer";
+import GymnastCard from "~/components/GymnastCard";
 import { Header } from "~/components/Header";
-import { Badge } from "~/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
 } from "~/components/ui/accordion";
+import { Badge } from "~/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
-import GymnastCard from "~/components/GymnastCard";
 
 export default function CompetitionListClient() {
 	const [athleteSearch, setAthleteSearch] = useState("");
@@ -41,7 +41,7 @@ export default function CompetitionListClient() {
 		}
 	};
 
-	const getStatus = (startDate: string, endDate: string) => {
+	const getStatus = React.useCallback((startDate: string, endDate: string) => {
 		const now = new Date();
 		const start = new Date(startDate);
 		const end = new Date(endDate);
@@ -49,7 +49,7 @@ export default function CompetitionListClient() {
 		if (now < start) return "À venir";
 		if (now > end) return "Terminée";
 		return "En cours";
-	};
+	}, []);
 
 	const competitions = useQuery(api.competitions.listCompetitions);
 	const gymnasts = useQuery(api.gymnast.listGymnasts);
@@ -84,9 +84,11 @@ export default function CompetitionListClient() {
 		if (!competitions) return [];
 		return [...competitions]
 			.filter((comp) => getStatus(comp.startDate, comp.endDate) === "Terminée")
-			.sort((a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime())
+			.sort(
+				(a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime(),
+			)
 			.slice(0, 5);
-	}, [competitions]);
+	}, [competitions, getStatus]);
 
 	if (competitions === undefined) {
 		return (
@@ -104,7 +106,7 @@ export default function CompetitionListClient() {
 	}
 
 	return (
-		<div className="space-y-4 bg-gray-50/50">
+		<div className="space-y-4 bg-background">
 			<Header />
 			<main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -113,14 +115,18 @@ export default function CompetitionListClient() {
 						{/* Upcoming Competitions */}
 						<section>
 							<div className="flex items-center space-x-2 mb-6">
-								<Calendar className="w-6 h-6 text-primary" />
-								<h2 className="text-2xl font-bold tracking-tight">Compétitions à venir</h2>
+								<Calendar className="w-6 h-6 text-muted-foreground" />
+								<h2 className="text-2xl font-bold tracking-tight">
+									Compétitions à venir
+								</h2>
 							</div>
 
 							{upcoming.length === 0 ? (
-								<Card className="bg-white/50 border-dashed py-12 text-center">
+								<Card className="bg-white/50 border-dashed py-10 text-center">
 									<CardContent>
-										<p className="text-muted-foreground">Aucune compétition à venir pour le moment.</p>
+										<p className="text-muted-foreground">
+											Aucune compétition à venir pour le moment.
+										</p>
 									</CardContent>
 								</Card>
 							) : (
@@ -142,7 +148,9 @@ export default function CompetitionListClient() {
 																<div className="flex items-center space-x-1">
 																	<Calendar className="w-4 h-4" />
 																	<span>
-																		{new Date(competition.startDate).toLocaleDateString("fr-FR", {
+																		{new Date(
+																			competition.startDate,
+																		).toLocaleDateString("fr-FR", {
 																			day: "numeric",
 																			month: "long",
 																			year: "numeric",
@@ -155,8 +163,18 @@ export default function CompetitionListClient() {
 																</div>
 															</div>
 														</div>
-														<Badge className={getStatusColor(getStatus(competition.startDate, competition.endDate))}>
-															{getStatus(competition.startDate, competition.endDate)}
+														<Badge
+															className={getStatusColor(
+																getStatus(
+																	competition.startDate,
+																	competition.endDate,
+																),
+															)}
+														>
+															{getStatus(
+																competition.startDate,
+																competition.endDate,
+															)}
 														</Badge>
 													</div>
 												</CardHeader>
@@ -172,10 +190,19 @@ export default function CompetitionListClient() {
 							<section>
 								<div className="flex items-center space-x-2 mb-4">
 									<Trophy className="w-5 h-5 text-muted-foreground" />
-									<h3 className="text-xl font-semibold">Compétitions passées</h3>
+									<h3 className="text-xl font-semibold">
+										Compétitions passées
+									</h3>
 								</div>
-								<Accordion type="single" collapsible className="bg-white rounded-xl border border-gray-200 px-6">
-									<AccordionItem value="past-competitions" className="border-none">
+								<Accordion
+									type="single"
+									collapsible
+									className="bg-background rounded-xl border border-gray-200 px-6"
+								>
+									<AccordionItem
+										value="past-competitions"
+										className="border-none"
+									>
 										<AccordionTrigger className="text-muted-foreground hover:no-underline py-4">
 											Voir l&apos;historique des compétitions ({past.length})
 										</AccordionTrigger>
@@ -185,12 +212,15 @@ export default function CompetitionListClient() {
 													<Link
 														key={comp._id}
 														href={`/competition/${comp._id}`}
-														className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-all"
+														className="flex items-center justify-between p-3 rounded-lg bg-muted hover:bg-background border border-transparent"
 													>
 														<div className="truncate pr-4">
-															<p className="font-medium truncate">{comp.name}</p>
+															<p className="font-medium truncate">
+																{comp.name}
+															</p>
 															<p className="text-xs text-muted-foreground">
-																{new Date(comp.startDate).getFullYear()} • {comp.location}
+																{new Date(comp.startDate).getFullYear()} •{" "}
+																{comp.location}
 															</p>
 														</div>
 														<ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -207,8 +237,10 @@ export default function CompetitionListClient() {
 						<section className="space-y-6">
 							<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 								<div className="flex items-center space-x-2">
-									<Users className="w-6 h-6 text-primary" />
-									<h2 className="text-2xl font-bold tracking-tight">Athlètes</h2>
+									<Users className="w-6 h-6 text-muted-foreground" />
+									<h2 className="text-2xl font-bold tracking-tight">
+										Athlètes
+									</h2>
 								</div>
 								<div className="relative max-w-sm w-full">
 									<Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -239,11 +271,11 @@ export default function CompetitionListClient() {
 									</Link>
 								))}
 							</div>
-							
+
 							{gymnasts && gymnasts.length > 6 && !athleteSearch && (
 								<div className="text-center pt-4">
 									<p className="text-sm text-muted-foreground">
-										Affichage des 6 premiers athlètes sur {gymnasts.length}. 
+										Affichage des 6 premiers athlètes sur {gymnasts.length}.
 										Utilisez la recherche pour en trouver d&apos;autres.
 									</p>
 								</div>
@@ -253,24 +285,28 @@ export default function CompetitionListClient() {
 
 					{/* Sidebar */}
 					<aside className="space-y-8">
-						<Card className="bg-white border-gray-200">
+						<Card className="bg-background border-gray-200">
 							<CardHeader>
 								<CardTitle className="text-lg flex items-center gap-2">
-									<Trophy className="w-5 h-5 text-yellow-500" />
+									<Trophy className="w-5 h-5 text-muted-foreground" />
 									Derniers résultats
 								</CardTitle>
 							</CardHeader>
 							<CardContent className="space-y-4">
 								{latestResults.length === 0 ? (
-									<p className="text-sm text-muted-foreground italic">Aucun résultat disponible.</p>
+									<p className="text-sm text-muted-foreground italic">
+										Aucun résultat disponible.
+									</p>
 								) : (
 									latestResults.map((comp) => (
 										<Link
 											key={comp._id}
 											href={`/competition/${comp._id}`}
-											className="flex flex-col p-3 rounded-lg hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100"
+											className="flex flex-col p-3 rounded-lg bg-muted transition-colors border border-transparent hover:border-gray-100"
 										>
-											<span className="font-medium text-sm line-clamp-1">{comp.name}</span>
+											<span className="font-medium text-sm line-clamp-1">
+												{comp.name}
+											</span>
 											<span className="text-xs text-muted-foreground mt-1">
 												Résultats complets disponibles
 											</span>
@@ -292,9 +328,10 @@ export default function CompetitionListClient() {
 								</h3>
 							</div>
 							<CardContent className="p-4">
-								<p className="text-sm text-gray-700 leading-relaxed">
-									Vous pouvez suivre les scores en direct pour chaque compétition en cours. 
-									Cliquez sur une compétition &quot;En cours&quot; pour voir les performances en temps réel !
+								<p className="text-sm text-foreground leading-relaxed">
+									Vous pouvez suivre les scores en direct pour chaque
+									compétition en cours. Cliquez sur une compétition &quot;En
+									cours&quot; pour voir les performances en temps réel !
 								</p>
 							</CardContent>
 						</Card>

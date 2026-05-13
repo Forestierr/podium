@@ -3,14 +3,15 @@
 import { motion } from "framer-motion";
 import {
 	Award,
+	Building2,
 	Calendar,
 	ChevronLeft,
-	MapPin,
+	Target,
 	Trophy,
 	User,
-	Building2,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
@@ -20,7 +21,6 @@ import { useQuery } from "convex/react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { Separator } from "~/components/ui/separator";
 
 interface AthleteScore {
 	_id: string;
@@ -28,12 +28,16 @@ interface AthleteScore {
 	average: number;
 	competitionName: string;
 	competitionDate: string;
+	competitionId: string;
 }
 
 interface CompetitionGroup {
+	_id: string;
 	name: string;
 	date: string;
 	scores: AthleteScore[];
+	total?: number;
+	rank?: number;
 }
 
 export default function AthleteProfileClient({
@@ -47,9 +51,9 @@ export default function AthleteProfileClient({
 
 	if (gymnast === undefined) {
 		return (
-			<div className="flex items-center justify-center min-h-screen bg-gray-50/50">
+			<div className="flex items-center justify-center min-h-screen bg-background">
 				<div className="animate-pulse flex flex-col items-center">
-					<div className="h-20 w-20 rounded-full bg-primary/20 mb-4" />
+					<div className="h-20 w-20 rounded-full bg-muted mb-4" />
 					<div className="h-4 w-48 bg-muted rounded mb-2" />
 					<div className="h-3 w-32 bg-muted rounded" />
 				</div>
@@ -59,9 +63,11 @@ export default function AthleteProfileClient({
 
 	if (gymnast === null) {
 		return (
-			<div className="flex flex-col items-center justify-center min-h-screen p-4 text-center bg-gray-50/50">
+			<div className="flex flex-col items-center justify-center min-h-screen p-4 text-center bg-background">
 				<User className="h-16 w-16 text-muted-foreground mb-4 opacity-20" />
-				<h1 className="text-2xl font-bold mb-2">Athlète non trouvé</h1>
+				<h1 className="text-2xl font-bold mb-2 text-foreground">
+					Athlète non trouvé
+				</h1>
 				<p className="text-muted-foreground mb-6">
 					Le profil que vous recherchez n'existe pas ou a été supprimé.
 				</p>
@@ -74,10 +80,16 @@ export default function AthleteProfileClient({
 	const scoresByCompetition = gymnast.scores.reduce(
 		(acc: Record<string, CompetitionGroup>, score: AthleteScore) => {
 			if (!acc[score.competitionName]) {
+				const stats = gymnast.competitionStats?.find(
+					(s) => s.competitionId === score.competitionId,
+				);
 				acc[score.competitionName] = {
+					_id: score.competitionId,
 					name: score.competitionName,
 					date: score.competitionDate,
 					scores: [],
+					total: stats?.total,
+					rank: stats?.rank,
 				};
 			}
 			const group = acc[score.competitionName];
@@ -94,137 +106,164 @@ export default function AthleteProfileClient({
 	);
 
 	return (
-		<div className="min-h-screen bg-gray-50/50">
+		<div className="min-h-screen bg-background text-foreground">
 			<div className="max-w-4xl mx-auto px-4 py-8">
 				<Button
 					variant="ghost"
-					className="mb-6 -ml-2 text-muted-foreground hover:text-foreground transition-colors"
+					className="mb-8 -ml-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all"
 					onClick={() => router.push("/competition")}
 				>
 					<ChevronLeft className="h-4 w-4 mr-1" /> Retour aux compétitions
 				</Button>
 
 				<motion.div
-					initial={{ opacity: 0, y: 20 }}
+					initial={{ opacity: 0, y: 10 }}
 					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.5 }}
-					className="space-y-8"
+					transition={{ duration: 0.4 }}
+					className="space-y-10"
 				>
-					{/* Profile Header & Info Section */}
-					<Card className="border-none shadow-sm overflow-hidden bg-white">
-						<CardContent className="p-0">
-							<div className="bg-primary/5 p-8 flex flex-col md:flex-row items-center gap-8 border-b">
-								<div className="h-32 w-32 rounded-3xl bg-white flex items-center justify-center text-primary shadow-sm border-4 border-white">
-									<span className="text-5xl font-black">
-										{gymnast.firstName[0]}
-										{gymnast.lastName[0]}
-									</span>
-								</div>
-								<div className="text-center md:text-left flex-1 space-y-4">
-									<div className="space-y-1">
-										<div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-											<h1 className="text-4xl font-extrabold tracking-tight text-gray-900">
-												{gymnast.firstName} {gymnast.lastName}
-											</h1>
-											<Badge variant="secondary" className="px-3 py-1 text-sm font-semibold">
-												{gymnast.categoryName}
-											</Badge>
-										</div>
-										<p className="text-lg text-muted-foreground font-medium">
-											Gymnaste de compétition
-										</p>
-									</div>
+					{/* Profile Header */}
+					<div className="flex flex-col md:flex-row items-center md:items-start gap-8">
+						<div className="h-32 w-32 rounded-3xl bg-muted/30 flex items-center justify-center text-muted-foreground shadow-inner border border-border shrink-0">
+							<span className="text-5xl font-black">
+								{gymnast.firstName[0]}
+								{gymnast.lastName[0]}
+							</span>
+						</div>
 
-									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-										<div className="flex items-center gap-3 text-gray-700 bg-white/50 p-2 rounded-lg">
-											<div className="p-2 bg-blue-50 rounded-md text-blue-600">
-												<Building2 className="h-4 w-4" />
-											</div>
-											<div className="flex flex-col">
-												<span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Société / Club</span>
-												<span className="font-semibold">{gymnast.clubName}</span>
-											</div>
-										</div>
-										<div className="flex items-center gap-3 text-gray-700 bg-white/50 p-2 rounded-lg">
-											<div className="p-2 bg-amber-50 rounded-md text-amber-600">
-												<Calendar className="h-4 w-4" />
-											</div>
-											<div className="flex flex-col">
-												<span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Année de naissance</span>
-												<span className="font-semibold">{gymnast.birthYear}</span>
-											</div>
-										</div>
-										<div className="flex items-center gap-3 text-gray-700 bg-white/50 p-2 rounded-lg">
-											<div className="p-2 bg-purple-50 rounded-md text-purple-600">
-												<Award className="h-4 w-4" />
-											</div>
-											<div className="flex flex-col">
-												<span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Sexe</span>
-												<span className="font-semibold">{gymnast.gender === "M" ? "Masculin" : "Féminin"}</span>
-											</div>
-										</div>
-									</div>
+						<div className="flex-1 text-center md:text-left space-y-6">
+							<div className="space-y-2">
+								<div className="flex flex-wrap items-center justify-between gap-3">
+									<h1 className="text-4xl md:text-5xl font-black tracking-tight">
+										{gymnast.firstName} {gymnast.lastName}
+									</h1>
+									<Badge
+										variant="outline"
+										className="px-3 py-1 font-bold text-muted-foreground border-muted-foreground/20"
+									>
+										{gymnast.categoryName}
+									</Badge>
 								</div>
 							</div>
-						</CardContent>
-					</Card>
+
+							<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+								{[
+									{ icon: Building2, label: "Club", value: gymnast.clubName },
+									{ icon: Calendar, label: "Né en", value: gymnast.birthYear },
+									{
+										icon: Award,
+										label: "Sexe",
+										value: gymnast.gender === "M" ? "Masculin" : "Féminin",
+									},
+								].map((item, i) => (
+									<div
+										key={item.label}
+										className="flex items-center gap-3 bg-muted/20 p-3 rounded-xl border border-transparent hover:border-border transition-colors"
+									>
+										<item.icon className="h-4 w-4 text-muted-foreground" />
+										<div className="flex flex-col">
+											<span className="text-[10px] uppercase font-bold text-muted-foreground/70 tracking-wider leading-none mb-1">
+												{item.label}
+											</span>
+											<span className="font-bold text-sm leading-none">
+												{item.value}
+											</span>
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
 
 					{/* Results Section */}
-					<div className="space-y-6">
-						<div className="flex items-center justify-between">
-							<h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-								<Trophy className="h-6 w-6 text-amber-500" /> 
-								Palmarès & Résultats
-							</h2>
-							<div className="text-sm font-medium text-muted-foreground">
-								{competitions.length} compétition{competitions.length > 1 ? 's' : ''} enregistrée{competitions.length > 1 ? 's' : ''}
+					<div className="space-y-8">
+						<div className="flex items-end justify-between border-b border-border pb-4">
+							<div className="space-y-1">
+								<h2 className="text-2xl font-black flex items-center gap-2">
+									<Trophy className="h-6 w-6 text-muted-foreground" />
+									Palmarès
+								</h2>
+								<p className="text-sm text-muted-foreground font-medium">
+									Historique des performances officielles
+								</p>
+							</div>
+							<div className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80 bg-muted/40 px-3 py-1 rounded-full border border-border">
+								{competitions.length} compétition
+								{competitions.length > 1 ? "s" : ""}
 							</div>
 						</div>
 
 						{competitions.length === 0 ? (
-							<Card className="border-dashed bg-white">
-								<CardContent className="py-16 text-center">
-									<Trophy className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
-									<p className="text-muted-foreground font-medium">Aucun résultat enregistré pour le moment.</p>
-								</CardContent>
-							</Card>
+							<div className="py-20 text-center bg-muted/10 rounded-3xl border border-dashed border-border">
+								<Trophy className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+								<p className="text-muted-foreground font-medium">
+									Aucun résultat enregistré.
+								</p>
+							</div>
 						) : (
-							<div className="space-y-8">
+							<div className="space-y-12">
 								{competitions.map((comp, idx) => (
 									<motion.div
 										key={comp.name}
-										initial={{ opacity: 0, x: -10 }}
+										initial={{ opacity: 0, x: -5 }}
 										animate={{ opacity: 1, x: 0 }}
 										transition={{ delay: idx * 0.1 }}
+										className="group"
 									>
-										<Card className="overflow-hidden bg-white shadow-sm border-gray-200">
-											<CardHeader className="bg-gray-50/50 border-b px-6 py-4">
-												<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-													<div className="space-y-1">
-														<CardTitle className="text-xl font-bold text-gray-900">{comp.name}</CardTitle>
-														<div className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
+										<div className="space-y-4">
+											{/* Competition Header */}
+											<div className="flex flex-col md:flex-row md:items-end justify-between gap-4 px-2">
+												<div className="space-y-1">
+													<Link href={`/competition/${comp._id}`}>
+														<h3 className="text-xl font-black group-hover:text-primary transition-colors">
+															{comp.name}
+														</h3>
+													</Link>
+													<div className="flex items-center gap-3 text-sm text-muted-foreground font-bold">
+														<span className="flex items-center gap-1.5 bg-muted/40 px-2 py-0.5 rounded-md">
 															<Calendar className="h-3.5 w-3.5" />
 															{new Date(comp.date).toLocaleDateString("fr-FR", {
-																day: "numeric",
 																month: "long",
 																year: "numeric",
 															})}
-														</div>
+														</span>
 													</div>
-													<Badge variant="outline" className="w-fit bg-white">
-														Saison {new Date(comp.date).getFullYear()}
-													</Badge>
 												</div>
-											</CardHeader>
-											<CardContent className="p-6">
-												<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-													{comp.scores.map((score) => (
-														<div
-															key={score._id}
-															className="relative group p-4 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-md border border-transparent hover:border-gray-100 transition-all duration-300"
-														>
-															<div className="flex flex-col items-center text-center space-y-3">
-																<div className="h-12 w-12 relative grayscale group-hover:grayscale-0 transition-all duration-300">
+
+												<div className="flex items-center justify-end gap-4">
+													{comp.total !== undefined && (
+														<div className="flex flex-col items-end">
+															<span className="text-[10px] uppercase font-black text-muted-foreground/70 tracking-tighter">
+																Score Total
+															</span>
+															<span className="text-3xl font-black tracking-tighter">
+																{comp.total.toFixed(2)}
+															</span>
+														</div>
+													)}
+													{comp.rank !== undefined && (
+														<div className="h-14 w-14 ml-5 rounded-2xl bg-foreground text-background flex flex-col items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+															<span className="text-[10px] font-black uppercase tracking-tighter opacity-70 leading-none mb-0.5">
+																Rang
+															</span>
+															<span className="text-2xl font-black leading-none">
+																{comp.rank}
+															</span>
+														</div>
+													)}
+												</div>
+											</div>
+
+											{/* Scores Grid */}
+											<Card className="bg-card border-border shadow-sm overflow-hidden rounded-2xl">
+												<CardContent className="p-1 md:p-2 !pb-1">
+													<div className="grid grid-cols-2 md:grid-cols-4 gap-1 md:gap-2">
+														{comp.scores.map((score) => (
+															<div
+																key={score._id}
+																className="relative flex flex-col items-center justify-center p-6 bg-muted/10 rounded-xl border border-transparent hover:border-border hover:bg-muted/20 transition-all duration-300"
+															>
+																<div className="h-10 w-10 relative grayscale group-hover:grayscale-0 transition-all duration-500 mb-3">
 																	<Image
 																		src={`/icons/icon_${(score.apparatus ?? "default").toLowerCase()}.svg`}
 																		alt={score.apparatus}
@@ -232,20 +271,20 @@ export default function AthleteProfileClient({
 																		className="object-contain"
 																	/>
 																</div>
-																<div className="space-y-1">
-																	<p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">
+																<div className="text-center">
+																	<p className="text-[10px] text-muted-foreground/70 font-black uppercase tracking-[0.2em] mb-1">
 																		{score.apparatus}
 																	</p>
-																	<p className="text-2xl font-black text-gray-900 tabular-nums">
+																	<p className="text-2xl font-black tabular-nums tracking-tight">
 																		{score.average.toFixed(2)}
 																	</p>
 																</div>
 															</div>
-														</div>
-													))}
-												</div>
-											</CardContent>
-										</Card>
+														))}
+													</div>
+												</CardContent>
+											</Card>
+										</div>
 									</motion.div>
 								))}
 							</div>
