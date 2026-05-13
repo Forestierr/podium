@@ -1,5 +1,7 @@
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import { getCategoryResultsInternal } from "./results";
 
 export const createGymnast = mutation({
 	args: {
@@ -177,6 +179,8 @@ export const getGymnastDetails = query({
 			.collect();
 
 		const scoresWithDetails = [];
+		const competitionIds = new Set<string>();
+
 		for (const s of scores) {
 			const panel = await ctx.db.get(s.judgesPanelId);
 			if (!panel) continue;
@@ -184,12 +188,32 @@ export const getGymnastDetails = query({
 			const competition = await ctx.db.get(panel.competitionId);
 			if (!competition) continue;
 
+			competitionIds.add(competition._id);
+
 			scoresWithDetails.push({
 				...s,
 				apparatus: panel.apparatus,
 				competitionName: competition.name,
 				competitionDate: competition.startDate,
+				competitionId: competition._id,
 			});
+		}
+
+		const competitionStats = [];
+		for (const compId of competitionIds) {
+			const results = await getCategoryResultsInternal(
+				ctx,
+				compId as Id<"competition">,
+				gymnast.categoryId,
+			);
+			const myResult = results.find((r) => r._id === args.gymnastId);
+			if (myResult) {
+				competitionStats.push({
+					competitionId: compId,
+					rank: myResult.rank,
+					total: myResult.total,
+				});
+			}
 		}
 
 		return {
@@ -197,6 +221,7 @@ export const getGymnastDetails = query({
 			clubName: club?.name ?? "Inconnu",
 			categoryName: category?.name ?? "Inconnu",
 			scores: scoresWithDetails,
+			competitionStats,
 		};
 	},
 });
