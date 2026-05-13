@@ -238,7 +238,7 @@ export const getResultByCategory = query({
 	},
 });
 
-async function getCategoryResultsInternal(
+export async function getCategoryResultsInternal(
 	ctx: QueryCtx,
 	competitionId: Id<"competition">,
 	categoryId: Id<"category">,
