@@ -43,12 +43,10 @@ describe("judge", () => {
 		expect(judges[0]?.name).toBe("Judge Dredd");
 		expect(judges[0]?.role).toBe("judge");
 
-		await t
-			.withIdentity({ subject: adminId })
-			.mutation(api.judge.updateJudge, {
-				id: judgeId,
-				name: "Judge Dredd Updated",
-			});
+		await t.withIdentity({ subject: adminId }).mutation(api.judge.updateJudge, {
+			id: judgeId,
+			name: "Judge Dredd Updated",
+		});
 
 		const updatedJudges = await t
 			.withIdentity({ subject: adminId })

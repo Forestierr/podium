@@ -1,8 +1,8 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
-import { getCategoryResultsInternal } from "./results";
 import { requireAdmin } from "./auth_helpers";
+import { getCategoryResultsInternal } from "./results";
 
 export const createGymnast = mutation({
 	args: {

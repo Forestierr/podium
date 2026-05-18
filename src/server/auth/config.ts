@@ -2,6 +2,7 @@ import { SignJWT, importPKCS8 } from "jose";
 import type { NextAuthConfig } from "next-auth";
 
 import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
 import { fetchQuery } from "convex/nextjs";
 import { env } from "~/env";
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
@@ -75,7 +76,7 @@ export const authConfig = {
 				// Try to fetch the role from the database.
 				try {
 					const dbUser = await fetchQuery(api.authAdapter.getUser, {
-						id: token.id as any,
+						id: token.id as Id<"users">,
 						secret: env.CONVEX_AUTH_ADAPTER_SECRET,
 					});
 					if (dbUser) {

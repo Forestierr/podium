@@ -69,12 +69,10 @@ describe("group", () => {
 		expect(group?.apparatusCurrent).toBe("SOL");
 		expect(group?.gymnastsId).toContain(gymnastId);
 
-		await t
-			.withIdentity({ subject: adminId })
-			.mutation(api.group.updateGroup, {
-				id: groupId,
-				apparatusCurrent: "RE",
-			});
+		await t.withIdentity({ subject: adminId }).mutation(api.group.updateGroup, {
+			id: groupId,
+			apparatusCurrent: "RE",
+		});
 
 		const updatedGroup = await t.run(async (ctx) => await ctx.db.get(groupId));
 		expect(updatedGroup?.apparatusCurrent).toBe("RE");

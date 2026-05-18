@@ -1,6 +1,6 @@
-import type { OfflineScore } from "./db";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import type { OfflineScore } from "./db";
 
 export const exportOfflineScoresToPDF = (
 	scores: OfflineScore[],
@@ -30,9 +30,9 @@ export const exportOfflineScoresToPDF = (
 		"Note 2",
 		"Total",
 	];
-	const tableRows: any[] = [];
+	const tableRows: string[][] = [];
 
-	scores.forEach((score) => {
+	for (const score of scores) {
 		// Split name into first and last if possible
 		const nameParts = score.gymnastName.split(" ");
 		const firstName = nameParts[0] || "";
@@ -49,7 +49,7 @@ export const exportOfflineScoresToPDF = (
 			total,
 		];
 		tableRows.push(scoreData);
-	});
+	}
 
 	// Generate table
 	autoTable(doc, {
