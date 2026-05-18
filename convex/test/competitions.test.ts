@@ -64,9 +64,10 @@ describe("deleteCompetition", () => {
 		expect(competition).toBe(true);
 
 		// Check that the second competition is still there
-		const listCompetitions = await t
-			.withIdentity({ subject: adminId })
-			.query(api.competitions.listCompetitions, {});
+		const listCompetitions = await t.query(
+			api.competitions.listCompetitions,
+			{},
+		);
 		expect(Array.isArray(listCompetitions)).toBe(true);
 		expect(listCompetitions.length).toBe(1);
 		expect(listCompetitions[0]?.name).toBe("Compétition 2");
@@ -74,10 +75,8 @@ describe("deleteCompetition", () => {
 });
 
 describe("competitions", () => {
-	it("should return a list of competitions", async () => {
-		const competitions = await t
-			.withIdentity({ subject: adminId })
-			.query(api.competitions.listCompetitions, {});
+	it("should return a list of competitions publicly", async () => {
+		const competitions = await t.query(api.competitions.listCompetitions, {});
 		expect(Array.isArray(competitions)).toBe(true);
 		expect(competitions.length).toBe(2);
 		expect(competitions[0]?.name).toBe("Compétition 1");

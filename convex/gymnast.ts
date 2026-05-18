@@ -22,7 +22,6 @@ export const createGymnast = mutation({
 export const listGymnasts = query({
 	args: {},
 	handler: async (ctx) => {
-		await requireAdmin(ctx);
 		const gymnasts = await ctx.db.query("gymnast").collect();
 
 		const results = [];

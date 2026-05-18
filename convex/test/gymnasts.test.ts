@@ -81,9 +81,7 @@ describe("gymnasts and categories", () => {
 					categoryId,
 				});
 
-			const gymnasts = await t
-				.withIdentity({ subject: adminId })
-				.query(api.gymnast.listGymnasts, {});
+			const gymnasts = await t.query(api.gymnast.listGymnasts, {});
 			expect(gymnasts.length).toBe(1);
 			expect(gymnasts[0]?.firstName).toBe("John");
 			expect(gymnasts[0]?.clubName).toBe("Test Club");

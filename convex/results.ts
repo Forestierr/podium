@@ -29,7 +29,9 @@ export const liveResults = query({
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		const judgePanelIds = turnusList.flatMap((t) => t.judgePanelsId);
+		const judgePanelIds = [
+			...new Set(turnusList.flatMap((t) => t.judgePanelsId)),
+		];
 
 		const judgePanels = await Promise.all(
 			judgePanelIds.map((id) => ctx.db.get(id)),

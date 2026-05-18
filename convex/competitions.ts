@@ -138,7 +138,6 @@ export const updateCompetition = mutation({
 export const listCompetitions = query({
 	args: {},
 	handler: async (ctx: QueryCtx) => {
-		await requireAdmin(ctx);
 		const competitions = await ctx.db.query("competition").collect();
 		return competitions;
 	},
