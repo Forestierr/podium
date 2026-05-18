@@ -138,6 +138,7 @@ export const updateCompetition = mutation({
 export const listCompetitions = query({
 	args: {},
 	handler: async (ctx: QueryCtx) => {
+		await requireAdmin(ctx);
 		const competitions = await ctx.db.query("competition").collect();
 		return competitions;
 	},
@@ -150,6 +151,7 @@ export const updateScore = mutation({
 		score2: v.number(),
 	},
 	handler: async (ctx, { scoreId, score1, score2 }) => {
+		await requireAdmin(ctx);
 		const average = (score1 + score2) / 2;
 
 		await ctx.db.patch(scoreId, {
@@ -167,6 +169,7 @@ export const updateScore = mutation({
 export const validateAll = mutation({
 	args: { competitionId: v.id("competition") },
 	handler: async (ctx, { competitionId }) => {
+		await requireAdmin(ctx);
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
@@ -204,6 +207,7 @@ export const validateAll = mutation({
 export const gymnastsWithScores = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (ctx, { competitionId }) => {
+		await requireAdmin(ctx);
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))

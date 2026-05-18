@@ -75,8 +75,6 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 	};
 
 	const handleInviteJudges = async () => {
-		console.log("Inviting judges:", selectedJudgeIds);
-
 		const invitationPromises = selectedJudgeIds.map(async (judgeId) => {
 			// Find the full judge object from the availableJudges list
 			const judgeToInvite = (
@@ -84,7 +82,6 @@ function AddJudgeDialog({ competitionId }: AddJudgeDialogProps) {
 			)?.find((judge: Doc<"users">) => judge._id === judgeId);
 
 			if (!judgeToInvite) {
-				console.warn(`Judge with ID ${judgeId} not found in available judges.`);
 				return;
 			}
 

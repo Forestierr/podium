@@ -38,8 +38,6 @@ export default function Page({
 		competitionId,
 	}) as ResultWithStats[] | undefined;
 
-	console.log("Fetched results:", results);
-
 	const generateResults = useMutation(api.results.generateResults);
 
 	const handleGenerateResults = async () => {
@@ -94,10 +92,6 @@ export default function Page({
 							stats.totalGymnasts > 0
 								? (stats.fullyScoredGymnasts / stats.totalGymnasts) * 100
 								: 0;
-
-						console.log(
-							`Result ID: ${result._id}, Total Gymnasts: ${stats.totalGymnasts}, Fully Scored Gymnasts: ${stats.fullyScoredGymnasts}, Progress Value: ${progressValue}%`,
-						);
 
 						return (
 							<Link

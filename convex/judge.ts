@@ -3,6 +3,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
 import { getViewerId } from "./auth";
+import { requireAdmin } from "./auth_helpers";
 
 export const createJudge = mutation({
 	args: {
@@ -10,6 +11,7 @@ export const createJudge = mutation({
 		name: v.string(),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const judgeId = await ctx.db.insert("users", {
 			email: args.email,
 			name: args.name,
@@ -27,6 +29,7 @@ export const updateJudge = mutation({
 		email: v.optional(v.string()),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -35,6 +38,7 @@ export const updateJudge = mutation({
 export const deleteJudge = mutation({
 	args: { id: v.id("users") },
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		await ctx.db.delete(args.id);
 	},
 });
@@ -56,6 +60,7 @@ export const createJudgePanel = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const judgeId = await ctx.db.insert("judgePanel", {
 			apparatus: args.apparatus,
 			judgesId: args.judgesId,
@@ -73,6 +78,7 @@ export const updateJudgePanel = mutation({
 		competitionId: v.optional(v.id("competition")),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -81,6 +87,7 @@ export const updateJudgePanel = mutation({
 export const deleteJudgePanel = mutation({
 	args: { id: v.id("judgePanel") },
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const turnuses = await ctx.db.query("turnus").collect();
 
 		// Remove the reference from each turnus
@@ -103,6 +110,7 @@ export const listJudge = query({
 		ignoreJudgeIds: v.array(v.id("users")),
 	},
 	handler: async (ctx: QueryCtx, args) => {
+		await requireAdmin(ctx);
 		const allJudges = await ctx.db
 			.query("users")
 			.filter((u) => u.eq(u.field("role"), "judge"))
@@ -120,6 +128,7 @@ export const listJudgePanels = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx: QueryCtx, args) => {
+		await requireAdmin(ctx);
 		const judgePanels = await ctx.db
 			.query("judgePanel")
 			.withIndex("by_competition", (q) =>
@@ -135,6 +144,7 @@ export const listGymnastsForCompetition = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx: QueryCtx, args) => {
+		await requireAdmin(ctx);
 		// Get all clubCompetitions for this competition
 		const clubCompetitions = await ctx.db
 			.query("clubCompetition")
@@ -253,6 +263,7 @@ export const getAssignedJudgesForCompetition = query({
 		alreadyInvited: v.boolean(),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const now = new Date().getTime();
 
 		// Find all turnuses for the given competition
@@ -332,6 +343,7 @@ export const inviteJudge = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const id = await getViewerId(ctx);
 
 		// Fetch the competition to get its endDate
@@ -377,6 +389,7 @@ export const listJudgesWithAssignmentStatus = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const allJudges = await ctx.db
 			.query("users")
 			.filter((u) => u.eq(u.field("role"), "judge"))
@@ -438,6 +451,7 @@ export const assignJudgeToPanel = mutation({
 		panelId: v.id("judgePanel"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const panel = await ctx.db.get(args.panelId);
 		if (!panel) throw new Error("Panel not found");
 
@@ -456,6 +470,7 @@ export const generateJudgeAccessCode = mutation({
 		expiresAt: v.optional(v.number()),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const code = Math.random().toString(36).substring(2, 10).toUpperCase();
 		let expiration = args.expiresAt;
 
@@ -592,7 +607,8 @@ export const getJudgeByAccessCode = query({
 			const judge = await ctx.db.get(access.judgeId);
 			if (!judge || judge.role !== "judge") return null;
 
-			if (access.expiresAt && access.expiresAt < new Date().getTime()) {
+			const now = new Date().getTime();
+			if (access.expiresAt && access.expiresAt < now) {
 				return null;
 			}
 
@@ -664,6 +680,7 @@ export const unassignJudgeFromPanel = mutation({
 		panelId: v.id("judgePanel"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const panel = await ctx.db.get(args.panelId);
 		if (!panel) throw new Error("Panel not found");
 

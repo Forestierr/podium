@@ -6,6 +6,7 @@ import {
 	mutation,
 	query,
 } from "./_generated/server";
+import { requireAdmin } from "./auth_helpers";
 
 // Create a turnus
 export const createTurnus = mutation({
@@ -35,6 +36,7 @@ export const createTurnus = mutation({
 			judgePanelsId: Id<"judgePanel">[];
 		},
 	) => {
+		await requireAdmin(ctx);
 		const turnus = await ctx.db.insert("turnus", {
 			date,
 			startTime,
@@ -53,6 +55,7 @@ export const deleteTurnus = mutation({
 		turnusId: v.id("turnus"),
 	},
 	handler: async (ctx, { turnusId }: { turnusId: Id<"turnus"> }) => {
+		await requireAdmin(ctx);
 		await ctx.db.delete(turnusId);
 	},
 });
@@ -67,6 +70,7 @@ export const updateTurnus = mutation({
 		judgePanelsId: v.optional(v.array(v.id("judgePanel"))),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -194,6 +198,7 @@ export const rotateTurnus = mutation({
 		turnusId: v.id("turnus"),
 	},
 	handler: async (ctx, { turnusId }) => {
+		await requireAdmin(ctx);
 		const turnus = await ctx.db.get(turnusId);
 		if (!turnus) throw new Error("Turnus not found");
 

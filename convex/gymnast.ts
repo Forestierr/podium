@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { getCategoryResultsInternal } from "./results";
+import { requireAdmin } from "./auth_helpers";
 
 export const createGymnast = mutation({
 	args: {
@@ -13,6 +14,7 @@ export const createGymnast = mutation({
 		categoryId: v.id("category"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		return await ctx.db.insert("gymnast", args);
 	},
 });
@@ -20,6 +22,7 @@ export const createGymnast = mutation({
 export const listGymnasts = query({
 	args: {},
 	handler: async (ctx) => {
+		await requireAdmin(ctx);
 		const gymnasts = await ctx.db.query("gymnast").collect();
 
 		const results = [];
@@ -47,6 +50,7 @@ export const updateGymnast = mutation({
 		categoryId: v.id("category"),
 	},
 	handler: async (ctx, { id, ...args }) => {
+		await requireAdmin(ctx);
 		await ctx.db.patch(id, args);
 	},
 });
@@ -54,6 +58,7 @@ export const updateGymnast = mutation({
 export const deleteGymnast = mutation({
 	args: { id: v.id("gymnast") },
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		await ctx.db.delete(args.id);
 	},
 });
@@ -71,6 +76,7 @@ export const addGymnastToCompetition = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const gymnast = await ctx.db.get(args.gymnastId);
 		if (!gymnast) throw new Error("Gymnast not found");
 
@@ -121,6 +127,7 @@ export const removeGymnastFromCompetition = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		// 1. Remove from participant table
 		const clubCompetitions = await ctx.db
 			.query("clubCompetition")

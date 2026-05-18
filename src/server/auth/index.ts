@@ -56,24 +56,31 @@ const {
 				code: { label: "Code", type: "text" },
 			},
 			async authorize(credentials) {
+				console.log("authorize called with:", credentials);
 				if (!credentials?.code) return null;
 
-				const result = await fetchQuery(api.judge.getJudgeByAccessCode, {
-					accessCode: credentials.code as string,
-				});
+				try {
+					const result = await fetchQuery(api.judge.getJudgeByAccessCode, {
+						accessCode: credentials.code as string,
+					});
+					console.log("fetchQuery result:", result);
 
-				if (result) {
-					return {
-						id: result._id,
-						email: result.email,
-						name: result.name,
-						role: result.role,
-						active: result.active,
-						expiresAt: result.expiresAt,
-						competitionId: result.competitionId,
-					};
+					if (result) {
+						return {
+							id: result._id,
+							email: result.email,
+							name: result.name,
+							role: result.role,
+							active: result.active,
+							expiresAt: result.expiresAt,
+							competitionId: result.competitionId,
+						};
+					}
+					return null;
+				} catch (error) {
+					console.error("fetchQuery error:", error);
+					return null;
 				}
-				return null;
 			},
 		}),
 	],

@@ -82,7 +82,9 @@ describe("results", () => {
 			.withIdentity({ subject: adminId })
 			.mutation(api.results.generateResults, { competitionId });
 
-		const results = await t.query(api.results.listResults, { competitionId });
+		const results = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.listResults, { competitionId });
 		expect(results.length).toBe(1);
 		expect(results[0]?.categoryId).toBe(categoryId);
 	});
@@ -195,9 +197,11 @@ describe("results", () => {
 			.withIdentity({ subject: adminId })
 			.mutation(api.results.generateResults, { competitionId });
 
-		const exportData = await t.query(api.results.allResultsForExport, {
-			competitionId,
-		});
+		const exportData = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.allResultsForExport, {
+				competitionId,
+			});
 		expect(exportData.isProvisional).toBe(true);
 		expect(exportData.isUnpublished).toBe(false);
 
@@ -209,9 +213,11 @@ describe("results", () => {
 				categoryId,
 			});
 
-		const exportData2 = await t.query(api.results.allResultsForExport, {
-			competitionId,
-		});
+		const exportData2 = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.allResultsForExport, {
+				competitionId,
+			});
 		expect(exportData2.isProvisional).toBe(false);
 		expect(exportData2.isUnpublished).toBe(true);
 
@@ -223,9 +229,11 @@ describe("results", () => {
 				categoryId,
 			});
 
-		const exportData3 = await t.query(api.results.allResultsForExport, {
-			competitionId,
-		});
+		const exportData3 = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.allResultsForExport, {
+				competitionId,
+			});
 		expect(exportData3.isProvisional).toBe(false);
 		expect(exportData3.isUnpublished).toBe(false);
 	});

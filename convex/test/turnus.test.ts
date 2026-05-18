@@ -138,7 +138,7 @@ describe("turnus", () => {
 	});
 
 	it("should update and delete a turnus", async () => {
-		await t.mutation(api.turnus.updateTurnus, {
+		await t.withIdentity({ subject: adminId }).mutation(api.turnus.updateTurnus, {
 			id: turnusId,
 			side: "B",
 		});
@@ -146,7 +146,7 @@ describe("turnus", () => {
 		let turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
 		expect(turnus?.side).toBe("B");
 
-		await t.mutation(api.turnus.deleteTurnus, { turnusId });
+		await t.withIdentity({ subject: adminId }).mutation(api.turnus.deleteTurnus, { turnusId });
 		turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
 		expect(turnus).toBeNull();
 	});
@@ -163,7 +163,7 @@ describe("turnus", () => {
 	});
 
 	it("should manual rotate a turnus", async () => {
-		await t.mutation(api.turnus.rotateTurnus, { turnusId });
+		await t.withIdentity({ subject: adminId }).mutation(api.turnus.rotateTurnus, { turnusId });
 
 		const turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
 		expect(turnus?.rotationIndex).toBe(1);

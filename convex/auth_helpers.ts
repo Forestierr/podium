@@ -25,7 +25,7 @@ export async function requireAdmin(
 	ctx: QueryCtx | MutationCtx,
 ): Promise<Doc<"users">> {
 	const user = await getViewer(ctx);
-	if (user?.role !== "admin") {
+	if (!user || user.role !== "admin") {
 		throw new Error("Unauthorized: Admin role required");
 	}
 	return user;
@@ -35,7 +35,7 @@ export async function requireJudge(
 	ctx: QueryCtx | MutationCtx,
 ): Promise<Doc<"users">> {
 	const user = await getViewer(ctx);
-	if (user?.role !== "judge" && user?.role !== "admin") {
+	if (!user || (user.role !== "judge" && user.role !== "admin")) {
 		throw new Error("Unauthorized: Judge role required");
 	}
 	return user;

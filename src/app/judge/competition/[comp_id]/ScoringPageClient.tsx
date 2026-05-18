@@ -4,6 +4,7 @@ import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
 import {
 	Check,
+	FileDown,
 	Loader2,
 	RotateCw,
 	Save,
@@ -39,6 +40,7 @@ import type { Doc, Id } from "convex/_generated/dataModel";
 import { checkTolerance } from "~/lib/score";
 
 import { db } from "~/lib/db";
+import { exportOfflineScoresToPDF } from "~/lib/pdfExport";
 
 type ActiveGymnast = {
 	id: Id<"gymnast">;
@@ -236,6 +238,37 @@ export default function ScoringPageClient({
 	}, [s1, s2]);
 
 	const [isOnline, setIsOnline] = useState(navigator.onLine);
+	const [hasUnsyncedScores, setHasUnsyncedScores] = useState(false);
+
+	// Track unsynced scores
+	useEffect(() => {
+		const checkUnsynced = async () => {
+			const unsynced = await db.scores.filter((score) => !score.synced).count();
+			setHasUnsyncedScores(unsynced > 0);
+		};
+
+		const interval = setInterval(checkUnsynced, 3000);
+		checkUnsynced();
+
+		return () => clearInterval(interval);
+	}, []);
+
+	const handleExportOffline = async () => {
+		const unsynced = await db.scores.filter((score) => !score.synced).toArray();
+
+		if (unsynced.length === 0) {
+			toast.info("Aucune note non-synchronisée à exporter.");
+			return;
+		}
+
+		exportOfflineScoresToPDF(
+			unsynced,
+			competition?.name || "Compétition",
+			session?.user?.name || "Juge",
+			judgePanel?.apparatus || "Engin",
+		);
+		toast.success("Fichier PDF généré avec succès.");
+	};
 
 	useEffect(() => {
 		const goOnline = () => setIsOnline(true);
@@ -253,13 +286,7 @@ export default function ScoringPageClient({
 	// Save score function with offline support
 	useEffect(() => {
 		const syncOfflineScores = async () => {
-			console.log(
-				"État de la connexion:",
-				isOnline ? "En ligne" : "Hors ligne",
-			);
-
 			if (!isOnline) {
-				console.log("Hors ligne. Pas de synchronisation pour le moment.");
 				return;
 			}
 
@@ -267,15 +294,8 @@ export default function ScoringPageClient({
 				.filter((score) => !score.synced)
 				.toArray();
 			if (unsynced.length === 0) {
-				console.log("Pas de scores hors ligne à synchroniser.");
 				return;
 			}
-
-			console.log(
-				"Synchronisation de",
-				unsynced.length,
-				"scores hors-ligne...",
-			);
 
 			for (const score of unsynced) {
 				if (score.id === undefined) continue;
@@ -287,7 +307,6 @@ export default function ScoringPageClient({
 						score2: score.score2,
 					});
 					await db.scores.update(score.id, { synced: true });
-					console.log("Score synchronisé:", score);
 				} catch (error) {
 					// If an error occurs, it means the connection has likely dropped again
 					console.warn(
@@ -314,13 +333,15 @@ export default function ScoringPageClient({
 		// Local save
 		await db.scores.put({
 			gymnastId: activeGymnast.id,
+			gymnastName: activeGymnast.name,
+			categoryName: activeGymnast.category,
 			judgesPanelId: judgesPanelId._id,
+			apparatus: judgesPanelId.apparatus,
 			score1: s1,
 			score2: s2,
 			synced: false,
 		});
 
-		console.log("Score stocké localement.");
 		if (isOnline) {
 			try {
 				// Try to sync with convex immediately if online
@@ -340,8 +361,6 @@ export default function ScoringPageClient({
 						score2: s2,
 					})
 					.modify({ synced: true });
-
-				console.log("Score synchronisé immédiatement.");
 			} catch (error) {
 				console.warn(
 					"Échec de la synchronisation immédiate. Le score sera synchronisé plus tard.",
@@ -572,6 +591,17 @@ export default function ScoringPageClient({
 							</div>
 						</div>
 						<div className="flex items-center space-x-4">
+							{!isOnline && hasUnsyncedScores && (
+								<Button
+									variant="outline"
+									size="sm"
+									className="bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 rounded-xl"
+									onClick={handleExportOffline}
+								>
+									<FileDown className="w-4 h-4 mr-2" />
+									Exporter PDF ({hasUnsyncedScores ? "Notes locales" : ""})
+								</Button>
+							)}
 							<Badge className="bg-green-100 text-green-800 text-base px-4 py-2">
 								Session active
 							</Badge>

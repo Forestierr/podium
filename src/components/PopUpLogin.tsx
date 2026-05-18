@@ -1,5 +1,6 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { DialogClose, DialogDescription } from "./ui/dialog";
 
@@ -38,8 +39,9 @@ export function PopupLogin({ onClose }: PopupLoginProps) {
 									redirect: false,
 								});
 								if (result?.error) {
-									console.error("Sign in error:", result.error);
-									// Display an error message to the user
+									toast.error(
+										"Erreur lors de la connexion. Veuillez réessayer.",
+									);
 								} else {
 									setEmailSent(true);
 								}

@@ -3,15 +3,18 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
+import { setupTestUser } from "./test_utils";
 
 describe("gymnasts and categories", () => {
 	let t: ReturnType<typeof convexTest>;
 	let clubId: Id<"club">;
 	let categoryId: Id<"category">;
 	let competitionId: Id<"competition">;
+	let adminId: Id<"users">;
 
 	beforeEach(async () => {
 		t = convexTest(schema);
+		adminId = await setupTestUser(t, "admin");
 
 		await t.run(async (ctx) => {
 			clubId = await ctx.db.insert("club", {
@@ -32,20 +35,24 @@ describe("gymnasts and categories", () => {
 
 	describe("categories", () => {
 		it("should create, list, and update categories", async () => {
-			const id = await t.mutation(api.category.createCategory, {
-				name: "P1",
-				gender: "M",
-			});
+			const id = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.category.createCategory, {
+					name: "P1",
+					gender: "M",
+				});
 
 			const categories = await t.query(api.category.listCategory, {});
 			expect(categories.length).toBe(1);
 			expect(categories[0]?.name).toBe("P1");
 
-			await t.mutation(api.category.updateCategory, {
-				id,
-				name: "P2",
-				gender: "M",
-			});
+			await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.category.updateCategory, {
+					id,
+					name: "P2",
+					gender: "M",
+				});
 
 			const updated = await t.query(api.category.getCategory, { id });
 			expect(updated?.name).toBe("P2");
@@ -63,54 +70,70 @@ describe("gymnasts and categories", () => {
 		});
 
 		it("should create, list, update and delete gymnasts", async () => {
-			const gymnastId = await t.mutation(api.gymnast.createGymnast, {
-				firstName: "John",
-				lastName: "Doe",
-				birthYear: "2010",
-				gender: "M",
-				clubId,
-				categoryId,
-			});
+			const gymnastId = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.gymnast.createGymnast, {
+					firstName: "John",
+					lastName: "Doe",
+					birthYear: "2010",
+					gender: "M",
+					clubId,
+					categoryId,
+				});
 
-			const gymnasts = await t.query(api.gymnast.listGymnasts, {});
+			const gymnasts = await t
+				.withIdentity({ subject: adminId })
+				.query(api.gymnast.listGymnasts, {});
 			expect(gymnasts.length).toBe(1);
 			expect(gymnasts[0]?.firstName).toBe("John");
 			expect(gymnasts[0]?.clubName).toBe("Test Club");
 			expect(gymnasts[0]?.categoryName).toBe("P1");
 
-			await t.mutation(api.gymnast.updateGymnast, {
-				id: gymnastId,
-				firstName: "Johnny",
-				lastName: "Doe",
-				birthYear: "2010",
-				gender: "M",
-				clubId,
-				categoryId,
-			});
+			await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.gymnast.updateGymnast, {
+					id: gymnastId,
+					firstName: "Johnny",
+					lastName: "Doe",
+					birthYear: "2010",
+					gender: "M",
+					clubId,
+					categoryId,
+				});
 
-			const updatedGymnasts = await t.query(api.gymnast.listGymnasts, {});
+			const updatedGymnasts = await t
+				.withIdentity({ subject: adminId })
+				.query(api.gymnast.listGymnasts, {});
 			expect(updatedGymnasts[0]?.firstName).toBe("Johnny");
 
-			await t.mutation(api.gymnast.deleteGymnast, { id: gymnastId });
-			const emptyGymnasts = await t.query(api.gymnast.listGymnasts, {});
+			await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.gymnast.deleteGymnast, { id: gymnastId });
+			const emptyGymnasts = await t
+				.withIdentity({ subject: adminId })
+				.query(api.gymnast.listGymnasts, {});
 			expect(emptyGymnasts.length).toBe(0);
 		});
 
 		it("should handle gymnast competition registration", async () => {
-			const gymnastId = await t.mutation(api.gymnast.createGymnast, {
-				firstName: "Jane",
-				lastName: "Doe",
-				birthYear: "2012",
-				gender: "F",
-				clubId,
-				categoryId,
-			});
+			const gymnastId = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.gymnast.createGymnast, {
+					firstName: "Jane",
+					lastName: "Doe",
+					birthYear: "2012",
+					gender: "F",
+					clubId,
+					categoryId,
+				});
 
 			// Add to competition
-			await t.mutation(api.gymnast.addGymnastToCompetition, {
-				gymnastId,
-				competitionId,
-			});
+			await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.gymnast.addGymnastToCompetition, {
+					gymnastId,
+					competitionId,
+				});
 
 			// Verify participant entry
 			await t.run(async (ctx) => {
@@ -129,10 +152,12 @@ describe("gymnasts and categories", () => {
 			});
 
 			// Remove from competition
-			await t.mutation(api.gymnast.removeGymnastFromCompetition, {
-				gymnastId,
-				competitionId,
-			});
+			await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.gymnast.removeGymnastFromCompetition, {
+					gymnastId,
+					competitionId,
+				});
 
 			// Verify participant removal
 			await t.run(async (ctx) => {
