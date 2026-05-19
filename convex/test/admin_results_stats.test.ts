@@ -100,9 +100,11 @@ describe("admin results stats bug", () => {
 
 		// 2. Check stats. Alice has 1/1 required scores (AB), but the turnus has 2 panels (AB, BP).
 		// If the bug exists, fullyScoredGymnasts will be 0 because it expects 2 scores.
-		const results = await t.query(api.results.listResults, {
-			competitionId: competitionId,
-		});
+		const results = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.listResults, {
+				competitionId: competitionId,
+			});
 		const girlResult = results.find((r) => r.categoryId === catGirlId);
 
 		expect(girlResult?.stats.totalGymnasts).toBe(1);

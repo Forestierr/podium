@@ -3,15 +3,18 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
+import { setupTestUser } from "./test_utils";
 
 describe("judge", () => {
 	let t: ReturnType<typeof convexTest>;
 	let judgeId: Id<"users">;
 	let competitionId: Id<"competition">;
 	let panelId: Id<"judgePanel">;
+	let adminId: Id<"users">;
 
 	beforeEach(async () => {
 		t = convexTest(schema);
+		adminId = await setupTestUser(t, "admin");
 
 		await t.run(async (ctx) => {
 			competitionId = await ctx.db.insert("competition", {
@@ -26,74 +29,100 @@ describe("judge", () => {
 	});
 
 	it("should create, update and delete a judge", async () => {
-		judgeId = await t.mutation(api.judge.createJudge, {
-			email: "judge@test.com",
-			name: "Judge Dredd",
-		});
+		judgeId = await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.judge.createJudge, {
+				email: "judge@test.com",
+				name: "Judge Dredd",
+			});
 
-		const judges = await t.query(api.judge.listJudge, { ignoreJudgeIds: [] });
+		const judges = await t
+			.withIdentity({ subject: adminId })
+			.query(api.judge.listJudge, { ignoreJudgeIds: [] });
 		expect(judges.length).toBe(1);
 		expect(judges[0]?.name).toBe("Judge Dredd");
 		expect(judges[0]?.role).toBe("judge");
 
-		await t.mutation(api.judge.updateJudge, {
+		await t.withIdentity({ subject: adminId }).mutation(api.judge.updateJudge, {
 			id: judgeId,
 			name: "Judge Dredd Updated",
 		});
 
-		const updatedJudges = await t.query(api.judge.listJudge, {
-			ignoreJudgeIds: [],
-		});
+		const updatedJudges = await t
+			.withIdentity({ subject: adminId })
+			.query(api.judge.listJudge, {
+				ignoreJudgeIds: [],
+			});
 		expect(updatedJudges[0]?.name).toBe("Judge Dredd Updated");
 
-		await t.mutation(api.judge.deleteJudge, { id: judgeId });
-		const emptyJudges = await t.query(api.judge.listJudge, {
-			ignoreJudgeIds: [],
-		});
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.judge.deleteJudge, { id: judgeId });
+		const emptyJudges = await t
+			.withIdentity({ subject: adminId })
+			.query(api.judge.listJudge, {
+				ignoreJudgeIds: [],
+			});
 		expect(emptyJudges.length).toBe(0);
 	});
 
 	it("should manage judge panels", async () => {
-		judgeId = await t.mutation(api.judge.createJudge, {
-			email: "judge2@test.com",
-			name: "Judge 2",
-		});
+		judgeId = await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.judge.createJudge, {
+				email: "judge2@test.com",
+				name: "Judge 2",
+			});
 
-		panelId = await t.mutation(api.judge.createJudgePanel, {
-			apparatus: "SOL",
-			judgesId: [judgeId],
-			competitionId,
-		});
+		panelId = await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.judge.createJudgePanel, {
+				apparatus: "SOL",
+				judgesId: [judgeId],
+				competitionId,
+			});
 
-		const panels = await t.query(api.judge.listJudgePanels, { competitionId });
+		const panels = await t
+			.withIdentity({ subject: adminId })
+			.query(api.judge.listJudgePanels, { competitionId });
 		expect(panels.length).toBe(1);
 		expect(panels[0]?.apparatus).toBe("SOL");
 		expect(panels[0]?.judgesId).toContain(judgeId);
 
 		// Assign another judge (mocked)
-		const judge3Id = await t.mutation(api.judge.createJudge, {
-			email: "judge3@test.com",
-			name: "Judge 3",
-		});
+		const judge3Id = await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.judge.createJudge, {
+				email: "judge3@test.com",
+				name: "Judge 3",
+			});
 
-		await t.mutation(api.judge.assignJudgeToPanel, {
-			judgeId: judge3Id,
-			panelId,
-		});
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.judge.assignJudgeToPanel, {
+				judgeId: judge3Id,
+				panelId,
+			});
 
 		let updatedPanel = (
-			await t.query(api.judge.listJudgePanels, { competitionId })
+			await t
+				.withIdentity({ subject: adminId })
+				.query(api.judge.listJudgePanels, { competitionId })
 		)[0];
 		expect(updatedPanel?.judgesId).toContain(judge3Id);
 
 		// Unassign
-		await t.mutation(api.judge.unassignJudgeFromPanel, {
-			judgeId,
-			panelId,
-		});
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.judge.unassignJudgeFromPanel, {
+				judgeId,
+				panelId,
+			});
 
 		updatedPanel = (
-			await t.query(api.judge.listJudgePanels, { competitionId })
+			await t
+				.withIdentity({ subject: adminId })
+				.query(api.judge.listJudgePanels, { competitionId })
 		)[0];
 		expect(updatedPanel?.judgesId).not.toContain(judgeId);
 		expect(updatedPanel?.judgesId).toContain(judge3Id);
@@ -101,19 +130,23 @@ describe("judge", () => {
 
 	describe("access codes", () => {
 		it("should generate and verify competition-specific access codes", async () => {
-			judgeId = await t.mutation(api.judge.createJudge, {
-				email: "access@test.com",
-				name: "Access Judge",
-			});
+			judgeId = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.judge.createJudge, {
+					email: "access@test.com",
+					name: "Access Judge",
+				});
 
 			// Future date
 			const nextYear = new Date().getTime() + 365 * 24 * 60 * 60 * 1000;
 
-			const code = await t.mutation(api.judge.generateJudgeAccessCode, {
-				judgeId,
-				competitionId,
-				expiresAt: nextYear,
-			});
+			const code = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.judge.generateJudgeAccessCode, {
+					judgeId,
+					competitionId,
+					expiresAt: nextYear,
+				});
 
 			expect(code).toBeDefined();
 			expect(code.length).toBe(8);
@@ -127,19 +160,23 @@ describe("judge", () => {
 		});
 
 		it("should handle expired competition-specific codes", async () => {
-			judgeId = await t.mutation(api.judge.createJudge, {
-				email: "expired@test.com",
-				name: "Expired Judge",
-			});
+			judgeId = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.judge.createJudge, {
+					email: "expired@test.com",
+					name: "Expired Judge",
+				});
 
 			// Past date
 			const yesterday = new Date().getTime() - 24 * 60 * 60 * 1000;
 
-			const code = await t.mutation(api.judge.generateJudgeAccessCode, {
-				judgeId,
-				competitionId,
-				expiresAt: yesterday,
-			});
+			const code = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.judge.generateJudgeAccessCode, {
+					judgeId,
+					competitionId,
+					expiresAt: yesterday,
+				});
 
 			const judgeInfo = await t.query(api.judge.getJudgeByAccessCode, {
 				accessCode: code,
@@ -148,14 +185,18 @@ describe("judge", () => {
 		});
 
 		it("should generate and verify global access codes", async () => {
-			judgeId = await t.mutation(api.judge.createJudge, {
-				email: "global@test.com",
-				name: "Global Judge",
-			});
+			judgeId = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.judge.createJudge, {
+					email: "global@test.com",
+					name: "Global Judge",
+				});
 
-			const code = await t.mutation(api.judge.generateJudgeAccessCode, {
-				judgeId,
-			});
+			const code = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.judge.generateJudgeAccessCode, {
+					judgeId,
+				});
 
 			const judgeInfo = await t.query(api.judge.getJudgeByAccessCode, {
 				accessCode: code,
@@ -168,10 +209,12 @@ describe("judge", () => {
 
 	describe("invitations", () => {
 		it("should invite a judge and generate a code", async () => {
-			judgeId = await t.mutation(api.judge.createJudge, {
-				email: "invite@test.com",
-				name: "Invited Judge",
-			});
+			judgeId = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.judge.createJudge, {
+					email: "invite@test.com",
+					name: "Invited Judge",
+				});
 
 			// We bypass inviteJudge because getViewerId() returns null in tests
 			// and inviteJudge requires a logged in user.
@@ -189,10 +232,9 @@ describe("judge", () => {
 				});
 			});
 
-			const judgesWithStatus = await t.query(
-				api.judge.listJudgesWithAssignmentStatus,
-				{ competitionId },
-			);
+			const judgesWithStatus = await t
+				.withIdentity({ subject: adminId })
+				.query(api.judge.listJudgesWithAssignmentStatus, { competitionId });
 			const invited = judgesWithStatus.find(
 				(j: { _id: string }) => j._id === judgeId,
 			);

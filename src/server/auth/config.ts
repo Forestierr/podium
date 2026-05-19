@@ -1,6 +1,9 @@
 import { SignJWT, importPKCS8 } from "jose";
 import type { NextAuthConfig } from "next-auth";
 
+import { api } from "convex/_generated/api";
+import type { Id } from "convex/_generated/dataModel";
+import { fetchQuery } from "convex/nextjs";
 import { env } from "~/env";
 import { ConvexAdapter } from "~/server/auth/ConvexAdapter";
 
@@ -23,6 +26,11 @@ export const authConfig = {
 	session: { strategy: "jwt" },
 	callbacks: {
 		async signIn({ user, account }) {
+			console.log("SignIn callback:", {
+				userRole: user.role,
+				provider: account?.provider,
+				expiresAt: user.expiresAt,
+			});
 			// Always allow admins from database
 			if (user.role === "admin") {
 				return true;
@@ -63,6 +71,22 @@ export const authConfig = {
 				token.active = user.active;
 				token.expiresAt = user.expiresAt;
 				token.competitionId = user.competitionId;
+			} else if (token.id && !token.role) {
+				// If we have an ID but no role, it might be a stale session.
+				// Try to fetch the role from the database.
+				try {
+					const dbUser = await fetchQuery(api.authAdapter.getUser, {
+						id: token.id as Id<"users">,
+						secret: env.CONVEX_AUTH_ADAPTER_SECRET,
+					});
+					if (dbUser) {
+						token.role = dbUser.role;
+						token.active = dbUser.active;
+						token.expiresAt = dbUser.expiresAt;
+					}
+				} catch (error) {
+					console.error("Failed to fetch user role for token:", error);
+				}
 			}
 			return token;
 		},

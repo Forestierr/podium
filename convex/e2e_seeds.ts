@@ -245,6 +245,18 @@ export const seedRotationFlow = mutation({
 			.collect();
 		for (const u of leftoverUsers) await ctx.db.delete(u._id);
 
+		const leftoverAccessSOL = await ctx.db
+			.query("judgeCompetitionAccess")
+			.withIndex("by_code", (q) => q.eq("code", "CODE-SOL"))
+			.collect();
+		for (const a of leftoverAccessSOL) await ctx.db.delete(a._id);
+
+		const leftoverAccessRE = await ctx.db
+			.query("judgeCompetitionAccess")
+			.withIndex("by_code", (q) => q.eq("code", "CODE-RE"))
+			.collect();
+		for (const a of leftoverAccessRE) await ctx.db.delete(a._id);
+
 		// --- Seeding ---
 		const competitionId = await ctx.db.insert("competition", {
 			name: "Rotation E2E",

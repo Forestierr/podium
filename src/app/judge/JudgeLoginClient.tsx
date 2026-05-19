@@ -24,8 +24,6 @@ export default function JudgeLoginClient() {
 	const [isLoading, setIsLoading] = useState(false);
 	const [fingerprint, setFingerprint] = useState("");
 	const convex = useConvex();
-	const incrementRateLimit = useMutation(api.judge.incrementRateLimit);
-	const resetRateLimit = useMutation(api.judge.resetRateLimit);
 
 	// Simple client fingerprint to track attempts even if code changes
 	useEffect(() => {
@@ -44,33 +42,32 @@ export default function JudgeLoginClient() {
 
 		setIsLoading(true);
 		try {
-			// 1. Check Rate Limit in Convex (Query - throws if locked out)
-			await convex.query(api.judge.checkRateLimit, { key: fingerprint });
-
-			// 2. Fetch access info to know where to redirect
+			// 1. Fetch access info to know where to redirect
+			// This can stay as a query since it doesn't leak much and we still rate limit the actual login
 			const accessInfo = await convex.query(api.judge.getJudgeAccessInfo, {
 				accessCode: normalizedCode,
 			});
 
-			// 3. Attempt login and redirect
+			// 2. Attempt login and redirect
+			// The rate limit check and increment is now handled INSIDE the authorize call via verifyJudgeCode mutation
 			const redirectTo = accessInfo?.competitionId
 				? `/judge/competition/${accessInfo.competitionId}`
 				: "/competition";
 
 			const result = await signIn("judge-code", {
 				code: normalizedCode,
+				fingerprint: fingerprint,
 				redirect: false,
 			});
 
 			if (result?.error) {
-				// Increment rate limit on failure
-				await incrementRateLimit({ key: fingerprint });
-				toast.error("Code d'accès invalide.");
+				toast.error(
+					result.error === "CredentialsSignin"
+						? "Code d'accès invalide ou trop de tentatives."
+						: result.error,
+				);
 			} else {
-				// Reset rate limit on success
-				await resetRateLimit({ key: fingerprint });
 				toast.success("Connexion réussie !");
-
 				// Manually redirect on success
 				window.location.href = redirectTo;
 			}

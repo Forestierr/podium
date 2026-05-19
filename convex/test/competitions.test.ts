@@ -75,7 +75,7 @@ describe("deleteCompetition", () => {
 });
 
 describe("competitions", () => {
-	it("should return a list of competitions", async () => {
+	it("should return a list of competitions publicly", async () => {
 		const competitions = await t.query(api.competitions.listCompetitions, {});
 		expect(Array.isArray(competitions)).toBe(true);
 		expect(competitions.length).toBe(2);
@@ -121,9 +121,11 @@ describe("competitions", () => {
 			// In a real scenario we would have gymnasts and scores
 		});
 
-		const result = await t.mutation(api.competitions.validateAll, {
-			competitionId: mockCompetitionId,
-		});
+		const result = await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.competitions.validateAll, {
+				competitionId: mockCompetitionId,
+			});
 		expect(result).toBe(true);
 	});
 });

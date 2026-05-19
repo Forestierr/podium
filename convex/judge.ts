@@ -3,6 +3,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 
 import { getViewerId } from "./auth";
+import { requireAdmin } from "./auth_helpers";
 
 export const createJudge = mutation({
 	args: {
@@ -10,6 +11,7 @@ export const createJudge = mutation({
 		name: v.string(),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const judgeId = await ctx.db.insert("users", {
 			email: args.email,
 			name: args.name,
@@ -27,6 +29,7 @@ export const updateJudge = mutation({
 		email: v.optional(v.string()),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -35,6 +38,27 @@ export const updateJudge = mutation({
 export const deleteJudge = mutation({
 	args: { id: v.id("users") },
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
+
+		// 1. Remove from all judge panels
+		const panels = await ctx.db.query("judgePanel").collect();
+		for (const panel of panels) {
+			if (panel.judgesId.includes(args.id)) {
+				const updatedJudgesId = panel.judgesId.filter((j) => j !== args.id);
+				await ctx.db.patch(panel._id, { judgesId: updatedJudgesId });
+			}
+		}
+
+		// 2. Remove competition access entries
+		const accessEntries = await ctx.db
+			.query("judgeCompetitionAccess")
+			.filter((q) => q.eq(q.field("judgeId"), args.id))
+			.collect();
+		for (const entry of accessEntries) {
+			await ctx.db.delete(entry._id);
+		}
+
+		// 3. Finally delete the user
 		await ctx.db.delete(args.id);
 	},
 });
@@ -56,6 +80,7 @@ export const createJudgePanel = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const judgeId = await ctx.db.insert("judgePanel", {
 			apparatus: args.apparatus,
 			judgesId: args.judgesId,
@@ -73,6 +98,7 @@ export const updateJudgePanel = mutation({
 		competitionId: v.optional(v.id("competition")),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -81,9 +107,19 @@ export const updateJudgePanel = mutation({
 export const deleteJudgePanel = mutation({
 	args: { id: v.id("judgePanel") },
 	handler: async (ctx, args) => {
-		const turnuses = await ctx.db.query("turnus").collect();
+		await requireAdmin(ctx);
 
-		// Remove the reference from each turnus
+		const panel = await ctx.db.get(args.id);
+		if (!panel) return;
+
+		// 1. Remove references from turnuses
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) =>
+				q.eq("competitionId", panel.competitionId),
+			)
+			.collect();
+
 		for (const turnus of turnuses) {
 			if (turnus.judgePanelsId.includes(args.id)) {
 				const updatedPanelIds = turnus.judgePanelsId.filter(
@@ -93,7 +129,16 @@ export const deleteJudgePanel = mutation({
 			}
 		}
 
-		// Finally, delete the judge panel itself
+		// 2. Delete all scores associated with this panel
+		const scores = await ctx.db
+			.query("score")
+			.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", args.id))
+			.collect();
+		for (const score of scores) {
+			await ctx.db.delete(score._id);
+		}
+
+		// 3. Finally, delete the judge panel itself
 		await ctx.db.delete(args.id);
 	},
 });
@@ -103,6 +148,7 @@ export const listJudge = query({
 		ignoreJudgeIds: v.array(v.id("users")),
 	},
 	handler: async (ctx: QueryCtx, args) => {
+		await requireAdmin(ctx);
 		const allJudges = await ctx.db
 			.query("users")
 			.filter((u) => u.eq(u.field("role"), "judge"))
@@ -120,6 +166,7 @@ export const listJudgePanels = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx: QueryCtx, args) => {
+		await requireAdmin(ctx);
 		const judgePanels = await ctx.db
 			.query("judgePanel")
 			.withIndex("by_competition", (q) =>
@@ -135,6 +182,7 @@ export const listGymnastsForCompetition = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx: QueryCtx, args) => {
+		await requireAdmin(ctx);
 		// Get all clubCompetitions for this competition
 		const clubCompetitions = await ctx.db
 			.query("clubCompetition")
@@ -253,6 +301,7 @@ export const getAssignedJudgesForCompetition = query({
 		alreadyInvited: v.boolean(),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const now = new Date().getTime();
 
 		// Find all turnuses for the given competition
@@ -332,6 +381,7 @@ export const inviteJudge = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const id = await getViewerId(ctx);
 
 		// Fetch the competition to get its endDate
@@ -377,6 +427,7 @@ export const listJudgesWithAssignmentStatus = query({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const allJudges = await ctx.db
 			.query("users")
 			.filter((u) => u.eq(u.field("role"), "judge"))
@@ -438,6 +489,7 @@ export const assignJudgeToPanel = mutation({
 		panelId: v.id("judgePanel"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const panel = await ctx.db.get(args.panelId);
 		if (!panel) throw new Error("Panel not found");
 
@@ -456,6 +508,7 @@ export const generateJudgeAccessCode = mutation({
 		expiresAt: v.optional(v.number()),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const code = Math.random().toString(36).substring(2, 10).toUpperCase();
 		let expiration = args.expiresAt;
 
@@ -592,7 +645,8 @@ export const getJudgeByAccessCode = query({
 			const judge = await ctx.db.get(access.judgeId);
 			if (!judge || judge.role !== "judge") return null;
 
-			if (access.expiresAt && access.expiresAt < new Date().getTime()) {
+			const now = new Date().getTime();
+			if (access.expiresAt && access.expiresAt < now) {
 				return null;
 			}
 
@@ -664,11 +718,110 @@ export const unassignJudgeFromPanel = mutation({
 		panelId: v.id("judgePanel"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const panel = await ctx.db.get(args.panelId);
 		if (!panel) throw new Error("Panel not found");
 
 		await ctx.db.patch(args.panelId, {
 			judgesId: panel.judgesId.filter((id) => id !== args.judgeId),
 		});
+	},
+});
+
+export const verifyJudgeCode = mutation({
+	args: {
+		accessCode: v.string(),
+		fingerprint: v.string(),
+	},
+	handler: async (ctx, args) => {
+		const key = args.fingerprint;
+		const now = Date.now();
+		const MAX_ATTEMPTS = 5;
+		const LOCKOUT_MS = 60000;
+
+		// 1. Check Rate Limit
+		const limit = await ctx.db
+			.query("rateLimits")
+			.withIndex("by_key", (q) => q.eq("key", key))
+			.unique();
+
+		if (limit) {
+			if (
+				limit.attempts >= MAX_ATTEMPTS &&
+				now - limit.lastAttempt < LOCKOUT_MS
+			) {
+				const remaining = Math.ceil(
+					(LOCKOUT_MS - (now - limit.lastAttempt)) / 1000,
+				);
+				throw new Error(
+					`Trop de tentatives. Réessayez dans ${remaining} secondes.`,
+				);
+			}
+		}
+
+		// 2. Verify Code
+		// (Logic copied from getJudgeByAccessCode)
+		const access = await ctx.db
+			.query("judgeCompetitionAccess")
+			.withIndex("by_code", (q) => q.eq("code", args.accessCode))
+			.first();
+
+		let judge = null;
+		let competitionId = undefined;
+		let expiresAt = undefined;
+
+		if (access) {
+			const j = await ctx.db.get(access.judgeId);
+			if (j && j.role === "judge") {
+				const exp = access.expiresAt && access.expiresAt < now;
+				if (!exp) {
+					judge = j;
+					competitionId = access.competitionId;
+					expiresAt = access.expiresAt ?? j.expiresAt;
+				}
+			}
+		} else {
+			const j = await ctx.db
+				.query("users")
+				.withIndex("accessCode", (q) => q.eq("accessCode", args.accessCode))
+				.first();
+
+			if (j && j.role === "judge") {
+				const exp = j.accessCodeExpiresAt && j.accessCodeExpiresAt < now;
+				if (!exp) {
+					judge = j;
+				}
+			}
+		}
+
+		if (!judge) {
+			// Increment rate limit on failure
+			if (limit) {
+				const newAttempts =
+					now - limit.lastAttempt > LOCKOUT_MS ? 1 : limit.attempts + 1;
+				await ctx.db.patch(limit._id, {
+					attempts: newAttempts,
+					lastAttempt: now,
+				});
+			} else {
+				await ctx.db.insert("rateLimits", {
+					key,
+					attempts: 1,
+					lastAttempt: now,
+				});
+			}
+			return null;
+		}
+
+		// 3. Reset rate limit on success
+		if (limit) {
+			await ctx.db.delete(limit._id);
+		}
+
+		return {
+			...judge,
+			competitionId,
+			expiresAt,
+		};
 	},
 });

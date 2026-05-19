@@ -1,6 +1,8 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import { getViewerId } from "./auth";
+import { requireAdmin } from "./auth_helpers";
 import { getCategoryResultsInternal } from "./results";
 
 export const createGymnast = mutation({
@@ -13,6 +15,7 @@ export const createGymnast = mutation({
 		categoryId: v.id("category"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		return await ctx.db.insert("gymnast", args);
 	},
 });
@@ -47,6 +50,7 @@ export const updateGymnast = mutation({
 		categoryId: v.id("category"),
 	},
 	handler: async (ctx, { id, ...args }) => {
+		await requireAdmin(ctx);
 		await ctx.db.patch(id, args);
 	},
 });
@@ -54,6 +58,36 @@ export const updateGymnast = mutation({
 export const deleteGymnast = mutation({
 	args: { id: v.id("gymnast") },
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
+
+		// 1. Remove from all groups
+		const groups = await ctx.db.query("group").collect();
+		for (const g of groups) {
+			if (g.gymnastsId.includes(args.id)) {
+				const updatedGymnasts = g.gymnastsId.filter((id) => id !== args.id);
+				await ctx.db.patch(g._id, { gymnastsId: updatedGymnasts });
+			}
+		}
+
+		// 2. Delete all scores for this gymnast
+		const scores = await ctx.db
+			.query("score")
+			.withIndex("by_gymnast", (q) => q.eq("gymnastId", args.id))
+			.collect();
+		for (const s of scores) {
+			await ctx.db.delete(s._id);
+		}
+
+		// 3. Delete all participant entries
+		const participants = await ctx.db
+			.query("participant")
+			.filter((q) => q.eq(q.field("gymnastId"), args.id))
+			.collect();
+		for (const p of participants) {
+			await ctx.db.delete(p._id);
+		}
+
+		// 4. Finally delete the gymnast
 		await ctx.db.delete(args.id);
 	},
 });
@@ -71,6 +105,7 @@ export const addGymnastToCompetition = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const gymnast = await ctx.db.get(args.gymnastId);
 		if (!gymnast) throw new Error("Gymnast not found");
 
@@ -121,6 +156,7 @@ export const removeGymnastFromCompetition = mutation({
 		competitionId: v.id("competition"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		// 1. Remove from participant table
 		const clubCompetitions = await ctx.db
 			.query("clubCompetition")
@@ -170,6 +206,10 @@ export const getGymnastDetails = query({
 		const gymnast = await ctx.db.get(args.gymnastId);
 		if (!gymnast) return null;
 
+		const viewerId = await getViewerId(ctx);
+		const viewer = viewerId ? await ctx.db.get(viewerId) : null;
+		const isViewerAdmin = viewer?.role === "admin";
+
 		const club = await ctx.db.get(gymnast.clubId);
 		const category = await ctx.db.get(gymnast.categoryId);
 
@@ -179,7 +219,7 @@ export const getGymnastDetails = query({
 			.collect();
 
 		const scoresWithDetails = [];
-		const competitionIds = new Set<string>();
+		const competitionIds = new Set<Id<"competition">>();
 
 		for (const s of scores) {
 			const panel = await ctx.db.get(s.judgesPanelId);
@@ -201,18 +241,28 @@ export const getGymnastDetails = query({
 
 		const competitionStats = [];
 		for (const compId of competitionIds) {
-			const results = await getCategoryResultsInternal(
-				ctx,
-				compId as Id<"competition">,
-				gymnast.categoryId,
-			);
-			const myResult = results.find((r) => r._id === args.gymnastId);
-			if (myResult) {
-				competitionStats.push({
-					competitionId: compId,
-					rank: myResult.rank,
-					total: myResult.total,
-				});
+			// Check if results are final for this category and competition
+			const resultStatus = await ctx.db
+				.query("result")
+				.withIndex("by_competition_and_category", (q) =>
+					q.eq("competitionId", compId).eq("categoryId", gymnast.categoryId),
+				)
+				.unique();
+
+			if (isViewerAdmin || resultStatus?.final) {
+				const results = await getCategoryResultsInternal(
+					ctx,
+					compId,
+					gymnast.categoryId,
+				);
+				const myResult = results.find((r) => r._id === args.gymnastId);
+				if (myResult) {
+					competitionStats.push({
+						competitionId: compId,
+						rank: myResult.rank,
+						total: myResult.total,
+					});
+				}
 			}
 		}
 

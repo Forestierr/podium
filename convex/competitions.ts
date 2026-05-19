@@ -3,6 +3,7 @@ import type { Id } from "./_generated/dataModel";
 import type { Doc } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
 import { requireAdmin } from "./auth_helpers";
+import { internalRotateIfComplete } from "./turnus";
 
 // Create competition
 export const createCompetition = mutation({
@@ -49,6 +50,85 @@ export const deleteCompetition = mutation({
 	},
 	handler: async (ctx, { competitionId }) => {
 		await requireAdmin(ctx);
+
+		// 1. Delete all turnuses and their groups
+		const turnuses = await ctx.db
+			.query("turnus")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		for (const t of turnuses) {
+			const groups = await ctx.db
+				.query("group")
+				.withIndex("by_turnus", (q) => q.eq("turnusId", t._id))
+				.collect();
+			for (const g of groups) {
+				await ctx.db.delete(g._id);
+			}
+			await ctx.db.delete(t._id);
+		}
+
+		// 2. Delete all judge panels and their scores
+		const panels = await ctx.db
+			.query("judgePanel")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+
+		for (const p of panels) {
+			const scores = await ctx.db
+				.query("score")
+				.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", p._id))
+				.collect();
+			for (const s of scores) {
+				await ctx.db.delete(s._id);
+			}
+			await ctx.db.delete(p._id);
+		}
+
+		// 3. Delete club competitions and participants
+		const clubComps = await ctx.db
+			.query("clubCompetition")
+			.filter((q) => q.eq(q.field("competitionId"), competitionId))
+			.collect();
+
+		for (const cc of clubComps) {
+			const participants = await ctx.db
+				.query("participant")
+				.filter((q) => q.eq(q.field("clubCompetitionId"), cc._id))
+				.collect();
+			for (const p of participants) {
+				await ctx.db.delete(p._id);
+			}
+			await ctx.db.delete(cc._id);
+		}
+
+		// 4. Delete judge access entries
+		const accessEntries = await ctx.db
+			.query("judgeCompetitionAccess")
+			.filter((q) => q.eq(q.field("competitionId"), competitionId))
+			.collect();
+		for (const entry of accessEntries) {
+			await ctx.db.delete(entry._id);
+		}
+
+		// 5. Delete results
+		const results = await ctx.db
+			.query("result")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+		for (const r of results) {
+			await ctx.db.delete(r._id);
+		}
+
+		const teamResults = await ctx.db
+			.query("teamResult")
+			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
+			.collect();
+		for (const tr of teamResults) {
+			await ctx.db.delete(tr._id);
+		}
+
+		// 6. Finally delete the competition itself
 		await ctx.db.delete(competitionId);
 		return true;
 	},
@@ -150,7 +230,23 @@ export const updateScore = mutation({
 		score2: v.number(),
 	},
 	handler: async (ctx, { scoreId, score1, score2 }) => {
-		const average = (score1 + score2) / 2;
+		await requireAdmin(ctx);
+
+		const score = await ctx.db.get(scoreId);
+		if (!score) throw new Error("Score not found");
+
+		// Calculate average: Only include scores greater than 0 in the average calculation.
+		let sum = 0;
+		let count = 0;
+		if (score1 > 0) {
+			sum += score1;
+			count++;
+		}
+		if (score2 > 0) {
+			sum += score2;
+			count++;
+		}
+		const average = count > 0 ? sum / count : 0;
 
 		await ctx.db.patch(scoreId, {
 			score1,
@@ -158,6 +254,16 @@ export const updateScore = mutation({
 			average,
 			validated: false,
 		});
+
+		// Check for auto-rotation
+		const allTurnus = await ctx.db.query("turnus").collect();
+		const relatedTurnus = allTurnus.find((t) =>
+			t.judgePanelsId.includes(score.judgesPanelId),
+		);
+
+		if (relatedTurnus) {
+			await internalRotateIfComplete(ctx, relatedTurnus._id);
+		}
 
 		return true;
 	},
@@ -167,6 +273,7 @@ export const updateScore = mutation({
 export const validateAll = mutation({
 	args: { competitionId: v.id("competition") },
 	handler: async (ctx, { competitionId }) => {
+		await requireAdmin(ctx);
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
@@ -204,6 +311,7 @@ export const validateAll = mutation({
 export const gymnastsWithScores = query({
 	args: { competitionId: v.id("competition") },
 	handler: async (ctx, { competitionId }) => {
+		await requireAdmin(ctx);
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))

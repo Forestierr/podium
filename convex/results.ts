@@ -8,6 +8,7 @@ import {
 	mutation,
 	query,
 } from "./_generated/server";
+import { requireAdmin } from "./auth_helpers";
 
 // Live results : "20" (or with a select max ~50) last scores for a competition
 export const liveResults = query({
@@ -28,7 +29,9 @@ export const liveResults = query({
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
 			.collect();
 
-		const judgePanelIds = turnusList.flatMap((t) => t.judgePanelsId);
+		const judgePanelIds = [
+			...new Set(turnusList.flatMap((t) => t.judgePanelsId)),
+		];
 
 		const judgePanels = await Promise.all(
 			judgePanelIds.map((id) => ctx.db.get(id)),
@@ -392,6 +395,7 @@ export const listResults = query({
 		ctx: QueryCtx,
 		{ competitionId }: { competitionId: Id<"competition"> },
 	) => {
+		await requireAdmin(ctx);
 		const results = await ctx.db
 			.query("result")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
@@ -489,6 +493,7 @@ export const listResults = query({
 export const generateResults = mutation({
 	args: { competitionId: v.id("competition") },
 	handler: async (ctx, { competitionId }) => {
+		await requireAdmin(ctx);
 		// 1. Get all turnuses for the competition
 		const turnuses = await ctx.db
 			.query("turnus")
@@ -552,6 +557,7 @@ export const validateCategoryResults = mutation({
 			categoryId,
 		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
+		await requireAdmin(ctx);
 		// Validate the results for the specified category in the competition
 		const results = await ctx.db
 			.query("result")
@@ -580,6 +586,7 @@ export const publishCategoryResults = mutation({
 			categoryId,
 		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
+		await requireAdmin(ctx);
 		const results = await ctx.db
 			.query("result")
 			.withIndex("by_competition_and_category", (q) =>
@@ -756,6 +763,7 @@ export const allResultsByGenderForExport = query({
 			}>;
 		}>;
 	}> => {
+		await requireAdmin(ctx);
 		// 1. Get competition info
 		const competition = await ctx.db.get(competitionId);
 		if (!competition) throw new Error("Compétition non trouvée");
@@ -850,6 +858,7 @@ export const scoresToVerify = query({
 			categoryId,
 		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
 	) => {
+		await requireAdmin(ctx);
 		const turnusList = await ctx.db
 			.query("turnus")
 			.withIndex("by_competition", (q) => q.eq("competitionId", competitionId))
@@ -970,6 +979,7 @@ export const allResultsForExport = query({
 			}>;
 		}>;
 	}> => {
+		await requireAdmin(ctx);
 		// 1. Get competition info
 		const competition = await ctx.db.get(competitionId);
 		if (!competition) throw new Error("Compétition non trouvée");

@@ -113,7 +113,9 @@ describe("Judge Rotation and Gender Filtering Logic", () => {
 
 	it("should apply rotation logic (first becomes last) after manual rotation", async () => {
 		// Manual rotate to Rotation 1
-		await t.mutation(api.turnus.rotateTurnus, { turnusId });
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.turnus.rotateTurnus, { turnusId });
 
 		const turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
 		expect(turnus?.rotationIndex).toBe(1);
@@ -166,7 +168,9 @@ describe("Judge Rotation and Gender Filtering Logic", () => {
 		expect(gymnasts.map((g) => g.firstName)).toEqual(["Boy1", "Boy2", "Girl1"]);
 
 		// Rotation 1: BP -> [Boy2, Boy1] (Girl1 filtered, Boy1 moved to end)
-		await t.mutation(api.turnus.rotateTurnus, { turnusId });
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.turnus.rotateTurnus, { turnusId });
 		gymnasts = await t.query(api.turnus.getGymnastsForTurnus, {
 			turnusId,
 			apparatus: "BP",
@@ -178,7 +182,9 @@ describe("Judge Rotation and Gender Filtering Logic", () => {
 		expect(turnus?.isFinished).toBeFalsy();
 
 		// Move to final state
-		await t.mutation(api.turnus.rotateTurnus, { turnusId });
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.turnus.rotateTurnus, { turnusId });
 		turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
 		expect(turnus?.isFinished).toBe(true);
 	});

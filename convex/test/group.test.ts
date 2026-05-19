@@ -55,19 +55,21 @@ describe("group", () => {
 	});
 
 	it("should create, update and delete a group", async () => {
-		groupId = await t.mutation(api.group.createGroup, {
-			apparatusCurrent: "SOL",
-			apparatusStart: "SOL",
-			gymnastsId: [gymnastId],
-			turnusId,
-		});
+		groupId = await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.group.createGroup, {
+				apparatusCurrent: "SOL",
+				apparatusStart: "SOL",
+				gymnastsId: [gymnastId],
+				turnusId,
+			});
 
 		const group = await t.run(async (ctx) => await ctx.db.get(groupId));
 		expect(group).not.toBeNull();
 		expect(group?.apparatusCurrent).toBe("SOL");
 		expect(group?.gymnastsId).toContain(gymnastId);
 
-		await t.mutation(api.group.updateGroup, {
+		await t.withIdentity({ subject: adminId }).mutation(api.group.updateGroup, {
 			id: groupId,
 			apparatusCurrent: "RE",
 		});
@@ -75,7 +77,9 @@ describe("group", () => {
 		const updatedGroup = await t.run(async (ctx) => await ctx.db.get(groupId));
 		expect(updatedGroup?.apparatusCurrent).toBe("RE");
 
-		await t.mutation(api.group.deleteGroup, { id: groupId });
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.group.deleteGroup, { id: groupId });
 		const deletedGroup = await t.run(async (ctx) => await ctx.db.get(groupId));
 		expect(deletedGroup).toBeNull();
 	});

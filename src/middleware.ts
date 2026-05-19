@@ -22,9 +22,19 @@ export default auth((request) => {
 		(path) => pathname === path || pathname.startsWith(`${path}/`),
 	);
 
-	// Special case: /judge/competition and its subpaths are NOT public
+	const user = request.auth?.user;
+
+	// Protect /admin routes
+	if (pathname.startsWith("/admin")) {
+		if (!user || user.role !== "admin") {
+			return Response.redirect(new URL("/", request.url));
+		}
+		return;
+	}
+
+	// Protect /judge/competition and its subpaths
 	if (pathname.startsWith("/judge/competition")) {
-		if (!request.auth) {
+		if (!user || (user.role !== "judge" && user.role !== "admin")) {
 			return Response.redirect(new URL("/", request.url));
 		}
 		return;
@@ -36,7 +46,7 @@ export default auth((request) => {
 	}
 
 	// Reject everything else if not authenticated
-	if (!request.auth) {
+	if (!user) {
 		return Response.redirect(new URL("/", request.url));
 	}
 });

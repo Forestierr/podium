@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { type QueryCtx, mutation, query } from "./_generated/server";
+import { requireAdmin } from "./auth_helpers";
 
 export const createGroup = mutation({
 	args: {
@@ -10,6 +11,7 @@ export const createGroup = mutation({
 		turnusId: v.id("turnus"),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const groupId = await ctx.db.insert("group", {
 			apparatusCurrent: args.apparatusCurrent,
 			apparatusStart: args.apparatusStart,
@@ -29,6 +31,7 @@ export const updateGroup = mutation({
 		gymnastsId: v.optional(v.array(v.id("gymnast"))),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -37,6 +40,7 @@ export const updateGroup = mutation({
 export const deleteGroup = mutation({
 	args: { id: v.id("group") },
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		await ctx.db.delete(args.id);
 	},
 });

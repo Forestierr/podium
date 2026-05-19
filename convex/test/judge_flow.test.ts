@@ -39,27 +39,33 @@ test("judge flow: turnus completion and gymnast persistence", async () => {
 		});
 
 	// 2. Setup category
-	const categoryId = await t.mutation(api.category.createCategory, {
-		name: "Test Category",
-		gender: "M",
-	});
+	const categoryId = await t
+		.withIdentity(adminIdentity as { subject: string })
+		.mutation(api.category.createCategory, {
+			name: "Test Category",
+			gender: "M",
+		});
 
 	// 3. Setup judge panel
-	const panelId = await t.mutation(api.judge.createJudgePanel, {
-		competitionId,
-		apparatus: "SOL",
-		judgesId: [judgeId],
-	});
+	const panelId = await t
+		.withIdentity(adminIdentity as { subject: string })
+		.mutation(api.judge.createJudgePanel, {
+			competitionId,
+			apparatus: "SOL",
+			judgesId: [judgeId],
+		});
 
 	// 4. Setup turnus
-	const turnusId = await t.mutation(api.turnus.createTurnus, {
-		competitionId,
-		date: "2024-01-01",
-		startTime: Date.now() - 10000,
-		endTime: Date.now() + 10000,
-		side: "A",
-		judgePanelsId: [panelId],
-	});
+	const turnusId = await t
+		.withIdentity(adminIdentity as { subject: string })
+		.mutation(api.turnus.createTurnus, {
+			competitionId,
+			date: "2024-01-01",
+			startTime: Date.now() - 10000,
+			endTime: Date.now() + 10000,
+			side: "A",
+			judgePanelsId: [panelId],
+		});
 
 	// 5. Setup club and gymnast
 	const clubId = await t.run(async (ctx) => {
@@ -70,14 +76,16 @@ test("judge flow: turnus completion and gymnast persistence", async () => {
 		});
 	});
 
-	const gymnastId = await t.mutation(api.gymnast.createGymnast, {
-		firstName: "John",
-		lastName: "Doe",
-		gender: "M",
-		categoryId,
-		birthYear: "2010",
-		clubId,
-	});
+	const gymnastId = await t
+		.withIdentity(adminIdentity as { subject: string })
+		.mutation(api.gymnast.createGymnast, {
+			firstName: "John",
+			lastName: "Doe",
+			gender: "M",
+			categoryId,
+			birthYear: "2010",
+			clubId,
+		});
 
 	// 6. Setup group
 	await t.run(async (ctx) => {

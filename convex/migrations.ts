@@ -1,4 +1,5 @@
 import { mutation } from "./_generated/server";
+import { requireAdmin } from "./auth_helpers";
 
 /**
  * Migration pour copier la valeur de 'sex' vers 'gender' dans la table 'category'.
@@ -7,6 +8,7 @@ import { mutation } from "./_generated/server";
 export const migrateSexToGenderInCategories = mutation({
 	args: {},
 	handler: async (ctx) => {
+		await requireAdmin(ctx);
 		const categories = await ctx.db.query("category").collect();
 		let count = 0;
 
@@ -37,6 +39,7 @@ export const migrateSexToGenderInCategories = mutation({
 export const cleanupSexInCategories = mutation({
 	args: {},
 	handler: async (ctx) => {
+		await requireAdmin(ctx);
 		const categories = await ctx.db.query("category").collect();
 		let count = 0;
 

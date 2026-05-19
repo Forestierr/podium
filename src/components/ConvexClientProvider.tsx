@@ -3,7 +3,7 @@
 import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react";
 import type { Session } from "next-auth";
 import { SessionProvider, useSession } from "next-auth/react";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 
 import { env } from "~/env";
 
@@ -27,30 +27,24 @@ export default function ConvexClientProvider({
 }
 
 function useAuth() {
-	const { data: session, update } = useSession();
+	const { data: session, status } = useSession();
 
 	const convexToken = convexTokenFromSession(session);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: no comment
+	const tokenRef = useRef<string | null>(convexToken);
+
+	useEffect(() => {
+		tokenRef.current = convexToken;
+	}, [convexToken]);
+
 	return useMemo(
 		() => ({
-			isLoading: false,
-			isAuthenticated: session !== null,
-			fetchAccessToken: async ({
-				forceRefreshToken,
-			}: {
-				forceRefreshToken: boolean;
-			}) => {
-				if (forceRefreshToken) {
-					const session = await update();
-
-					return convexTokenFromSession(session);
-				}
-				return convexToken;
+			isLoading: status === "loading",
+			isAuthenticated: status === "authenticated",
+			fetchAccessToken: async () => {
+				return tokenRef.current;
 			},
 		}),
-		// We only care about the user changes, and don't want to
-		// bust the memo when we fetch a new token.
-		[JSON.stringify(session?.user)],
+		[status],
 	);
 }
 

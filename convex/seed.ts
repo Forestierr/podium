@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation } from "./_generated/server";
+import { requireAdmin } from "./auth_helpers";
 
 export const createuserWithRole = mutation({
 	args: {
@@ -8,6 +9,7 @@ export const createuserWithRole = mutation({
 		role: v.string(),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const judgeId = await ctx.db.insert("users", {
 			email: args.email,
 			name: args.name,
@@ -22,6 +24,7 @@ export const deleteUser = mutation({
 		email: v.string(),
 	},
 	handler: async (ctx, args) => {
+		await requireAdmin(ctx);
 		const user = await ctx.db
 			.query("users")
 			.filter((q) => q.eq(q.field("email"), args.email))

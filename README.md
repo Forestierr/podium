@@ -125,6 +125,46 @@ Pour l’arrêter :
 Allez sur : 
 http://<IP_PUBLIC_DE_LA_VM>:80
 
+---
+
+## Tests
+
+Le projet dispose d'une suite de tests complète, divisée en tests d'intégration (Vitest) et tests de bout en bout (E2E, Cypress).
+
+### 1. Tests d'intégration (Convex & Logic)
+
+Ces tests vérifient la logique métier du backend Convex et les fonctions utilitaires.
+
+```bash
+# Lancer tous les tests Vitest
+npm run test
+```
+
+### 2. Tests de bout en bout (E2E) avec Cypress
+
+Les tests E2E simulent le parcours réel des utilisateurs (administrateurs, juges, spectateurs).
+
+#### Configuration requise
+
+Avant de lancer les tests E2E pour la première fois, vous devez configurer les variables d'environnement de Cypress :
+
+1. Copiez le fichier d'exemple :
+   ```bash
+   # Sur Windows (PowerShell) :
+   cp cypress.env.json.example cypress.env.json
+   ```
+2. Remplissez `cypress.env.json` avec les mêmes valeurs que votre `.env.local` (notamment les secrets Convex pour le seeding des données).
+
+#### Exécution
+
+```bash
+# Lancer les tests E2E en mode "headless"
+npm run test:e2e
+
+# Ouvrir l'interface interactive de Cypress
+npx cypress open
+```
+
 ## Autheurs
 
 - [a2va](https://github.com/A2va)

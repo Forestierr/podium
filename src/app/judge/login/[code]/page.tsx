@@ -15,8 +15,6 @@ export default function JudgeLoginPage() {
 	const [error, setError] = useState<string | null>(null);
 	const hasAttempted = useRef(false);
 	const convex = useConvex();
-	const incrementRateLimit = useMutation(api.judge.incrementRateLimit);
-	const resetRateLimit = useMutation(api.judge.resetRateLimit);
 
 	const accessInfo = useQuery(api.judge.getJudgeAccessInfo, {
 		accessCode: code,
@@ -36,20 +34,20 @@ export default function JudgeLoginPage() {
 						localStorage.setItem("judge_fp", fp);
 					}
 
-					// 2. Check rate limit (Query)
-					await convex.query(api.judge.checkRateLimit, { key: fp });
-
-					// 3. SignIn
+					// 2. SignIn - Server side mutation handles rate limiting
 					const result = await signIn("judge-code", {
 						code,
+						fingerprint: fp,
 						redirect: false,
 					});
 
 					if (result?.error) {
-						await incrementRateLimit({ key: fp });
-						setError("Code invalide ou expiré.");
+						setError(
+							result.error === "CredentialsSignin"
+								? "Code invalide ou trop de tentatives."
+								: result.error,
+						);
 					} else {
-						await resetRateLimit({ key: fp });
 						if (accessInfo.competitionId) {
 							router.push(`/judge/competition/${accessInfo.competitionId}`);
 						} else {
@@ -58,9 +56,7 @@ export default function JudgeLoginPage() {
 					}
 				} catch (e) {
 					const message =
-						e instanceof Error
-							? e.message
-							: "Trop de tentatives. Veuillez patienter.";
+						e instanceof Error ? e.message : "Une erreur est survenue.";
 					setError(message);
 				}
 			} else if (code && accessInfo === null && !hasAttempted.current) {
@@ -69,7 +65,7 @@ export default function JudgeLoginPage() {
 		};
 
 		attemptLogin();
-	}, [code, accessInfo, router, incrementRateLimit, resetRateLimit, convex]);
+	}, [code, accessInfo, router]);
 
 	return (
 		<div className="flex h-screen w-screen flex-col items-center justify-center space-y-4">

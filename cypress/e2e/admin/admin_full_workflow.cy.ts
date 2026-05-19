@@ -109,14 +109,14 @@ describe("Admin Full Workflow Setup", () => {
     cy.contains("label", "Engin de départ").parent().find("button").click();
     cy.get('[role="option"]').contains("SOL").click();
     
-    cy.contains("label", "Ajouter à tournus").parent().find("button").click();
+    cy.contains("label", "Sélectionner un tournus").parent().find("button").click();
     cy.get('[role="option"]').contains("08:00 - 10:00").click();
 
     // Select the gymnast
     cy.get("input[placeholder='Rechercher un gymnaste, club ou catégorie...']").type(gymnastFirstName);
     cy.contains(gymnastFirstName).parent().find("button").click(); 
     
-    cy.contains("button", "Valider").click();
+    cy.contains("button", "Valider").click({ force: true });
 
     // 4. Verify Schedule is visible
     cy.contains("Groups & Gymnasts").should("be.visible");
