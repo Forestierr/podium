@@ -188,4 +188,29 @@ describe("Judge Rotation and Gender Filtering Logic", () => {
 		turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));
 		expect(turnus?.isFinished).toBe(true);
 	});
+
+	it("should insert 0 scores for gymnasts missing them during manual rotation", async () => {
+		// In Rotation 0 at SOL, we have Boy1, Boy2, Girl1.
+		// None of them have scores yet.
+
+		// Manually rotate
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.turnus.rotateTurnus, { turnusId });
+
+		// Verify scores for SOL were inserted as 0
+		const scoresSOL = await t.run(async (ctx) => {
+			return await ctx.db
+				.query("score")
+				.filter((q) => q.eq(q.field("judgesPanelId"), judgePanelSOLId))
+				.collect();
+		});
+
+		expect(scoresSOL).toHaveLength(3);
+		for (const score of scoresSOL) {
+			expect(score.score1).toBe(0);
+			expect(score.score2).toBe(0);
+			expect(score.average).toBe(0);
+		}
+	});
 });

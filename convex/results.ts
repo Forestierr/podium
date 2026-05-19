@@ -574,6 +574,55 @@ export const validateCategoryResults = mutation({
 	},
 });
 
+export const unvalidateCategoryResults = mutation({
+	args: {
+		competitionId: v.id("competition"),
+		categoryId: v.id("category"),
+	},
+	handler: async (
+		ctx: MutationCtx,
+		{
+			competitionId,
+			categoryId,
+		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
+	) => {
+		await requireAdmin(ctx);
+		const results = await ctx.db
+			.query("result")
+			.withIndex("by_competition_and_category", (q) =>
+				q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+			)
+			.collect();
+
+		for (const result of results) {
+			await ctx.db.patch(result._id, { checked: false, final: false });
+		}
+
+		return results;
+	},
+});
+
+export const batchValidateResults = mutation({
+	args: {
+		competitionId: v.id("competition"),
+		categoryIds: v.array(v.id("category")),
+	},
+	handler: async (ctx, { competitionId, categoryIds }) => {
+		await requireAdmin(ctx);
+		for (const categoryId of categoryIds) {
+			const result = await ctx.db
+				.query("result")
+				.withIndex("by_competition_and_category", (q) =>
+					q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+				)
+				.unique();
+			if (result && !result.checked) {
+				await ctx.db.patch(result._id, { checked: true });
+			}
+		}
+	},
+});
+
 export const publishCategoryResults = mutation({
 	args: {
 		competitionId: v.id("competition"),
@@ -599,6 +648,55 @@ export const publishCategoryResults = mutation({
 		}
 
 		return results;
+	},
+});
+
+export const unpublishCategoryResults = mutation({
+	args: {
+		competitionId: v.id("competition"),
+		categoryId: v.id("category"),
+	},
+	handler: async (
+		ctx: MutationCtx,
+		{
+			competitionId,
+			categoryId,
+		}: { competitionId: Id<"competition">; categoryId: Id<"category"> },
+	) => {
+		await requireAdmin(ctx);
+		const results = await ctx.db
+			.query("result")
+			.withIndex("by_competition_and_category", (q) =>
+				q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+			)
+			.collect();
+
+		for (const result of results) {
+			await ctx.db.patch(result._id, { final: false });
+		}
+
+		return results;
+	},
+});
+
+export const batchPublishResults = mutation({
+	args: {
+		competitionId: v.id("competition"),
+		categoryIds: v.array(v.id("category")),
+	},
+	handler: async (ctx, { competitionId, categoryIds }) => {
+		await requireAdmin(ctx);
+		for (const categoryId of categoryIds) {
+			const result = await ctx.db
+				.query("result")
+				.withIndex("by_competition_and_category", (q) =>
+					q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+				)
+				.unique();
+			if (result?.checked && !result.final) {
+				await ctx.db.patch(result._id, { final: true });
+			}
+		}
 	},
 });
 
