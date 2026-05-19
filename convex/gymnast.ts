@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import { getViewerId } from "./auth";
 import { requireAdmin } from "./auth_helpers";
 import { getCategoryResultsInternal } from "./results";
 
@@ -205,6 +206,10 @@ export const getGymnastDetails = query({
 		const gymnast = await ctx.db.get(args.gymnastId);
 		if (!gymnast) return null;
 
+		const viewerId = await getViewerId(ctx);
+		const viewer = viewerId ? await ctx.db.get(viewerId) : null;
+		const isViewerAdmin = viewer?.role === "admin";
+
 		const club = await ctx.db.get(gymnast.clubId);
 		const category = await ctx.db.get(gymnast.categoryId);
 
@@ -214,7 +219,7 @@ export const getGymnastDetails = query({
 			.collect();
 
 		const scoresWithDetails = [];
-		const competitionIds = new Set<string>();
+		const competitionIds = new Set<Id<"competition">>();
 
 		for (const s of scores) {
 			const panel = await ctx.db.get(s.judgesPanelId);
@@ -236,18 +241,28 @@ export const getGymnastDetails = query({
 
 		const competitionStats = [];
 		for (const compId of competitionIds) {
-			const results = await getCategoryResultsInternal(
-				ctx,
-				compId as Id<"competition">,
-				gymnast.categoryId,
-			);
-			const myResult = results.find((r) => r._id === args.gymnastId);
-			if (myResult) {
-				competitionStats.push({
-					competitionId: compId,
-					rank: myResult.rank,
-					total: myResult.total,
-				});
+			// Check if results are final for this category and competition
+			const resultStatus = await ctx.db
+				.query("result")
+				.withIndex("by_competition_and_category", (q) =>
+					q.eq("competitionId", compId).eq("categoryId", gymnast.categoryId),
+				)
+				.unique();
+
+			if (isViewerAdmin || resultStatus?.final) {
+				const results = await getCategoryResultsInternal(
+					ctx,
+					compId,
+					gymnast.categoryId,
+				);
+				const myResult = results.find((r) => r._id === args.gymnastId);
+				if (myResult) {
+					competitionStats.push({
+						competitionId: compId,
+						rank: myResult.rank,
+						total: myResult.total,
+					});
+				}
 			}
 		}
 

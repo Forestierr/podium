@@ -166,5 +166,90 @@ describe("gymnasts and categories", () => {
 				expect(participant).toBeNull();
 			});
 		});
+
+		it("should hide unpublished competition results from public but show to admin", async () => {
+			const gymnastId = await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.gymnast.createGymnast, {
+					firstName: "Secret",
+					lastName: "Gymnast",
+					birthYear: "2015",
+					gender: "M",
+					clubId,
+					categoryId,
+				});
+
+			// Setup score and panel
+			await t.run(async (ctx) => {
+				const panelId = await ctx.db.insert("judgePanel", {
+					apparatus: "SOL",
+					competitionId,
+					judgesId: [],
+				});
+
+				const turnusId = await ctx.db.insert("turnus", {
+					competitionId,
+					date: "2024-05-01",
+					startTime: 1000,
+					endTime: 2000,
+					side: "A",
+					judgePanelsId: [panelId],
+				});
+
+				await ctx.db.insert("group", {
+					apparatusCurrent: "SOL",
+					apparatusStart: "SOL",
+					turnusId,
+					gymnastsId: [gymnastId],
+				});
+
+				await ctx.db.insert("score", {
+					gymnastId,
+					judgesPanelId: panelId,
+					score1: 9.0,
+					score2: 9.2,
+					average: 9.1,
+					validated: true,
+				});
+
+				// Create result status (not final)
+				await ctx.db.insert("result", {
+					competitionId,
+					categoryId,
+					checked: false,
+					final: false,
+				});
+			});
+
+			// 1. Query as public (no identity) - should have no competitionStats
+			const publicDetails = await t.query(api.gymnast.getGymnastDetails, {
+				gymnastId,
+			});
+			expect(publicDetails?.competitionStats.length).toBe(0);
+
+			// 2. Query as admin - should have competitionStats
+			const adminDetails = await t
+				.withIdentity({ subject: adminId })
+				.query(api.gymnast.getGymnastDetails, { gymnastId });
+			expect(adminDetails?.competitionStats.length).toBe(1);
+			expect(adminDetails?.competitionStats[0]?.total).toBe(9.1);
+
+			// 3. Publish results
+			await t.run(async (ctx) => {
+				const res = await ctx.db
+					.query("result")
+					.withIndex("by_competition_and_category", (q) =>
+						q.eq("competitionId", competitionId).eq("categoryId", categoryId),
+					)
+					.unique();
+				if (res) await ctx.db.patch(res._id, { final: true });
+			});
+
+			// 4. Query as public again - should now have competitionStats
+			const finalPublicDetails = await t.query(api.gymnast.getGymnastDetails, {
+				gymnastId,
+			});
+			expect(finalPublicDetails?.competitionStats.length).toBe(1);
+		});
 	});
 });
