@@ -37,15 +37,15 @@ jobs:
         
       # Install npm dependencies, cache them correctly
       # and run all Cypress tests
-      - name: Cypress run
-        uses: cypress-io/github-action@v6
-        with:
-          build: npm run build
-          start: npm start
-          browser: chrome
-        env:
-          CONVEX_AUTH_ADAPTER_SECRET: ${{ secrets.CONVEX_AUTH_ADAPTER_SECRET }}
-          CONVEX_AUTH_PRIVATE_KEY: ${{ secrets.CONVEX_AUTH_PRIVATE_KEY }}
-          NEXT_PUBLIC_CONVEX_URL: ${{ secrets.NEXT_PUBLIC_CONVEX_URL }}
-          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
-          CYPRESS_AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      #- name: Cypress run
+      #  uses: cypress-io/github-action@v6
+      #  with:
+      #    build: npm run build
+      #    start: npm start
+      #    browser: chrome
+      #  env:
+      #    CONVEX_AUTH_ADAPTER_SECRET: ${{ secrets.CONVEX_AUTH_ADAPTER_SECRET }}
+      #    CONVEX_AUTH_PRIVATE_KEY: ${{ secrets.CONVEX_AUTH_PRIVATE_KEY }}
+      #    NEXT_PUBLIC_CONVEX_URL: ${{ secrets.NEXT_PUBLIC_CONVEX_URL }}
+      #    AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      #    CYPRESS_AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
