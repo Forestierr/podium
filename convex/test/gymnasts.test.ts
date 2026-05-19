@@ -211,15 +211,12 @@ describe("gymnasts and categories", () => {
 					average: 9.1,
 					validated: true,
 				});
-
-				// Create result status (not final)
-				await ctx.db.insert("result", {
-					competitionId,
-					categoryId,
-					checked: false,
-					final: false,
-				});
 			});
+
+			// Generate result entries
+			await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.results.generateResults, { competitionId });
 
 			// 1. Query as public (no identity) - should have no competitionStats
 			const publicDetails = await t.query(api.gymnast.getGymnastDetails, {
@@ -235,15 +232,12 @@ describe("gymnasts and categories", () => {
 			expect(adminDetails?.competitionStats[0]?.total).toBe(9.1);
 
 			// 3. Publish results
-			await t.run(async (ctx) => {
-				const res = await ctx.db
-					.query("result")
-					.withIndex("by_competition_and_category", (q) =>
-						q.eq("competitionId", competitionId).eq("categoryId", categoryId),
-					)
-					.unique();
-				if (res) await ctx.db.patch(res._id, { final: true });
-			});
+			await t
+				.withIdentity({ subject: adminId })
+				.mutation(api.results.publishCategoryResults, {
+					competitionId,
+					categoryId,
+				});
 
 			// 4. Query as public again - should now have competitionStats
 			const finalPublicDetails = await t.query(api.gymnast.getGymnastDetails, {
