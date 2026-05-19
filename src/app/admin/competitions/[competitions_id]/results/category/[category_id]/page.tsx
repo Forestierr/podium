@@ -2,10 +2,24 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
+import { AlertTriangle, Check, Globe, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import React from "react";
+import { toast } from "sonner";
 
 import ResultByCategory from "~/components/ResultByCategory";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 
@@ -34,22 +48,48 @@ export default function Page({
 		api.results.validateCategoryResults,
 	);
 
+	const unvalidateCategoryResults = useMutation(
+		api.results.unvalidateCategoryResults,
+	);
+
+	const publishCategoryResults = useMutation(
+		api.results.publishCategoryResults,
+	);
+
+	const unpublishCategoryResults = useMutation(
+		api.results.unpublishCategoryResults,
+	);
+
 	const validateResults = async () => {
 		await validateCategoryResults({
 			competitionId: competitions_id as Id<"competition">,
 			categoryId: category_id as Id<"category">,
 		});
+		toast.success("Résultats validés.");
 	};
 
-	const publishCategoryResults = useMutation(
-		api.results.publishCategoryResults,
-	);
+	const unvalidateResults = async () => {
+		await unvalidateCategoryResults({
+			competitionId: competitions_id as Id<"competition">,
+			categoryId: category_id as Id<"category">,
+		});
+		toast.info("Résultats invalidés.");
+	};
 
 	const publishResults = async () => {
 		await publishCategoryResults({
 			competitionId: competitions_id as Id<"competition">,
 			categoryId: category_id as Id<"category">,
 		});
+		toast.success("Résultats publiés.");
+	};
+
+	const unpublishResults = async () => {
+		await unpublishCategoryResults({
+			competitionId: competitions_id as Id<"competition">,
+			categoryId: category_id as Id<"category">,
+		});
+		toast.info("Publication retirée.");
 	};
 
 	const resultsByCategory = useQuery(api.results.getResultByCategory, {
@@ -73,24 +113,90 @@ export default function Page({
 				<h1 className="text-2xl font-bold tracking-tight">
 					Résultats : {category?.name}
 				</h1>
-				{!allResultsChecked ? (
-					<Button className="py-2 px-4 rounded" onClick={validateResults}>
-						Valider
-					</Button>
-				) : !allResultsFinal ? (
-					<motion.div
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1, scale: 1.05 }}
-						transition={{ duration: 1 }}
-					>
+				<div className="flex items-center gap-3">
+					{!allResultsChecked ? (
 						<Button
-							className="bg-green-500 text-white py-2 px-4 rounded"
-							onClick={publishResults}
+							className="py-2 px-6 rounded-xl shadow-sm"
+							onClick={validateResults}
 						>
-							Publier
+							<Check className="w-4 h-4 mr-2" /> Valider
 						</Button>
-					</motion.div>
-				) : null}
+					) : !allResultsFinal ? (
+						<div className="flex gap-2">
+							<AlertDialog>
+								<AlertDialogTrigger asChild>
+									<Button
+										variant="outline"
+										size="sm"
+										className="rounded-xl border-amber-200 text-amber-700 hover:bg-amber-50"
+									>
+										<RotateCcw className="w-4 h-4 mr-2" /> Invalider
+									</Button>
+								</AlertDialogTrigger>
+								<AlertDialogContent>
+									<AlertDialogHeader>
+										<AlertDialogTitle>
+											Confirmer l'invalidation
+										</AlertDialogTitle>
+										<AlertDialogDescription>
+											Cette action va retirer la validation de cette catégorie.
+											Vous devrez la re-valider avant de pouvoir la publier.
+										</AlertDialogDescription>
+									</AlertDialogHeader>
+									<AlertDialogFooter>
+										<AlertDialogCancel>Annuler</AlertDialogCancel>
+										<AlertDialogAction onClick={unvalidateResults}>
+											Confirmer
+										</AlertDialogAction>
+									</AlertDialogFooter>
+								</AlertDialogContent>
+							</AlertDialog>
+
+							<Button
+								className="bg-green-500 hover:bg-green-600 text-white rounded-xl shadow-sm"
+								onClick={publishResults}
+							>
+								<Globe className="w-4 h-4 mr-2" /> Publier
+							</Button>
+						</div>
+					) : (
+						<div className="flex items-center gap-4">
+							<Badge className="bg-blue-100 text-blue-700 px-3 py-1 text-sm border-blue-200">
+								<Globe className="w-3 h-3 mr-2" /> Publié
+							</Badge>
+
+							<AlertDialog>
+								<AlertDialogTrigger asChild>
+									<Button
+										variant="ghost"
+										size="sm"
+										className="text-muted-foreground hover:text-destructive"
+									>
+										<RotateCcw className="w-4 h-4 mr-2" /> Retirer la
+										publication
+									</Button>
+								</AlertDialogTrigger>
+								<AlertDialogContent>
+									<AlertDialogHeader>
+										<AlertDialogTitle>
+											Retirer de la publication ?
+										</AlertDialogTitle>
+										<AlertDialogDescription>
+											Les résultats ne seront plus visibles pour le public, mais
+											resteront validés pour l'administration.
+										</AlertDialogDescription>
+									</AlertDialogHeader>
+									<AlertDialogFooter>
+										<AlertDialogCancel>Annuler</AlertDialogCancel>
+										<AlertDialogAction onClick={unpublishResults}>
+											Confirmer
+										</AlertDialogAction>
+									</AlertDialogFooter>
+								</AlertDialogContent>
+							</AlertDialog>
+						</div>
+					)}
+				</div>
 			</div>
 
 			{!results ? (

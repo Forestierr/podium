@@ -2,11 +2,22 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { Check, Globe, RefreshCw } from "lucide-react";
+import { Check, CheckCircle2, Globe, RefreshCw, Send } from "lucide-react";
 import Link from "next/link";
-import React from "react";
+import React, { useMemo } from "react";
 import { toast } from "sonner";
 
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
@@ -39,6 +50,8 @@ export default function Page({
 	}) as ResultWithStats[] | undefined;
 
 	const generateResults = useMutation(api.results.generateResults);
+	const batchValidate = useMutation(api.results.batchValidateResults);
+	const batchPublish = useMutation(api.results.batchPublishResults);
 
 	const handleGenerateResults = async () => {
 		try {
@@ -50,6 +63,45 @@ export default function Page({
 		}
 	};
 
+	const readyToValidate = useMemo(() => {
+		if (!results) return [];
+		return results
+			.filter(
+				(r) =>
+					!r.checked &&
+					r.stats.totalGymnasts > 0 &&
+					r.stats.fullyScoredGymnasts === r.stats.totalGymnasts,
+			)
+			.map((r) => r.categoryId);
+	}, [results]);
+
+	const readyToPublish = useMemo(() => {
+		if (!results) return [];
+		return results
+			.filter((r) => r.checked && !r.final)
+			.map((r) => r.categoryId);
+	}, [results]);
+
+	const handleBatchValidate = async () => {
+		if (readyToValidate.length === 0) return;
+		try {
+			await batchValidate({ competitionId, categoryIds: readyToValidate });
+			toast.success(`${readyToValidate.length} catégories validées.`);
+		} catch (error) {
+			toast.error("Erreur lors de la validation groupée.");
+		}
+	};
+
+	const handleBatchPublish = async () => {
+		if (readyToPublish.length === 0) return;
+		try {
+			await batchPublish({ competitionId, categoryIds: readyToPublish });
+			toast.success(`${readyToPublish.length} catégories publiées.`);
+		} catch (error) {
+			toast.error("Erreur lors de la publication groupée.");
+		}
+	};
+
 	return (
 		<motion.div
 			initial={{ opacity: 0 }}
@@ -57,17 +109,86 @@ export default function Page({
 			transition={{ duration: 0.5 }}
 			className="min-h-screen p-4 md:p-8 text-foreground dark:text-foreground-dark"
 		>
-			<div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-				<h1 className="text-2xl font-bold tracking-tight">
-					Résultats : {competition?.name}
-				</h1>
-				<div className="flex items-center gap-2">
-					<ExportPDFByGenderButton competitionId={competitionId} />
-					<ExportPDFButton competitionId={competitionId} />
-					<Button size="sm" onClick={handleGenerateResults}>
-						<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser
-					</Button>
+			<div className="flex flex-col gap-6 mb-8">
+				<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+					<h1 className="text-2xl font-bold tracking-tight">
+						Résultats : {competition?.name}
+					</h1>
+					<div className="flex flex-wrap items-center gap-2">
+						<ExportPDFByGenderButton competitionId={competitionId} />
+						<ExportPDFButton competitionId={competitionId} />
+						<Button size="sm" onClick={handleGenerateResults}>
+							<RefreshCw className="mr-2 h-4 w-4" /> Générer/Actualiser
+						</Button>
+					</div>
 				</div>
+
+				{results && results.length > 0 && (
+					<div className="flex flex-wrap gap-3 bg-muted/30 p-4 rounded-2xl border border-dashed">
+						<div className="w-full text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+							Actions groupées
+						</div>
+						<AlertDialog>
+							<AlertDialogTrigger asChild>
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={readyToValidate.length === 0}
+									className="bg-background"
+								>
+									<CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />
+									Valider tout ce qui est prêt ({readyToValidate.length})
+								</Button>
+							</AlertDialogTrigger>
+							<AlertDialogContent>
+								<AlertDialogHeader>
+									<AlertDialogTitle>Confirmer la validation</AlertDialogTitle>
+									<AlertDialogDescription>
+										Voulez-vous valider les résultats pour{" "}
+										{readyToValidate.length} catégories dont la saisie est
+										terminée ?
+									</AlertDialogDescription>
+								</AlertDialogHeader>
+								<AlertDialogFooter>
+									<AlertDialogCancel>Annuler</AlertDialogCancel>
+									<AlertDialogAction onClick={handleBatchValidate}>
+										Valider
+									</AlertDialogAction>
+								</AlertDialogFooter>
+							</AlertDialogContent>
+						</AlertDialog>
+
+						<AlertDialog>
+							<AlertDialogTrigger asChild>
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={readyToPublish.length === 0}
+									className="bg-background"
+								>
+									<Send className="mr-2 h-4 w-4 text-blue-500" />
+									Publier tout ce qui est validé ({readyToPublish.length})
+								</Button>
+							</AlertDialogTrigger>
+							<AlertDialogContent>
+								<AlertDialogHeader>
+									<AlertDialogTitle>Confirmer la publication</AlertDialogTitle>
+									<AlertDialogDescription>
+										Voulez-vous publier les résultats pour{" "}
+										{readyToPublish.length} catégories validées ? Ces résultats
+										seront visibles par le public.
+									</AlertDialogDescription>
+								</AlertDialogHeader>
+								<AlertDialogFooter>
+									<AlertDialogCancel>Annuler</AlertDialogCancel>
+									<AlertDialogAction onClick={handleBatchPublish}>
+										Publier
+									</AlertDialogAction>
+								</AlertDialogFooter>
+							</AlertDialogContent>
+						</AlertDialog>
+					</div>
+				)}
 			</div>
 
 			{!results ? (

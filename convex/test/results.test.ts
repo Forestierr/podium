@@ -237,4 +237,90 @@ describe("results", () => {
 		expect(exportData3.isProvisional).toBe(false);
 		expect(exportData3.isUnpublished).toBe(false);
 	});
+
+	it("should batch validate and batch publish results", async () => {
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.generateResults, { competitionId });
+
+		// Batch validate
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.batchValidateResults, {
+				competitionId,
+				categoryIds: [categoryId],
+			});
+
+		let results = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.listResults, { competitionId });
+		expect(results[0]?.checked).toBe(true);
+
+		// Batch publish
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.batchPublishResults, {
+				competitionId,
+				categoryIds: [categoryId],
+			});
+
+		results = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.listResults, { competitionId });
+		expect(results[0]?.final).toBe(true);
+	});
+
+	it("should unvalidate and unpublish results", async () => {
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.generateResults, { competitionId });
+
+		// Validate and publish first
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.validateCategoryResults, {
+				competitionId,
+				categoryId,
+			});
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.publishCategoryResults, {
+				competitionId,
+				categoryId,
+			});
+
+		let results = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.listResults, { competitionId });
+		expect(results[0]?.checked).toBe(true);
+		expect(results[0]?.final).toBe(true);
+
+		// Unpublish
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.unpublishCategoryResults, {
+				competitionId,
+				categoryId,
+			});
+
+		results = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.listResults, { competitionId });
+		expect(results[0]?.checked).toBe(true);
+		expect(results[0]?.final).toBe(false);
+
+		// Unvalidate (should also unpublish if it was published, but here it's already unpublished)
+		await t
+			.withIdentity({ subject: adminId })
+			.mutation(api.results.unvalidateCategoryResults, {
+				competitionId,
+				categoryId,
+			});
+
+		results = await t
+			.withIdentity({ subject: adminId })
+			.query(api.results.listResults, { competitionId });
+		expect(results[0]?.checked).toBe(false);
+		expect(results[0]?.final).toBe(false);
+	});
 });

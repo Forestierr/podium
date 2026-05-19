@@ -231,6 +231,14 @@ function ConnectionLinkDialog({
 							<div className="bg-white p-4 rounded-lg shadow-inner border">
 								<QRCodeSVG value={connectionUrl} size={200} />
 							</div>
+							<div className="text-center py-2">
+								<p className="text-sm text-muted-foreground mb-1">
+									Code d'accès :
+								</p>
+								<p className="text-2xl font-mono font-bold tracking-widest text-primary">
+									{accessCode}
+								</p>
+							</div>
 							<div className="flex w-full items-center space-x-2">
 								<div className="grid flex-1 gap-2">
 									<Label htmlFor="link" className="sr-only">

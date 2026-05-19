@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
-import React from "react";
+import type React from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
@@ -65,8 +65,17 @@ export default function ScoringPageClient({
 	const [scoreInput1, setScoreInput1] = useState<string>("");
 	const [scoreInput2, setScoreInput2] = useState<string>("");
 	const [averageScore, setAverageScore] = useState<string>("0.00");
+	const [currentTime, setCurrentTime] = useState(Date.now());
 
 	const { data: session } = useSession();
+
+	// Update current time periodically for automatic start/end
+	useEffect(() => {
+		const interval = setInterval(() => {
+			setCurrentTime(Date.now());
+		}, 10000); // Update every 10 seconds
+		return () => clearInterval(interval);
+	}, []);
 
 	const assignedPanels = useQuery(
 		api.judge.getAssignedPanelsForJudge,
@@ -329,6 +338,7 @@ export default function ScoringPageClient({
 
 		syncOfflineScores();
 	}, [isOnline, upsertScore]);
+
 	const handleSaveScore = async (saving: boolean) => {
 		if (!activeGymnast || !judgesPanelId) return false;
 
@@ -400,12 +410,18 @@ export default function ScoringPageClient({
 						});
 					}
 				} else {
-					alert("Fin de la liste des gymnastes.");
+					toast.info("Fin de la liste des gymnastes.");
 					setActiveGymnast(null);
 				}
 				setScoreInput1("");
 				setScoreInput2("");
 			}
+		}
+	};
+
+	const handleKeyDown = (e: React.KeyboardEvent) => {
+		if (e.key === "Enter" && activeGymnast && isToleranceOk) {
+			handleValidateAndNext();
 		}
 	};
 
@@ -426,17 +442,16 @@ export default function ScoringPageClient({
 		);
 	}
 
-	const now = Date.now();
 	const earlyAccessMs = (competition?.earlyAccessMinutes ?? 0) * 60 * 1000;
 	const isWaiting =
 		turnus &&
-		now < turnus.startTime - earlyAccessMs &&
+		currentTime < turnus.startTime - earlyAccessMs &&
 		!competition?.bypassTimeCheck;
 
 	const shouldCloseOnTime = competition?.closeOnTimeEnd ?? true;
 	const isTimeFinished =
 		turnus &&
-		now > turnus.endTime &&
+		currentTime > turnus.endTime &&
 		!competition?.bypassTimeCheck &&
 		shouldCloseOnTime;
 
@@ -454,7 +469,11 @@ export default function ScoringPageClient({
 						<div className="flex justify-center mb-4">
 							<div className="p-4 rounded-full bg-background shadow-sm">
 								{showFinishedPage ? (
-									<Trophy className="h-12 w-12 text-yellow-500" />
+									turnus?.isFinished ? (
+										<Trophy className="h-12 w-12 text-yellow-500" />
+									) : (
+										<RotateCw className="h-12 w-12 text-blue-500 animate-spin" />
+									)
 								) : isWaiting ? (
 									<Loader2 className="h-12 w-12 text-blue-500 animate-spin" />
 								) : isTimeFinished ? (
@@ -466,7 +485,9 @@ export default function ScoringPageClient({
 						</div>
 						<CardTitle className="text-3xl font-bold">
 							{showFinishedPage
-								? "Travail terminé !"
+								? turnus?.isFinished
+									? "Travail terminé !"
+									: "Attente de la rotation"
 								: isWaiting
 									? "En attente..."
 									: isTimeFinished
@@ -477,9 +498,11 @@ export default function ScoringPageClient({
 					<CardContent className="text-center space-y-6 pt-8">
 						<p className="text-muted-foreground text-lg">
 							{showFinishedPage
-								? "Toutes les notes pour cet engin ont été saisies avec succès. Bravo !"
+								? turnus?.isFinished
+									? "Toutes les notes pour cet engin ont été saisies avec succès. Bravo !"
+									: "Vous avez terminé de noter ce groupe. En attente de la rotation d'engin par l'administrateur."
 								: isWaiting
-									? `Le tournus n'a pas encore commencé. Début prévu à ${new Date(turnus.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`
+									? `Le tournus n'a pas encore commencé. Début prévu à ${new Date(turnus?.startTime ?? 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`
 									: isTimeFinished
 										? "Le temps imparti pour ce tournus est écoulé. La session est maintenant fermée."
 										: "Vous n'êtes actuellement affecté à aucun jury actif pour cette compétition."}
@@ -725,6 +748,7 @@ export default function ScoringPageClient({
 											onChange={(e) => {
 												setScoreInput1(e.target.value);
 											}}
+											onKeyDown={handleKeyDown}
 											className="h-14 text-lg text-center rounded-xl"
 											disabled={!activeGymnast} // Both inputs are editable by the current user
 										/>
@@ -747,6 +771,7 @@ export default function ScoringPageClient({
 											onChange={(e) => {
 												setScoreInput2(e.target.value);
 											}}
+											onKeyDown={handleKeyDown}
 											className="h-14 text-lg text-center rounded-xl"
 											disabled={!activeGymnast} // Both inputs are editable by the current user
 										/>

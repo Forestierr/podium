@@ -214,6 +214,46 @@ export const rotateTurnus = mutation({
 			.withIndex("by_turnus", (q) => q.eq("turnusId", turnusId))
 			.collect();
 
+		// Fill in missing scores with 0 before rotating
+		for (const panel of panels) {
+			if (!panel) continue;
+			const groupsAtApparatus = groups.filter(
+				(g) => g.apparatusCurrent === panel.apparatus,
+			);
+			const gymnastIds = groupsAtApparatus.flatMap((g) => g.gymnastsId);
+
+			const gymnasts = await Promise.all(
+				gymnastIds.map((id) => ctx.db.get(id)),
+			);
+
+			const gymnastsWhoShouldPerform = gymnasts.filter(
+				(g): g is Doc<"gymnast"> =>
+					g !== null &&
+					shouldGymnastPerformAtApparatus(g.gender, panel.apparatus),
+			);
+
+			const existingScores = await ctx.db
+				.query("score")
+				.withIndex("by_judgePanel", (q) => q.eq("judgesPanelId", panel._id))
+				.collect();
+
+			const scoredGymnastIds = new Set(existingScores.map((s) => s.gymnastId));
+
+			for (const gymnast of gymnastsWhoShouldPerform) {
+				if (!scoredGymnastIds.has(gymnast._id)) {
+					// Insert a score of 0 if missing
+					await ctx.db.insert("score", {
+						gymnastId: gymnast._id,
+						judgesPanelId: panel._id,
+						score1: 0,
+						score2: 0,
+						average: 0,
+						validated: false,
+					});
+				}
+			}
+		}
+
 		const currentRotationIndex = turnus.rotationIndex ?? 0;
 		const totalRotationsNeeded = availableApparatus.length;
 
