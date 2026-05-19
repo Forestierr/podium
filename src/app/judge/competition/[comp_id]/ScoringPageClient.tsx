@@ -48,6 +48,14 @@ type ActiveGymnast = {
 	category: string;
 };
 
+function JudgePresence({
+	comp_id,
+	userId,
+}: { comp_id: Id<"competition">; userId: string }) {
+	usePresence(api.presence, comp_id, userId);
+	return null;
+}
+
 export default function ScoringPageClient({
 	comp_id,
 }: { comp_id: Id<"competition"> }) {
@@ -60,13 +68,15 @@ export default function ScoringPageClient({
 
 	const { data: session } = useSession();
 
-	// Add presence tracking to make the judge appear online in admin dashboard
-	usePresence(api.presence, comp_id, session?.user?.id || "");
-
-	const assignedPanels = useQuery(api.judge.getAssignedPanelsForJudge, {
-		judgeId: session?.user?.id as Id<"users">,
-		competitionId: comp_id,
-	});
+	const assignedPanels = useQuery(
+		api.judge.getAssignedPanelsForJudge,
+		session?.user?.id
+			? {
+					judgeId: session.user.id as Id<"users">,
+					competitionId: comp_id,
+				}
+			: "skip",
+	);
 
 	const [selectedAssignmentIndex, setSelectedAssignmentIndex] =
 		useState<number>(0);
@@ -536,6 +546,9 @@ export default function ScoringPageClient({
 
 	return (
 		<div className="space-y-8 p-6 md:p-10 min-h-screen">
+			{session?.user?.id && (
+				<JudgePresence comp_id={comp_id} userId={session.user.id} />
+			)}
 			{/* Turnus Selector for multiple assignments */}
 			{assignedPanels && assignedPanels.length > 1 && (
 				<Card className="rounded-2xl shadow-sm border bg-background/50">

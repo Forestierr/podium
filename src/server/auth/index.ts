@@ -3,7 +3,7 @@ import { cache } from "react";
 import { authConfig } from "./config";
 
 import { api } from "convex/_generated/api";
-import { fetchQuery } from "convex/nextjs";
+import { fetchMutation, fetchQuery } from "convex/nextjs";
 import CredentialsProvider from "next-auth/providers/credentials";
 import EmailProvider from "next-auth/providers/nodemailer";
 import { env } from "~/env";
@@ -54,16 +54,18 @@ const {
 			name: "Code de Juge",
 			credentials: {
 				code: { label: "Code", type: "text" },
+				fingerprint: { label: "Fingerprint", type: "text" },
 			},
 			async authorize(credentials) {
 				console.log("authorize called with:", credentials);
 				if (!credentials?.code) return null;
 
 				try {
-					const result = await fetchQuery(api.judge.getJudgeByAccessCode, {
+					const result = await fetchMutation(api.judge.verifyJudgeCode, {
 						accessCode: credentials.code as string,
+						fingerprint: (credentials.fingerprint as string) || "unknown",
 					});
-					console.log("fetchQuery result:", result);
+					console.log("fetchMutation result:", result);
 
 					if (result) {
 						return {
@@ -78,7 +80,9 @@ const {
 					}
 					return null;
 				} catch (error) {
-					console.error("fetchQuery error:", error);
+					console.error("fetchMutation error:", error);
+					// If the error message is about rate limit, we can't easily pass it back to the client
+					// via the standard authorize return, but NextAuth will catch it.
 					return null;
 				}
 			},

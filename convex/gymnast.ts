@@ -58,6 +58,35 @@ export const deleteGymnast = mutation({
 	args: { id: v.id("gymnast") },
 	handler: async (ctx, args) => {
 		await requireAdmin(ctx);
+
+		// 1. Remove from all groups
+		const groups = await ctx.db.query("group").collect();
+		for (const g of groups) {
+			if (g.gymnastsId.includes(args.id)) {
+				const updatedGymnasts = g.gymnastsId.filter((id) => id !== args.id);
+				await ctx.db.patch(g._id, { gymnastsId: updatedGymnasts });
+			}
+		}
+
+		// 2. Delete all scores for this gymnast
+		const scores = await ctx.db
+			.query("score")
+			.withIndex("by_gymnast", (q) => q.eq("gymnastId", args.id))
+			.collect();
+		for (const s of scores) {
+			await ctx.db.delete(s._id);
+		}
+
+		// 3. Delete all participant entries
+		const participants = await ctx.db
+			.query("participant")
+			.filter((q) => q.eq(q.field("gymnastId"), args.id))
+			.collect();
+		for (const p of participants) {
+			await ctx.db.delete(p._id);
+		}
+
+		// 4. Finally delete the gymnast
 		await ctx.db.delete(args.id);
 	},
 });
