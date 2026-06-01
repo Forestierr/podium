@@ -33,6 +33,9 @@ export const metadata: Metadata = {
 	],
 	authors: [{ name: "Podium Team" }],
 	creator: "Podium Team",
+	alternates: {
+		canonical: "/",
+	},
 	openGraph: {
 		type: "website",
 		locale: "fr_CH",

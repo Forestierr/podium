@@ -54,9 +54,12 @@ export function Header({
 						{/* Logo */}
 						<Link href="/competition" className="flex items-center">
 							<div className="rounded-lg flex items-center justify-center mr-3 hover:opacity-80 transition-opacity">
-								<img
+								<Image
 									src="/icon-text.svg"
 									alt="Podium Logo"
+									width={160}
+									height={32}
+									priority
 									className="h-8 w-auto max-w-[150px] md:max-w-[160px] dark:invert"
 								/>
 							</div>

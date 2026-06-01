@@ -38,6 +38,37 @@ export default function App() {
 		},
 	};
 
+	const faqJsonLd = {
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		mainEntity: [
+			{
+				"@type": "Question",
+				name: "Comment Podium assure-t-il la conformité aux règlements FSG & GymVaud ?",
+				acceptedAnswer: {
+					"@type": "Answer",
+					text: "Podium est conçu pour suivre scrupuleusement les codes de pointage FSG et les spécificités GymVaud. Nos algorithmes de calcul sont régulièrement mis à jour pour rester conformes aux évolutions réglementaires de la gymnastique suisse.",
+				},
+			},
+			{
+				"@type": "Question",
+				name: "L'application fonctionne-t-elle hors ligne ?",
+				acceptedAnswer: {
+					"@type": "Answer",
+					text: "Oui, Podium fonctionne entièrement hors ligne pendant les compétitions. Les données sont synchronisées automatiquement dès que la connexion internet est rétablie, garantissant ainsi aucune interruption pendant les événements.",
+				},
+			},
+			{
+				"@type": "Question",
+				name: "Combien de juges peuvent utiliser l'application simultanément ?",
+				acceptedAnswer: {
+					"@type": "Answer",
+					text: "Il n'y a pas de limite au nombre de juges pouvant utiliser Podium simultanément. Notre architecture est conçue pour supporter des compétitions de toute taille.",
+				},
+			},
+		],
+	};
+
 	return (
 		<div className="min-h-screen">
 			<script
@@ -45,6 +76,13 @@ export default function App() {
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
 				dangerouslySetInnerHTML={{
 					__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+				}}
+			/>
+			<script
+				type="application/ld+json"
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
+				dangerouslySetInnerHTML={{
+					__html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
 				}}
 			/>
 			<Header>

@@ -15,6 +15,14 @@ import {
 import Link from "next/link";
 import React from "react";
 import { Badge } from "~/components/ui/badge";
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from "~/components/ui/breadcrumb";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 export default function CompetitionDetailClient({
@@ -64,6 +72,26 @@ export default function CompetitionDetailClient({
 
 	return (
 		<div className="space-y-8 pb-10">
+			<Breadcrumb>
+				<BreadcrumbList>
+					<BreadcrumbItem>
+						<BreadcrumbLink asChild>
+							<Link href="/">Accueil</Link>
+						</BreadcrumbLink>
+					</BreadcrumbItem>
+					<BreadcrumbSeparator />
+					<BreadcrumbItem>
+						<BreadcrumbLink asChild>
+							<Link href="/competition">Compétitions</Link>
+						</BreadcrumbLink>
+					</BreadcrumbItem>
+					<BreadcrumbSeparator />
+					<BreadcrumbItem>
+						<BreadcrumbPage>{competition.name}</BreadcrumbPage>
+					</BreadcrumbItem>
+				</BreadcrumbList>
+			</Breadcrumb>
+
 			{/* Competition Hero Section */}
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
@@ -93,9 +121,9 @@ export default function CompetitionDetailClient({
 										</Badge>
 									)}
 								</div>
-								<CardTitle className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+								<h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
 									{competition.name}
-								</CardTitle>
+								</h1>
 							</div>
 						</div>
 					</CardHeader>

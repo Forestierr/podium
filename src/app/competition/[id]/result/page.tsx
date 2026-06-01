@@ -17,6 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: `Résultats | ${competition?.name || "Compétition"}`,
 		description: `Classements et résultats officiels de la compétition ${competition?.name || ""}.`,
+		alternates: {
+			canonical: `/competition/${id}/result`,
+		},
 	};
 }
 

@@ -19,6 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: `Horaire | ${competition?.name || "Compétition"}`,
 		description: `Ordre de passage et horaires de la compétition ${competition?.name || ""}.`,
+		alternates: {
+			canonical: `/competition/${id}/schedule`,
+		},
 	};
 }
 
