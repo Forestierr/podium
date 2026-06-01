@@ -198,4 +198,28 @@ export default defineSchema({
 		attempts: v.number(),
 		lastAttempt: v.number(),
 	}).index("by_key", ["key"]),
+
+	auditLogs: defineTable({
+		action: v.string(),
+		entityId: v.string(),
+		entityType: v.string(),
+		userId: v.id("users"),
+		details: v.string(),
+		timestamp: v.number(),
+		competitionId: v.optional(v.id("competition")),
+	})
+		.index("by_timestamp", ["timestamp"])
+		.index("by_competition", ["competitionId"]),
+
+	displayControl: defineTable({
+		competitionId: v.id("competition"),
+		view: v.string(), // "live", "results", "idle"
+		categoryId: v.optional(v.id("category")),
+		mode: v.string(), // "standard", "podium"
+		revealIndex: v.optional(v.number()), // For step-by-step reveal
+		theme: v.optional(v.string()),
+		scale: v.optional(v.number()),
+		showHeader: v.optional(v.boolean()),
+		lastUpdated: v.number(),
+	}).index("by_competition", ["competitionId"]),
 });

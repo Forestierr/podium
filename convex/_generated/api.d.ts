@@ -8,11 +8,14 @@
  * @module
  */
 
+import type * as audit_logger from "../audit_logger.js";
+import type * as audit_logs from "../audit_logs.js";
 import type * as auth from "../auth.js";
 import type * as authAdapter from "../authAdapter.js";
 import type * as auth_helpers from "../auth_helpers.js";
 import type * as category from "../category.js";
 import type * as competitions from "../competitions.js";
+import type * as display_control from "../display_control.js";
 import type * as e2e_seeds from "../e2e_seeds.js";
 import type * as group from "../group.js";
 import type * as gymnast from "../gymnast.js";
@@ -43,11 +46,14 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  audit_logger: typeof audit_logger;
+  audit_logs: typeof audit_logs;
   auth: typeof auth;
   authAdapter: typeof authAdapter;
   auth_helpers: typeof auth_helpers;
   category: typeof category;
   competitions: typeof competitions;
+  display_control: typeof display_control;
   e2e_seeds: typeof e2e_seeds;
   group: typeof group;
   gymnast: typeof gymnast;
