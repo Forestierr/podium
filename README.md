@@ -4,6 +4,8 @@
 
 # Podium
 
+**[Accéder à Podium (podium.rob1forest.com)](https://podium.rob1forest.com)**
+
 Ce projet s’inscrit dans le cadre de notre formation à [l'HEIG-VD](https://heig-vd.ch) et consiste à concevoir un système moderne de gestion de la notation compatible avec les règlements de la [FSG](https://stv-fsg.ch) et de [GymVaud](https://gymvaud.ch). Aujourd’hui, la notation lors de nombreux concours repose encore sur des méthodes papier, ce qui entraîne des limites en termes de rapidité, de fiabilité et d’accessibilité des résultats. Notre objectif est donc de proposer une solution numérique intuitive qui simplifie le travail des juges, améliore la transparence pour les spectateurs et facilite l’organisation des compétitions.
 
 La documentation du projet se trouve sur le [wiki](https://github.com/Forestierr/podium/wiki/Podium). 
@@ -165,7 +167,7 @@ npm run test:e2e
 npx cypress open
 ```
 
-## Autheurs
+## Auteurs
 
 - [a2va](https://github.com/A2va)
 - [forestierr](https://github.com/Forestierr)
