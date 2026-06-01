@@ -22,5 +22,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CompetitionDetailPage({ params }: Props) {
 	const { id } = await params;
-	return <CompetitionDetailClient id={id as Id<"competition">} />;
+
+	const competition = await fetchQuery(api.competitions.getCompetition, {
+		competitionId: id as Id<"competition">,
+	});
+
+	const jsonLd = competition
+		? {
+				"@context": "https://schema.org",
+				"@type": "SportsEvent",
+				name: competition.name,
+				startDate: competition.startDate,
+				endDate: competition.endDate,
+				location: {
+					"@type": "Place",
+					name: competition.location,
+					address: {
+						"@type": "PostalAddress",
+						addressLocality: competition.location,
+						addressCountry: "CH",
+					},
+				},
+				description: `Compétition de gymnastique ${competition.type} à ${competition.location}.`,
+			}
+		: null;
+
+	return (
+		<>
+			{jsonLd && (
+				<script
+					type="application/ld+json"
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+					}}
+				/>
+			)}
+			<CompetitionDetailClient id={id as Id<"competition">} />
+		</>
+	);
 }

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
 	const baseUrl =
-		process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.gymvaud.ch";
+		process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.rob1forest.com";
 
 	return {
 		rules: {

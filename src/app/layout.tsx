@@ -11,8 +11,7 @@ import { auth } from "~/server/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
-const baseUrl =
-	process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.gymvaud.ch";
+const baseUrl = process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.ch";
 
 export const metadata: Metadata = {
 	metadataBase: new URL(baseUrl),
@@ -21,18 +20,19 @@ export const metadata: Metadata = {
 		template: "%s | Podium",
 	},
 	description:
-		"La solution moderne et performante pour la gestion et la notation en temps réel des compétitions de gymnastique par GymVaud.",
+		"La solution moderne et performante pour la gestion et la notation en temps réel des compétitions de gymnastique, compatible FSG et GymVaud.",
 	keywords: [
 		"gymnastique",
 		"notation",
 		"compétition",
 		"score",
 		"live",
+		"fsg",
 		"gymvaud",
 		"podium",
 	],
-	authors: [{ name: "GymVaud" }],
-	creator: "GymVaud",
+	authors: [{ name: "Podium Team" }],
+	creator: "Podium Team",
 	openGraph: {
 		type: "website",
 		locale: "fr_CH",
