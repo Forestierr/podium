@@ -97,7 +97,7 @@ describe("results", () => {
 				gymnastId: gymnast1Id,
 				judgesPanelId: judgePanelId,
 				score1: 9.5,
-				score2: 0,
+				score2: 9.5,
 			});
 
 		// Gymnast 2 gets 9.8
@@ -107,7 +107,7 @@ describe("results", () => {
 				gymnastId: gymnast2Id,
 				judgesPanelId: judgePanelId,
 				score1: 9.8,
-				score2: 0,
+				score2: 9.8,
 			});
 
 		const results = await t.query(api.results.categoryResults, {
@@ -135,7 +135,7 @@ describe("results", () => {
 				gymnastId: gymnast1Id,
 				judgesPanelId: judgePanelId,
 				score1: 9.5,
-				score2: 0,
+				score2: 9.5,
 			});
 
 		// Bob gets 9.0
@@ -145,7 +145,7 @@ describe("results", () => {
 				gymnastId: gymnast2Id,
 				judgesPanelId: judgePanelId,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 
 		let results = await t.query(api.results.categoryResults, {
@@ -161,7 +161,7 @@ describe("results", () => {
 				gymnastId: gymnast2Id,
 				judgesPanelId: judgePanelId,
 				score1: 9.7,
-				score2: 0,
+				score2: 9.7,
 			});
 
 		results = await t.query(api.results.categoryResults, {

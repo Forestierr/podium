@@ -17,6 +17,7 @@ describe("Admin Full Workflow Setup", () => {
       role: "admin",
     };
     cy.login(jwtPayload);
+    cy.visit("/admin/competitions"); // Ensure we are on the admin page after session restoration
   });
 
   it("should perform a full competition setup from scratch", () => {

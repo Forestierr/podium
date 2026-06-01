@@ -80,7 +80,7 @@ describe("bug reproduction: missing BP scores for boys", () => {
 				gymnastId: gymnastId,
 				judgesPanelId: judgePanelBPId,
 				score1: 9.5,
-				score2: 0,
+				score2: 9.5,
 			});
 
 		// Check results

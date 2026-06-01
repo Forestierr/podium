@@ -30,7 +30,7 @@ describe("Judge Login", () => {
     
     // Should stay on the same page and show error toast
     cy.url().should("not.include", "/judge/competition");
-    cy.contains("Code d'accès invalide").should("be.visible");
+    cy.contains("Code d'accès invalide ou trop de tentatives.").should("be.visible");
   });
 
   it("should not allow submission with an empty code", () => {
@@ -48,7 +48,7 @@ describe("Judge Login", () => {
       
       // On attend de voir l'erreur standard pour être sûr que la requête a fait un aller-retour au serveur
       // (Ajustez "Code invalide" selon votre texte exact)
-      cy.contains("Code d'accès invalide.").should("be.visible"); 
+      cy.contains("Code d'accès invalide ou trop de tentatives.").should("be.visible"); 
     }
 
     // 2. La 6ème tentative (ou 5ème selon votre implémentation) qui doit être bloquée
@@ -56,7 +56,7 @@ describe("Judge Login", () => {
     cy.contains("button", "Se connecter").click();
 
     // 3. Vérifier le message spécifique du Rate Limiter
-    cy.contains("Code d'accès invalide.").should("be.visible");
+    cy.contains("Code d'accès invalide ou trop de tentatives.").should("be.visible");
     
     // Le bouton de connexion devrait idéalement être désactivé
     // cy.contains("button", "Se connecter").should("be.disabled"); 

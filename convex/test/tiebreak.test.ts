@@ -93,7 +93,7 @@ describe("tie-breaking", () => {
 				gymnastId: g1Id,
 				judgesPanelId: panelSolId,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 		await t
 			.withIdentity({ subject: adminId })
@@ -101,7 +101,7 @@ describe("tie-breaking", () => {
 				gymnastId: g1Id,
 				judgesPanelId: panelReId,
 				score1: 8.0,
-				score2: 0,
+				score2: 8.0,
 			});
 
 		// Bob: SOL=8.5, RE=8.5 -> Total 17.0, Max=8.5
@@ -111,7 +111,7 @@ describe("tie-breaking", () => {
 				gymnastId: g2Id,
 				judgesPanelId: panelSolId,
 				score1: 8.5,
-				score2: 0,
+				score2: 8.5,
 			});
 		await t
 			.withIdentity({ subject: adminId })
@@ -119,7 +119,7 @@ describe("tie-breaking", () => {
 				gymnastId: g2Id,
 				judgesPanelId: panelReId,
 				score1: 8.5,
-				score2: 0,
+				score2: 8.5,
 			});
 
 		const results = await t.query(api.results.categoryResults, {
@@ -172,7 +172,7 @@ describe("tie-breaking", () => {
 				gymnastId: g1Id,
 				judgesPanelId: panelSolId,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 		await t
 			.withIdentity({ subject: adminId })
@@ -180,7 +180,7 @@ describe("tie-breaking", () => {
 				gymnastId: g1Id,
 				judgesPanelId: panelReId,
 				score1: 8.0,
-				score2: 0,
+				score2: 8.0,
 			});
 
 		// Dave: 9.0, 7.5 -> 16.5 (not a tie here, let's adjust to make it a tie)
@@ -194,7 +194,7 @@ describe("tie-breaking", () => {
 				gymnastId: g2Id,
 				judgesPanelId: panelSolId,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 		await t
 			.withIdentity({ subject: adminId })
@@ -202,7 +202,7 @@ describe("tie-breaking", () => {
 				gymnastId: g2Id,
 				judgesPanelId: panelReId,
 				score1: 8.0,
-				score2: 0,
+				score2: 8.0,
 			});
 
 		// If pure tie, birthYear decides. Let's test birthYear in next test.
@@ -252,7 +252,7 @@ describe("tie-breaking", () => {
 				gymnastId: g1Id,
 				judgesPanelId: panelSolId,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 		await t
 			.withIdentity({ subject: adminId })
@@ -260,7 +260,7 @@ describe("tie-breaking", () => {
 				gymnastId: g2Id,
 				judgesPanelId: panelSolId,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 
 		const results = await t.query(api.results.categoryResults, {

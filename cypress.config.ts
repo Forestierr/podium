@@ -1,6 +1,24 @@
 import { defineConfig } from "cypress";
-
 import spawn from "cross-spawn";
+import fs from "fs";
+import path from "path";
+
+// Function to load .env.local manually since we don't have a loader here
+function loadEnv() {
+  const envPath = path.resolve(process.cwd(), ".env.local");
+  if (fs.existsSync(envPath)) {
+    const envConfig = fs.readFileSync(envPath, "utf-8");
+    envConfig.split("\n").forEach((line) => {
+      const [key, ...valueParts] = line.split("=");
+      if (key && valueParts.length > 0) {
+        const value = valueParts.join("=").trim().replace(/^["']|["']$/g, "");
+        process.env[key.trim()] = value;
+      }
+    });
+  }
+}
+
+loadEnv();
 
 export default defineConfig({
   e2e: {
@@ -10,11 +28,12 @@ export default defineConfig({
       //
       on('task', {
         async seedUser({ email, name, role }) {
+          const secret = process.env.CONVEX_AUTH_ADAPTER_SECRET;
           const args = [
             "convex",
             "run",
             "seed:createuserWithRole",
-            `${JSON.stringify({ email, name, role })}`];
+            `${JSON.stringify({ email, name, role, secret })}`];
 
           const result = spawn.sync("npx", args, { encoding: "utf-8" });
           if (result.error) throw result.error;
@@ -43,10 +62,12 @@ export default defineConfig({
           }
         },
         async seedJudgeFlow() {
+          const secret = process.env.CONVEX_AUTH_ADAPTER_SECRET;
           const args = [
             "convex",
             "run",
-            "e2e_seeds:seedJudgeFlow"
+            "e2e_seeds:seedJudgeFlow",
+            `${JSON.stringify({ secret })}`
           ];
 
           const result = spawn.sync("npx", args, { encoding: "utf-8" });
@@ -79,10 +100,12 @@ export default defineConfig({
           }
         },
         async seedRotationFlow() {
+          const secret = process.env.CONVEX_AUTH_ADAPTER_SECRET;
           const args = [
             "convex",
             "run",
-            "e2e_seeds:seedRotationFlow"
+            "e2e_seeds:seedRotationFlow",
+            `${JSON.stringify({ secret })}`
           ];
 
           const result = spawn.sync("npx", args, { encoding: "utf-8" });
@@ -112,10 +135,12 @@ export default defineConfig({
           }
         },
         async seedSessionEndFlow() {
+          const secret = process.env.CONVEX_AUTH_ADAPTER_SECRET;
           const args = [
             "convex",
             "run",
-            "e2e_seeds:seedSessionEndFlow"
+            "e2e_seeds:seedSessionEndFlow",
+            `${JSON.stringify({ secret })}`
           ];
 
           const result = spawn.sync("npx", args, { encoding: "utf-8" });
@@ -145,10 +170,12 @@ export default defineConfig({
           }
         },
         async seedSpectatorFlow() {
+          const secret = process.env.CONVEX_AUTH_ADAPTER_SECRET;
           const args = [
             "convex",
             "run",
-            "e2e_seeds:seedSpectatorFlow"
+            "e2e_seeds:seedSpectatorFlow",
+            `${JSON.stringify({ secret })}`
           ];
 
           const result = spawn.sync("npx", args, { encoding: "utf-8" });
@@ -178,11 +205,12 @@ export default defineConfig({
           }
         },
         async completePanelScores({ panelId, gymnastIds }) {
+          const secret = process.env.CONVEX_AUTH_ADAPTER_SECRET;
           const args = [
             "convex",
             "run",
             "e2e_seeds:completePanelScores",
-            `${JSON.stringify({ panelId, gymnastIds })}`
+            `${JSON.stringify({ panelId, gymnastIds, secret })}`
           ];
 
           const result = spawn.sync("npx", args, { encoding: "utf-8" });
@@ -193,7 +221,13 @@ export default defineConfig({
           return null;
         },
         async seedFullWorkflowBase() {
-          const args = ["convex", "run", "e2e_seeds:seedFullWorkflowBase"];
+          const secret = process.env.CONVEX_AUTH_ADAPTER_SECRET;
+          const args = [
+            "convex",
+            "run",
+            "e2e_seeds:seedFullWorkflowBase",
+            `${JSON.stringify({ secret })}`
+          ];
           const result = spawn.sync("npx", args, { encoding: "utf-8" });
           if (result.status !== 0) {
             console.error("ERROR", result.stderr.toString());

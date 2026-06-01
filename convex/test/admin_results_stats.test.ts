@@ -95,7 +95,7 @@ describe("admin results stats bug", () => {
 				gymnastId: gymnastGirlId,
 				judgesPanelId: panelGirlId,
 				score1: 9.5,
-				score2: 0,
+				score2: 9.5,
 			});
 
 		// 2. Check stats. Alice has 1/1 required scores (AB), but the turnus has 2 panels (AB, BP).

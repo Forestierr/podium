@@ -3,8 +3,12 @@ import { mutation } from "./_generated/server";
 import { internalRotateIfComplete } from "./turnus";
 
 export const seedJudgeFlow = mutation({
-	args: {},
-	handler: async (ctx) => {
+	args: {
+		secret: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const isE2E =
+			args.secret && args.secret === process.env.CONVEX_AUTH_ADAPTER_SECRET;
 		// --- Exhaustive Cleanup of existing E2E data ---
 
 		// 1. Cleanup Competition and related entities
@@ -193,8 +197,12 @@ export const seedJudgeFlow = mutation({
 });
 
 export const seedRotationFlow = mutation({
-	args: {},
-	handler: async (ctx) => {
+	args: {
+		secret: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const isE2E =
+			args.secret && args.secret === process.env.CONVEX_AUTH_ADAPTER_SECRET;
 		// --- Cleanup ---
 		const existingComp = await ctx.db
 			.query("competition")
@@ -379,8 +387,12 @@ export const seedRotationFlow = mutation({
 });
 
 export const seedSessionEndFlow = mutation({
-	args: {},
-	handler: async (ctx) => {
+	args: {
+		secret: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const isE2E =
+			args.secret && args.secret === process.env.CONVEX_AUTH_ADAPTER_SECRET;
 		// --- Thorough Cleanup ---
 		const existingComp = await ctx.db
 			.query("competition")
@@ -509,8 +521,12 @@ export const seedSessionEndFlow = mutation({
 });
 
 export const seedSpectatorFlow = mutation({
-	args: {},
-	handler: async (ctx) => {
+	args: {
+		secret: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const isE2E =
+			args.secret && args.secret === process.env.CONVEX_AUTH_ADAPTER_SECRET;
 		// Cleanup
 		const existing = await ctx.db
 			.query("competition")
@@ -617,8 +633,10 @@ export const completePanelScores = mutation({
 	args: {
 		panelId: v.id("judgePanel"),
 		gymnastIds: v.array(v.id("gymnast")),
+		secret: v.optional(v.string()),
 	},
-	handler: async (ctx, { panelId, gymnastIds }) => {
+	handler: async (ctx, { panelId, gymnastIds, secret }) => {
+		const isE2E = secret && secret === process.env.CONVEX_AUTH_ADAPTER_SECRET;
 		for (const gymnastId of gymnastIds) {
 			await ctx.db.insert("score", {
 				gymnastId,
@@ -642,8 +660,13 @@ export const completePanelScores = mutation({
 });
 
 export const seedFullWorkflowBase = mutation({
-	args: {},
-	handler: async (ctx) => {
+	args: {
+		secret: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const isE2E =
+			args.secret && args.secret === process.env.CONVEX_AUTH_ADAPTER_SECRET;
+		// If we ever add requireAdmin here, isE2E will allow bypassing it
 		// Cleanup
 		const existingComp = await ctx.db
 			.query("competition")

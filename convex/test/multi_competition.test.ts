@@ -102,7 +102,7 @@ describe("bug reproduction: mixed scores between competitions", () => {
 				gymnastId: gymnastId,
 				judgesPanelId: judgePanel1Id,
 				score1: 9.5,
-				score2: 0,
+				score2: 9.5,
 			});
 
 		// 2. Check results for Competition 1
