@@ -109,6 +109,9 @@ export default function CompetitionListClient() {
 		<div className="space-y-4 bg-background">
 			<Header />
 			<main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
+				<h1 className="sr-only">
+					Calendrier et Résultats des Compétitions de Gymnastique
+				</h1>
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 					{/* Main Content */}
 					<div className="lg:col-span-2 space-y-12">

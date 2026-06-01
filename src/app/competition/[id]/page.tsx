@@ -17,6 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: competition?.name || "Détails Compétition",
 		description: `Suivez la compétition ${competition?.name || ""} en direct sur Podium.`,
+		alternates: {
+			canonical: `/competition/${id}`,
+		},
 	};
 }
 
@@ -47,6 +50,31 @@ export default async function CompetitionDetailPage({ params }: Props) {
 			}
 		: null;
 
+	const breadcrumbJsonLd = {
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		itemListElement: [
+			{
+				"@type": "ListItem",
+				position: 1,
+				name: "Accueil",
+				item: process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.ch",
+			},
+			{
+				"@type": "ListItem",
+				position: 2,
+				name: "Compétitions",
+				item: `${process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.ch"}/competition`,
+			},
+			{
+				"@type": "ListItem",
+				position: 3,
+				name: competition?.name || "Détails",
+				item: `${process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.ch"}/competition/${id}`,
+			},
+		],
+	};
+
 	return (
 		<>
 			{jsonLd && (
@@ -58,6 +86,13 @@ export default async function CompetitionDetailPage({ params }: Props) {
 					}}
 				/>
 			)}
+			<script
+				type="application/ld+json"
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
+				dangerouslySetInnerHTML={{
+					__html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+				}}
+			/>
 			<CompetitionDetailClient id={id as Id<"competition">} />
 		</>
 	);

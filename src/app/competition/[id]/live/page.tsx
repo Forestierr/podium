@@ -17,6 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: `🟢 Live | ${competition?.name || "Compétition"}`,
 		description: `Suivez les scores en direct de la compétition ${competition?.name || ""}.`,
+		alternates: {
+			canonical: `/competition/${id}/live`,
+		},
 	};
 }
 

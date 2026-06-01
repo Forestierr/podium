@@ -32,6 +32,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			changeFrequency: "yearly",
 			priority: 0.3,
 		},
+		{
+			url: `${baseUrl}/about`,
+			lastModified: new Date(),
+			changeFrequency: "monthly",
+			priority: 0.5,
+		},
+		{
+			url: `${baseUrl}/contact`,
+			lastModified: new Date(),
+			changeFrequency: "monthly",
+			priority: 0.5,
+		},
 	];
 
 	// Dynamic routes (Competitions and Athletes)
@@ -50,11 +62,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 					url: `${baseUrl}/competition/${comp._id}`,
 					lastModified: new Date(comp._creationTime),
 					changeFrequency: "weekly",
-					priority: 0.6,
+					priority: 0.7,
 				}),
 			);
 
-			dynamicRoutes = [...competitionRoutes];
+			// Fetch gymnasts
+			const gymnasts = await client.query(api.gymnast.listGymnasts);
+			const gymnastRoutes: MetadataRoute.Sitemap = gymnasts.map((gymnast) => ({
+				url: `${baseUrl}/athlete/${gymnast._id}`,
+				lastModified: new Date(gymnast._creationTime),
+				changeFrequency: "monthly",
+				priority: 0.6,
+			}));
+
+			dynamicRoutes = [...competitionRoutes, ...gymnastRoutes];
 		} catch (error) {
 			console.error("Error generating dynamic sitemap routes:", error);
 		}
