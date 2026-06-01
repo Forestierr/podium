@@ -6,9 +6,9 @@ import { useState } from "react";
 const faqs = [
 	{
 		question:
-			"Comment Podium assure-t-il la conformité aux règlements GymVaud ?",
+			"Comment Podium assure-t-il la conformité aux règlements FSG & GymVaud ?",
 		answer:
-			"Podium est développé en étroite collaboration avec des juges et suit scrupuleusement les dernières versions des codes de pointage GymVaud. Nos algorithmes de calcul sont régulièrement mis à jour pour rester conformes aux évolutions réglementaires.",
+			"Podium est conçu pour suivre scrupuleusement les codes de pointage FSG et les spécificités GymVaud. Nos algorithmes de calcul sont régulièrement mis à jour pour rester conformes aux évolutions réglementaires de la gymnastique suisse.",
 	},
 	{
 		question: "L'application fonctionne-t-elle hors ligne ?",
@@ -18,22 +18,22 @@ const faqs = [
 	{
 		question: "Combien de juges peuvent utiliser l'application simultanément ?",
 		answer:
-			"Il n'y a pas de limite au nombre de juges pouvant utiliser Podium simultanément. Notre architecture est conçue pour supporter des compétitions de toute taille, des clubs locaux aux championnats internationaux.",
+			"Il n'y a pas de limite au nombre de juges pouvant utiliser Podium simultanément. Notre architecture est conçue pour supporter des compétitions de toute taille, des concours de club aux championnats régionaux.",
 	},
 	{
 		question: "Quelle formation est nécessaire pour utiliser Podium ?",
 		answer:
-			"Podium est conçu pour être intuitif. Une formation de 30 minutes suffit généralement pour maîtriser l'application. Nous proposons également des sessions de formation personnalisées et un support technique 24/7 pendant les compétitions.",
+			"Podium est conçu pour être intuitif. Une formation de 30 minutes suffit généralement pour maîtriser l'application. Nous proposons également des tutoriels et un support technique pendant les compétitions.",
 	},
 	{
 		question: "Puis-je importer des données depuis d'autres systèmes ?",
 		answer:
-			"Oui, Podium supporte l'import de données depuis les formats les plus courants (Excel, CSV, XML). Notre équipe peut également vous aider à migrer depuis d'autres systèmes de notation.",
+			"Oui, Podium supporte l'import de données depuis les formats les plus courants (Excel, CSV). Notre équipe peut également vous aider pour des besoins spécifiques d'intégration.",
 	},
 	{
 		question: "Quel support technique proposez-vous ?",
 		answer:
-			"Nous offrons un support par email pour tous les plans, un support prioritaire 24/7 pour le plan Pro, et un support dédié avec SLA garanti pour les plans Enterprise. Notre équipe technique est composée d'experts en gymnastique.",
+			"Nous offrons un support par email pour les questions générales et un accompagnement dédié pour les compétitions importantes. Notre équipe est composée de bénévoles et d'experts passionnés par la gymnastique.",
 	},
 ];
 

@@ -1,6 +1,9 @@
 import { v } from "convex/values";
+import { checkTolerance } from "../src/lib/score";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import { logAction } from "./audit_logger";
+import { getViewerId } from "./auth";
 import { requireJudge } from "./auth_helpers";
 import { internalRotateIfComplete } from "./turnus";
 
@@ -45,6 +48,13 @@ export const upsertGymnastScore = mutation({
 	},
 	handler: async (ctx, { gymnastId, judgesPanelId, score1, score2 }) => {
 		await requireJudge(ctx);
+		const userId = await getViewerId(ctx);
+		if (!userId) throw new Error("Unauthorized");
+
+		// Server-side validation
+		if (!checkTolerance(score1, score2)) {
+			throw new Error("Écart de notes trop important (hors tolérance)");
+		}
 
 		const existingScore = await ctx.db
 			.query("score")
@@ -70,7 +80,12 @@ export const upsertGymnastScore = mutation({
 		const average = count > 0 ? sum / count : 0;
 
 		let scoreId: Id<"score">;
+		let action = "";
+		let details = "";
+
 		if (existingScore) {
+			action = "UPDATE_SCORE";
+			details = `Old: ${existingScore.score1}/${existingScore.score2} (${existingScore.average}) -> New: ${score1}/${score2} (${average})`;
 			await ctx.db.patch(existingScore._id, {
 				score1,
 				score2,
@@ -78,6 +93,8 @@ export const upsertGymnastScore = mutation({
 			});
 			scoreId = existingScore._id;
 		} else {
+			action = "CREATE_SCORE";
+			details = `Initial: ${score1}/${score2} (${average})`;
 			scoreId = await ctx.db.insert("score", {
 				gymnastId,
 				judgesPanelId,
@@ -89,11 +106,19 @@ export const upsertGymnastScore = mutation({
 		}
 
 		// Check for auto-rotation
-		// Find turnus by checking if judgesPanelId is in judgePanelsId array
 		const allTurnus = await ctx.db.query("turnus").collect();
 		const relatedTurnus = allTurnus.find((t) =>
 			t.judgePanelsId.includes(judgesPanelId),
 		);
+
+		await logAction(ctx, {
+			action,
+			entityId: String(scoreId),
+			entityType: "score",
+			userId,
+			details,
+			competitionId: relatedTurnus?.competitionId,
+		});
 
 		if (relatedTurnus) {
 			await internalRotateIfComplete(ctx, relatedTurnus._id);

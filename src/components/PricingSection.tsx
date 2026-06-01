@@ -12,45 +12,45 @@ import {
 
 const plans = [
 	{
-		name: "Essai",
+		name: "Découverte",
 		price: "Gratuit",
-		period: "30 jours",
-		description: "Parfait pour tester l'application",
+		period: "pour essai",
+		description: "Parfait pour tester l'application au sein de votre club",
 		features: [
-			"Jusqu'à 3 compétitions",
-			"Support par email",
+			"Jusqu'à 2 compétitions",
+			"Support communautaire",
 			"Toutes les fonctionnalités de base",
-			"Export des résultats",
+			"Export PDF des résultats",
 		],
 		popular: false,
 	},
 	{
-		name: "Pro",
-		price: "49€",
-		period: "par mois",
-		description: "Pour les clubs et fédérations",
+		name: "Club Membre",
+		price: "Gratuit",
+		period: "pour les clubs",
+		description: "Pour tous les clubs de gymnastique souhaitant se moderniser",
 		features: [
 			"Compétitions illimitées",
-			"Support prioritaire 24/7",
+			"Support technique communautaire",
 			"Formation en ligne incluse",
-			"Statistiques avancées",
+			"Statistiques par athlète",
 			"Multi-utilisateurs",
-			"Sauvegarde cloud",
+			"Sauvegarde automatique",
 		],
 		popular: true,
 	},
 	{
-		name: "Entreprise",
-		price: "Sur devis",
+		name: "Événement Régional",
+		price: "Sur mesure",
 		period: "contact requis",
-		description: "Pour les grandes fédérations",
+		description: "Pour les grandes compétitions et championnats",
 		features: [
-			"Tout du plan Pro",
-			"Installation sur site",
-			"Formation personnalisée",
-			"API personnalisée",
-			"Support dédié",
-			"SLA garanti",
+			"Configuration assistée",
+			"Installation sur site possible",
+			"Réseau local dédié (si besoin)",
+			"Personnalisation des diplômes",
+			"Support dédié sur place",
+			"Live TV / Stream intégré",
 		],
 		popular: false,
 	},
@@ -66,14 +66,15 @@ export function PricingSection() {
 				{/* Header */}
 				<div className="text-center mb-16">
 					<span className="inline-block text-sm font-semibold tracking-wide text-blue-600 dark:text-blue-400 uppercase mb-3">
-						Nos offres
+						Accès et Service
 					</span>
 					<h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-						Tarifs transparents
+						Une solution pour tous les clubs
 					</h2>
 					<p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-						Choisissez l'offre qui correspond à vos besoins. Tous nos plans
-						incluent les mises à jour et le support technique.
+						Podium est mis à disposition des clubs de gymnastique pour
+						moderniser la gestion des concours. Choisissez le mode d'utilisation
+						qui vous convient.
 					</p>
 				</div>
 
@@ -143,7 +144,7 @@ export function PricingSection() {
 										}`}
 										variant={plan.popular ? "default" : "outline"}
 										onClick={() => {
-											if (plan.name === "Enterprise") {
+											if (plan.name === "Événement Régional") {
 												const contactSection =
 													document.getElementById("contact");
 												contactSection?.scrollIntoView({ behavior: "smooth" });
@@ -154,7 +155,7 @@ export function PricingSection() {
 											}
 										}}
 									>
-										{plan.name === "Enterprise"
+										{plan.name === "Événement Régional"
 											? "Nous contacter"
 											: "Commencer"}
 									</Button>

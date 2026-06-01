@@ -28,9 +28,9 @@ export function HeroSection() {
 							transition={{ duration: 1, delay: 0.3 }}
 						>
 							<div className="flex items-center bg-blue-100 dark:bg-blue-900/30 rounded-full px-3 py-1 text-sm">
-								<Star className="w-4 h-4 text-yellow-500 mr-1 animate-pulse" />
+								<Award className="w-4 h-4 text-blue-600 dark:text-blue-400 mr-1" />
 								<span className="text-blue-700 dark:text-blue-300 font-medium">
-									Solution professionnelle #1
+									Compatible règlements FSG & GymVaud
 								</span>
 							</div>
 						</motion.div>
@@ -42,7 +42,7 @@ export function HeroSection() {
 							transition={{ duration: 1, delay: 0.5 }}
 						>
 							Notation de <span className="text-primary">gymnastique</span>{" "}
-							simplifiée
+							numérique
 						</motion.h1>
 
 						<motion.p
@@ -51,9 +51,9 @@ export function HeroSection() {
 							animate={{ opacity: 1 }}
 							transition={{ duration: 1, delay: 0.7 }}
 						>
-							L'application de référence pour les juges et organisateurs de
-							compétitions de gymnastique. Notation rapide, précise et conforme
-							aux standards internationaux.
+							La solution moderne pour les juges et organisateurs de
+							compétitions de gymnastique. Remplacez le papier par une notation
+							rapide, précise et en temps réel.
 						</motion.p>
 
 						<motion.div
@@ -90,12 +90,12 @@ export function HeroSection() {
 							transition={{ duration: 1, delay: 1.1 }}
 						>
 							<div className="flex items-center">
-								<Users className="w-4 h-4 mr-2 animate-bounce-slow" />
-								<span>500+ juges</span>
+								<Users className="w-4 h-4 mr-2" />
+								<span>Multi-utilisateurs & Agrès</span>
 							</div>
 							<div className="flex items-center">
-								<Award className="w-4 h-4 mr-2 animate-bounce-slow" />
-								<span>1000+ compétitions</span>
+								<Star className="w-4 h-4 mr-2" />
+								<span>Notation en temps réel</span>
 							</div>
 						</motion.div>
 					</motion.div>
