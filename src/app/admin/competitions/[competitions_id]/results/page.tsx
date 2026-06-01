@@ -23,6 +23,7 @@ import { Card } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { ExportPDFButton } from "./ExportPDFButton";
 import { ExportPDFByGenderButton } from "./ExportPDFByGenderButton";
+import { ResultRemoteControl } from "./ResultRemoteControl";
 
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
@@ -122,6 +123,8 @@ export default function Page({
 						</Button>
 					</div>
 				</div>
+
+				<ResultRemoteControl competitionId={competitionId} />
 
 				{results && results.length > 0 && (
 					<div className="flex flex-wrap gap-3 bg-muted/30 p-4 rounded-2xl border border-dashed">

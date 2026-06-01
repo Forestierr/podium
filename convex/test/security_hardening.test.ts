@@ -24,6 +24,7 @@ describe("Security: Protected Mutations", () => {
 
 	it("should prevent unauthorized access to seed functions", async () => {
 		const t = convexTest(schema);
+		await setupTestUser(t, "admin"); // Ensure an admin exists so bootstrap is disabled
 		const judgeId = await setupTestUser(t, "judge");
 
 		// Anonymous

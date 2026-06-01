@@ -105,6 +105,9 @@ describe("Judge Scoring Interface", () => {
     cy.get("input#score1").clear().type("9.5");
     cy.get("input#score2").clear().type("9.6");
     cy.contains("button", "Valider & Suivant").click();
+
+    // Verify success toast
+    cy.contains("Score enregistré").should("be.visible");
     
     // 2. Check it moved to the second gymnast in the header
     cy.get("h4", { timeout: 10000 }).should("contain", `Notation - ${gymnast2}`);

@@ -24,5 +24,51 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CompetitionSchedulePage({ params }: Props) {
 	const { id } = await params;
-	return <CompetitionScheduleClient id={id as Id<"competition">} />;
+
+	const schedule = await fetchQuery(api.schedule.schedule, {
+		competitionId: id as Id<"competition">,
+	});
+
+	const competition =
+		schedule && schedule.length > 0 ? schedule[0]?.competition : null;
+
+	const jsonLd =
+		competition && schedule
+			? {
+					"@context": "https://schema.org",
+					"@type": "Event",
+					name: `Horaire - ${competition.name}`,
+					description: `Ordre de passage pour la compétition ${competition.name}`,
+					startDate: competition.startDate,
+					endDate: competition.endDate,
+					location: {
+						"@type": "Place",
+						name: competition.location,
+					},
+					subEvent: schedule.map((turnus) => ({
+						"@type": "Event",
+						name: `Tournus ${turnus.date} - ${turnus.startTime}h`,
+						startDate: `${turnus.date}T${new Date(turnus.startTime).toISOString().split("T")[1]}`,
+						location: {
+							"@type": "Place",
+							name: competition.location,
+						},
+					})),
+				}
+			: null;
+
+	return (
+		<>
+			{jsonLd && (
+				<script
+					type="application/ld+json"
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+					}}
+				/>
+			)}
+			<CompetitionScheduleClient id={id as Id<"competition">} />
+		</>
+	);
 }

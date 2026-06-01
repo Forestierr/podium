@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const baseUrl =
-		process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.gymvaud.ch";
+		process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.rob1forest.com";
 	const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
 
 	const staticRoutes: MetadataRoute.Sitemap = [

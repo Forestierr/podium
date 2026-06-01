@@ -23,7 +23,7 @@ const features = [
 		icon: Calculator,
 		title: "Calcul automatique",
 		description:
-			"Calculs instantanés des notes selon les règlements GymVaud. Réduction des erreurs humaines et gain de temps précieux.",
+			"Calculs instantanés des notes selon les règlements FSG et GymVaud. Réduction des erreurs humaines et gain de temps précieux.",
 	},
 	{
 		icon: Clock,

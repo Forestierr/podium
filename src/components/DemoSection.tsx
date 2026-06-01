@@ -5,9 +5,9 @@ import { motion } from "motion/react";
 
 const benefits = [
 	"Interface intuitive et rapide à prendre en main",
-	"Conformité aux règlements GymVaud officiels",
-	"Support technique 24/7 pendant les compétitions",
-	"Formation gratuite pour vos équipes de juges",
+	"Conformité aux règlements FSG et GymVaud",
+	"Conçu par et pour les juges de terrain",
+	"Aide à la mise en place pour vos concours",
 ];
 
 export function DemoSection() {

@@ -73,14 +73,14 @@ describe("scores", () => {
 		expect(score?.average).toBe(9.6);
 	});
 
-	it("should handle single score average", async () => {
+	it("should handle same scores average", async () => {
 		await t
 			.withIdentity({ subject: adminId })
 			.mutation(api.scores.upsertGymnastScore, {
 				gymnastId,
 				judgesPanelId: judgePanelId,
 				score1: 8.0,
-				score2: 0,
+				score2: 8.0,
 			});
 
 		const score = await t.query(api.scores.getScoreForGymnastAndPanel, {

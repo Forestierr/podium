@@ -23,8 +23,30 @@ export default function App() {
 		contact: "Contact",
 	};
 
+	const jsonLd = {
+		"@context": "https://schema.org",
+		"@type": "SoftwareApplication",
+		name: "Podium",
+		operatingSystem: "All",
+		applicationCategory: "SportsApplication",
+		description:
+			"La solution moderne pour la notation en temps réel des compétitions de gymnastique.",
+		offers: {
+			"@type": "Offer",
+			price: "0",
+			priceCurrency: "CHF",
+		},
+	};
+
 	return (
 		<div className="min-h-screen">
+			<script
+				type="application/ld+json"
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
+				dangerouslySetInnerHTML={{
+					__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+				}}
+			/>
 			<Header>
 				{["features", "price", "faq", "contact"].map((sec) => (
 					<button

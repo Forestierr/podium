@@ -11,8 +11,10 @@ export function checkTolerance(score1: number, score2: number): boolean {
 		tolerance = 0.3;
 	} else if (higherScore < 8.8) {
 		tolerance = 0.5;
+	} else if (lowerScore < 0.0 || higherScore > 10.0) {
+		// Handle cases where the higher score is above 10 or lower than 0
+		return false;
 	} else {
-		// Handle cases where the higher score is above 10
 		return false;
 	}
 

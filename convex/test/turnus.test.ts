@@ -96,7 +96,7 @@ describe("turnus", () => {
 				gymnastId,
 				judgesPanelId: judgePanel1Id,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 
 		// upsertGymnastScore calls internalRotateIfComplete automatically
@@ -120,7 +120,7 @@ describe("turnus", () => {
 				gymnastId,
 				judgesPanelId: judgePanel1Id,
 				score1: 9.0,
-				score2: 0,
+				score2: 9.0,
 			});
 
 		// 2nd rotation: RE
@@ -130,7 +130,7 @@ describe("turnus", () => {
 				gymnastId,
 				judgesPanelId: judgePanel2Id,
 				score1: 9.5,
-				score2: 0,
+				score2: 9.5,
 			});
 
 		const turnus = await t.run(async (ctx) => await ctx.db.get(turnusId));

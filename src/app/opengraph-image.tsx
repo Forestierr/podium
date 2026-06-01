@@ -78,8 +78,8 @@ export default async function Image() {
 					lineHeight: 1.4,
 				}}
 			>
-				La plateforme de référence pour la notation et la gestion des
-				compétitions de gymnastique en temps réel.
+				La plateforme moderne pour la notation et la gestion des compétitions de
+				gymnastique en temps réel.
 			</div>
 		</div>,
 		{

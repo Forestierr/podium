@@ -32,19 +32,28 @@ export async function encode(
 
 Cypress.Commands.add("login", (userObj: JWTPayload) => {
     const cookieName = "authjs.session-token";
-    // Generate and set a valid cookie from the fixture that next-auth can decrypt
-    cy.wrap(null)
-        .then(() => {
-            return encode(userObj, Cypress.env("AUTH_SECRET"), cookieName);
-        })
-        .then((encryptedToken) =>
-            cy.setCookie(cookieName, encryptedToken, {
-                domain: "localhost",
-                path: "/",
-                secure: false,
-                httpOnly: true,
+    
+    // Use cy.session to cache the login state
+    // The first argument is a unique ID for the session (here, the user email)
+    cy.session(userObj.email as string, () => {
+        // Generate and set a valid cookie from the fixture that next-auth can decrypt
+        cy.wrap(null)
+            .then(() => {
+                return encode(userObj, Cypress.env("AUTH_SECRET"), cookieName);
             })
-        );
+            .then((encryptedToken) =>
+                cy.setCookie(cookieName, encryptedToken, {
+                    domain: "localhost",
+                    path: "/",
+                    secure: false,
+                    httpOnly: true,
+                })
+            );
+    }, {
+        validate() {
+            cy.getCookie(cookieName).should('exist');
+        }
+    });
 });
 
 declare global {

@@ -17,8 +17,10 @@ export function Footer({
 }: {
 	className?: string;
 }) {
-	const { status } = useSession();
+	const { data: session, status } = useSession();
 	const [showLogin, setShowLogin] = useState(false);
+
+	const isAdmin = session?.user?.role === "admin";
 
 	return (
 		<footer
@@ -30,7 +32,7 @@ export function Footer({
 				<div className="flex flex-col md:flex-row justify-between items-center mb-4 text-center md:text-left gap-4">
 					<span className="text-xl font-semibold">Podium</span>
 					<p className="text-gray-300 text-base">
-						La solution de référence pour la notation en gymnastique
+						La solution moderne pour la notation en gymnastique
 					</p>
 				</div>
 
@@ -66,14 +68,18 @@ export function Footer({
 							Confidentialité
 						</Link>
 
-						{status === "authenticated" ? (
+						{status === "loading" ? (
+							<div className="w-20 h-4 bg-gray-800 animate-pulse rounded col-span-2 md:col-span-1" />
+						) : status === "authenticated" ? (
 							<>
-								<Link
-									href="/admin"
-									className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
-								>
-									Espace Admin
-								</Link>
+								{isAdmin && (
+									<Link
+										href="/admin"
+										className="hover:text-white transition-colors underline underline-offset-4 decoration-gray-700"
+									>
+										Espace Admin
+									</Link>
+								)}
 								<button
 									type="button"
 									onClick={() => signOut()}
@@ -88,7 +94,7 @@ export function Footer({
 									<button
 										id="login-button"
 										type="button"
-										className="hover:text-white grid-spa col-span-2 justify-self-center transition-colors underline underline-offset-4 decoration-gray-700 text-left md:mr-auto"
+										className="hover:text-white col-span-2 justify-self-center transition-colors underline underline-offset-4 decoration-gray-700 text-left md:mr-auto"
 									>
 										Connexion
 									</button>

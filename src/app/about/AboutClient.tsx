@@ -53,7 +53,7 @@ export default function AboutClient() {
 							transition={{ delay: 0.1 }}
 							className="text-xl text-muted-foreground max-w-3xl mx-auto"
 						>
-							Podium transforme la gestion des compétitions de GymVaud pour
+							Podium transforme la gestion des compétitions de gymnastique pour
 							offrir une expérience fluide aux organisateurs, juges et
 							spectateurs.
 						</motion.p>

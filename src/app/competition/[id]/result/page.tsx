@@ -22,5 +22,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CompetitionResultsPage({ params }: Props) {
 	const { id } = await params;
-	return <CompetitionResultsClient id={id as Id<"competition">} />;
+
+	const competition = await fetchQuery(api.competitions.getCompetition, {
+		competitionId: id as Id<"competition">,
+	});
+
+	const jsonLd = competition
+		? {
+				"@context": "https://schema.org",
+				"@type": "Dataset",
+				name: `Résultats - ${competition.name}`,
+				description: `Classements officiels de la compétition de gymnastique ${competition.name}.`,
+				url: `${process.env.NEXT_PUBLIC_PODIUM_SITE_URL || "https://podium.ch"}/competition/${id}/result`,
+				isAccessibleForFree: true,
+				keywords: ["gymnastique", "résultats", "classement", competition.name],
+			}
+		: null;
+
+	return (
+		<>
+			{jsonLd && (
+				<script
+					type="application/ld+json"
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+					}}
+				/>
+			)}
+			<CompetitionResultsClient id={id as Id<"competition">} />
+		</>
+	);
 }
