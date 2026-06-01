@@ -72,16 +72,18 @@ export default function CompetitionLayout({
 		if (pathname.endsWith("/competition")) return "competition";
 		if (pathname.endsWith("/live")) return "live";
 		if (pathname.endsWith("/live-tv")) return "live-tv";
+		if (pathname.endsWith("/result-tv")) return "result-tv";
 		if (pathname.endsWith("/result")) return "result";
 		if (pathname.endsWith("/schedule")) return "schedule";
 		return "";
 	};
 
 	const currentPage = getCurrentPageId();
+	const isTV = currentPage === "live-tv" || currentPage === "result-tv";
 
 	return (
 		<div className="min-h-screen">
-			<Header className={currentPage === "live-tv" ? "hidden" : ""}>
+			<Header className={isTV ? "hidden" : ""}>
 				{menuItems.map((item) => (
 					<motion.button
 						key={item.id}
@@ -107,14 +109,14 @@ export default function CompetitionLayout({
 			</Header>
 			<main
 				className={
-					currentPage === "live-tv"
+					isTV
 						? "min-h-screen"
 						: "mx-auto max-w-7xl my-5 px-4 sm:px-6 lg:px-8 min-h-screen"
 				}
 			>
 				{children}
 			</main>
-			<Footer className={currentPage === "live-tv" ? "hidden" : ""} />
+			<Footer className={isTV ? "hidden" : ""} />
 		</div>
 	);
 }
