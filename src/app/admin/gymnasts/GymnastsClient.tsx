@@ -164,8 +164,8 @@ export default function GymnastsClient() {
 						/>
 					</div>
 				</CardHeader>
-				<CardContent>
-					<div className="overflow-x-auto">
+				<CardContent className="p-0 sm:p-6">
+					<div className="hidden sm:block overflow-x-auto">
 						<table className="w-full text-sm text-left">
 							<thead className="text-xs text-muted-foreground uppercase bg-muted/50">
 								<tr>
@@ -234,6 +234,54 @@ export default function GymnastsClient() {
 							</tbody>
 						</table>
 					</div>
+
+					{/* Mobile View: Card-based layout */}
+					<div className="sm:hidden divide-y divide-border">
+						{gymnasts === undefined ? (
+							<div className="p-8 text-center text-muted-foreground">
+								Chargement...
+							</div>
+						) : filteredGymnasts?.length === 0 ? (
+							<div className="p-8 text-center text-muted-foreground">
+								Aucun gymnaste trouvé.
+							</div>
+						) : (
+							filteredGymnasts?.map((g) => (
+								<div key={g._id} className="p-4 space-y-3">
+									<div className="flex justify-between items-start">
+										<div>
+											<p className="font-bold text-lg">
+												{g.lastName} {g.firstName}
+											</p>
+											<p className="text-sm text-muted-foreground">
+												{g.clubName} • {g.birthYear}
+											</p>
+										</div>
+										<span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-xs">
+											{g.categoryName}
+										</span>
+									</div>
+									<div className="flex justify-end gap-2">
+										<Button
+											variant="outline"
+											size="sm"
+											onClick={() => handleOpenEdit(g)}
+										>
+											<Edit className="h-4 w-4 mr-2" /> Modifier
+										</Button>
+										<Button
+											variant="outline"
+											size="sm"
+											className="text-destructive border-destructive/20 hover:bg-destructive/5"
+											onClick={() => handleDelete(g._id)}
+										>
+											<Trash2 className="h-4 w-4 mr-2" /> Supprimer
+										</Button>
+									</div>
+								</div>
+							))
+						)}
+					</div>
 				</CardContent>
 			</Card>
 
@@ -248,7 +296,7 @@ export default function GymnastsClient() {
 						</DialogDescription>
 					</DialogHeader>
 					<div className="grid gap-4 py-4">
-						<div className="grid grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div className="grid gap-2">
 								<Label htmlFor="firstName">Prénom</Label>
 								<Input
@@ -270,7 +318,7 @@ export default function GymnastsClient() {
 								/>
 							</div>
 						</div>
-						<div className="grid grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div className="grid gap-2">
 								<Label htmlFor="birthYear">Année de naissance</Label>
 								<Input

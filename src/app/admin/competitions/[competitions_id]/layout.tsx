@@ -89,7 +89,7 @@ export default function AdminCompetitionLayout({
 									href={item.href}
 									title={item.label}
 									className={cn(
-										"flex items-center justify-center px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
+										"flex items-center justify-center px-4 py-3 border-b-2 transition-colors whitespace-nowrap",
 										isActive
 											? "border-primary text-primary"
 											: "border-transparent text-muted-foreground hover:text-foreground hover:border-border",

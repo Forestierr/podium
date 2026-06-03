@@ -202,23 +202,35 @@ export function ResultRemoteControl({ competitionId }: RemoteControlProps) {
 						</Select>
 					</div>
 
-					<div className="md:col-span-2 flex gap-2">
-						<Button className="flex-1 font-bold" onClick={handlePush}>
+					<div className="md:col-span-2 flex flex-wrap gap-2">
+						<Button className="w-full sm:flex-1 font-bold" onClick={handlePush}>
 							<Play className="w-4 h-4 mr-2" />
 							Lancer la Cérémonie
 						</Button>
-						<Button variant="outline" size="icon" onClick={handleReset}>
-							<RotateCcw className="w-4 h-4" />
-						</Button>
-						<Button variant="secondary" size="icon" asChild>
-							<a
-								href={`/competition/${competitionId}/result-tv`}
-								target="_blank"
-								rel="noreferrer"
+						<div className="flex gap-2 w-full sm:w-auto">
+							<Button
+								variant="outline"
+								size="icon"
+								onClick={handleReset}
+								className="flex-1 sm:w-10"
 							>
-								<Monitor className="w-4 h-4" />
-							</a>
-						</Button>
+								<RotateCcw className="w-4 h-4" />
+							</Button>
+							<Button
+								variant="secondary"
+								size="icon"
+								asChild
+								className="flex-1 sm:w-10"
+							>
+								<a
+									href={`/competition/${competitionId}/result-tv`}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<Monitor className="w-4 h-4" />
+								</a>
+							</Button>
+						</div>
 					</div>
 				</div>
 

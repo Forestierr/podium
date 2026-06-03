@@ -21,6 +21,11 @@ export const metadata: Metadata = {
 	},
 	description:
 		"La solution moderne et performante pour la gestion et la notation en temps réel des compétitions de gymnastique, compatible FSG et GymVaud.",
+	viewport: {
+		width: "device-width",
+		initialScale: 1,
+		maximumScale: 1,
+	},
 	keywords: [
 		"gymnastique",
 		"notation",
