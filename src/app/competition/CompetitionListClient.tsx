@@ -22,11 +22,14 @@ import {
 	AccordionTrigger,
 } from "~/components/ui/accordion";
 import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { Skeleton } from "~/components/ui/skeleton";
 
 export default function CompetitionListClient() {
 	const [athleteSearch, setAthleteSearch] = useState("");
+	const [visibleUpcoming, setVisibleUpcoming] = useState(5);
 
 	const getStatusColor = (status: string) => {
 		switch (status) {
@@ -99,16 +102,103 @@ export default function CompetitionListClient() {
 			.slice(0, 5);
 	}, [competitions, getStatus]);
 
+	const jsonLd = React.useMemo(() => {
+		if (!competitions) return null;
+		return {
+			"@context": "https://schema.org",
+			"@type": "ItemList",
+			itemListElement: competitions.map((comp, index) => ({
+				"@type": "ListItem",
+				position: index + 1,
+				item: {
+					"@type": "SportsEvent",
+					name: comp.name,
+					startDate: comp.startDate,
+					endDate: comp.endDate,
+					location: {
+						"@type": "Place",
+						name: comp.location,
+						address: {
+							"@type": "PostalAddress",
+							addressLocality: comp.location,
+							addressRegion: comp.region,
+							addressCountry: "CH",
+						},
+					},
+					description: `Compétition de gymnastique ${comp.type} à ${comp.location}`,
+				},
+			})),
+		};
+	}, [competitions]);
+
 	if (competitions === undefined) {
 		return (
-			<div className="space-y-4">
+			<div className="space-y-4 bg-background">
 				<Header />
-				<div className="flex items-center justify-center min-h-[50vh]">
-					<div className="animate-pulse flex flex-col items-center">
-						<div className="h-12 w-12 rounded-full bg-primary/20 mb-4" />
-						<div className="h-4 w-48 bg-muted rounded mb-2" />
+				<main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
+					{/* Header Skeleton */}
+					<div className="space-y-4 mb-10">
+						<Skeleton className="h-10 w-3/4 sm:w-1/2" />
+						<Skeleton className="h-6 w-full max-w-3xl" />
 					</div>
-				</div>
+
+					<div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+						<div className="lg:col-span-2 space-y-12">
+							{/* Upcoming Section Skeleton */}
+							<section className="space-y-6">
+								<div className="flex items-center space-x-2">
+									<Skeleton className="h-8 w-8 rounded-full" />
+									<Skeleton className="h-8 w-64" />
+								</div>
+								<div className="space-y-4">
+									{[1, 2, 3].map((i) => (
+										<Card key={i} className="border-gray-200">
+											<CardHeader className="p-6">
+												<div className="flex justify-between items-start">
+													<div className="space-y-3 w-full">
+														<Skeleton className="h-6 w-1/3" />
+														<div className="flex gap-4">
+															<Skeleton className="h-4 w-24" />
+															<Skeleton className="h-4 w-24" />
+														</div>
+													</div>
+													<Skeleton className="h-6 w-20 rounded-full" />
+												</div>
+											</CardHeader>
+										</Card>
+									))}
+								</div>
+							</section>
+
+							{/* Athletes Section Skeleton */}
+							<section className="space-y-6">
+								<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+									<Skeleton className="h-8 w-64" />
+									<Skeleton className="h-10 w-full max-w-sm" />
+								</div>
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									{[1, 2, 4, 5].map((i) => (
+										<Skeleton key={i} className="h-32 w-full rounded-xl" />
+									))}
+								</div>
+							</section>
+						</div>
+
+						{/* Sidebar Skeleton */}
+						<aside className="space-y-8">
+							<Card>
+								<CardHeader>
+									<Skeleton className="h-6 w-32" />
+								</CardHeader>
+								<CardContent className="space-y-4">
+									{[1, 2, 3].map((i) => (
+										<Skeleton key={i} className="h-20 w-full rounded-lg" />
+									))}
+								</CardContent>
+							</Card>
+						</aside>
+					</div>
+				</main>
 				<Footer />
 			</div>
 		);
@@ -116,21 +206,47 @@ export default function CompetitionListClient() {
 
 	return (
 		<div className="space-y-4 bg-background">
+			{jsonLd && (
+				<script
+					type="application/ld+json"
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD standard implementation
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+					}}
+				/>
+			)}
 			<Header />
 			<main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
-				<h1 className="sr-only">
-					Calendrier et Résultats des Compétitions de Gymnastique
-				</h1>
+				<div className="space-y-4 mb-10">
+					<h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+						Compétitions de gymnastique en Suisse
+					</h1>
+					<p className="text-xl text-muted-foreground max-w-3xl">
+						Retrouvez les compétitions de gymnastique à venir, les résultats en
+						direct, les classements des gymnastes et les scores officiels des
+						concours organisés par les clubs suisses.
+					</p>
+				</div>
+
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 					{/* Main Content */}
 					<div className="lg:col-span-2 space-y-12">
 						{/* Upcoming Competitions */}
-						<section>
-							<div className="flex items-center space-x-2 mb-6">
-								<Calendar className="w-6 h-6 text-muted-foreground" />
-								<h2 className="text-2xl font-bold tracking-tight">
-									Compétitions à venir
-								</h2>
+						<section aria-labelledby="upcoming-title">
+							<div className="space-y-4 mb-6">
+								<div className="flex items-center space-x-2">
+									<Calendar className="w-6 h-6 text-muted-foreground" />
+									<h2
+										id="upcoming-title"
+										className="text-2xl font-bold tracking-tight"
+									>
+										Compétitions à venir et en cours
+									</h2>
+								</div>
+								<p className="text-muted-foreground">
+									Consultez les compétitions de gymnastique prévues dans les
+									prochaines semaines et suivez les résultats en direct.
+								</p>
 							</div>
 
 							{upcoming.length === 0 ? (
@@ -143,68 +259,89 @@ export default function CompetitionListClient() {
 								</Card>
 							) : (
 								<div className="space-y-4">
-									{upcoming.map((competition) => (
-										<Link
-											key={competition._id}
-											href={`/competition/${competition._id}`}
-											className="block group"
-										>
-											<Card className="group-hover:shadow-md transition-all border-gray-200 overflow-hidden">
-												<CardHeader className="p-6">
-													<div className="flex justify-between items-start">
-														<div className="space-y-1">
-															<CardTitle className="text-xl group-hover:text-primary transition-colors">
-																{competition.name}
-															</CardTitle>
-															<div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-2">
-																<div className="flex items-center space-x-1">
-																	<Calendar className="w-4 h-4" />
-																	<span>
-																		{new Date(
-																			competition.startDate,
-																		).toLocaleDateString("fr-FR", {
-																			day: "numeric",
-																			month: "long",
-																			year: "numeric",
-																		})}
-																	</span>
-																</div>
-																<div className="flex items-center space-x-1">
-																	<MapPin className="w-4 h-4" />
-																	<span>{competition.location}</span>
+									<div className="space-y-4">
+										{upcoming.slice(0, visibleUpcoming).map((competition) => (
+											<Link
+												key={competition._id}
+												href={`/competition/${competition._id}`}
+												className="block group"
+											>
+												<Card className="group-hover:shadow-md transition-all border-gray-200 overflow-hidden">
+													<CardHeader className="p-6">
+														<div className="flex justify-between items-start">
+															<div className="space-y-1">
+																<CardTitle className="text-xl group-hover:text-primary transition-colors">
+																	{competition.name}
+																</CardTitle>
+																<div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-2">
+																	<div className="flex items-center space-x-1">
+																		<Calendar className="w-4 h-4" />
+																		<time dateTime={competition.startDate}>
+																			{new Date(
+																				competition.startDate,
+																			).toLocaleDateString("fr-FR", {
+																				day: "numeric",
+																				month: "long",
+																				year: "numeric",
+																			})}
+																		</time>
+																	</div>
+																	<div className="flex items-center space-x-1">
+																		<MapPin className="w-4 h-4" />
+																		<span>{competition.location}</span>
+																	</div>
 																</div>
 															</div>
-														</div>
-														<Badge
-															className={getStatusColor(
-																getStatus(
+															<Badge
+																className={getStatusColor(
+																	getStatus(
+																		competition.startDate,
+																		competition.endDate,
+																	),
+																)}
+															>
+																{getStatus(
 																	competition.startDate,
 																	competition.endDate,
-																),
-															)}
-														>
-															{getStatus(
-																competition.startDate,
-																competition.endDate,
-															)}
-														</Badge>
-													</div>
-												</CardHeader>
-											</Card>
-										</Link>
-									))}
+																)}
+															</Badge>
+														</div>
+													</CardHeader>
+												</Card>
+											</Link>
+										))}
+									</div>
+
+									{upcoming.length > visibleUpcoming && (
+										<div className="flex justify-center pt-4">
+											<Button
+												variant="outline"
+												onClick={() => setVisibleUpcoming((prev) => prev + 5)}
+												className="w-full sm:w-auto"
+											>
+												Afficher plus de compétitions
+											</Button>
+										</div>
+									)}
 								</div>
 							)}
 						</section>
 
 						{/* Past Competitions Accordion */}
 						{past.length > 0 && (
-							<section>
-								<div className="flex items-center space-x-2 mb-4">
-									<Trophy className="w-5 h-5 text-muted-foreground" />
-									<h3 className="text-xl font-semibold">
-										Compétitions passées
-									</h3>
+							<section aria-labelledby="past-title">
+								<div className="space-y-4 mb-4">
+									<div className="flex items-center space-x-2">
+										<Trophy className="w-5 h-5 text-muted-foreground" />
+										<h3 id="past-title" className="text-xl font-semibold">
+											Résultats des compétitions passées
+										</h3>
+									</div>
+									<p className="text-muted-foreground">
+										Accédez aux résultats historiques, classements et
+										performances des gymnastes lors des précédentes
+										compétitions.
+									</p>
 								</div>
 								<Accordion
 									type="single"
@@ -231,8 +368,10 @@ export default function CompetitionListClient() {
 																{comp.name}
 															</p>
 															<p className="text-xs text-muted-foreground">
-																{new Date(comp.startDate).getFullYear()} •{" "}
-																{comp.location}
+																<time dateTime={comp.startDate}>
+																	{new Date(comp.startDate).getFullYear()}
+																</time>{" "}
+																• {comp.location}
 															</p>
 														</div>
 														<ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -247,22 +386,28 @@ export default function CompetitionListClient() {
 
 						{/* Athletes Section */}
 						<section className="space-y-6">
-							<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-								<div className="flex items-center space-x-2">
-									<Users className="w-6 h-6 text-muted-foreground" />
-									<h2 className="text-2xl font-bold tracking-tight">
-										Athlètes
-									</h2>
+							<div className="space-y-4">
+								<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+									<div className="flex items-center space-x-2">
+										<Users className="w-6 h-6 text-muted-foreground" />
+										<h2 className="text-2xl font-bold tracking-tight">
+											Classement et profil des athlètes
+										</h2>
+									</div>
+									<div className="relative max-w-sm w-full">
+										<Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+										<Input
+											placeholder="Rechercher un athlète..."
+											className="pl-10"
+											value={athleteSearch}
+											onChange={(e) => setAthleteSearch(e.target.value)}
+										/>
+									</div>
 								</div>
-								<div className="relative max-w-sm w-full">
-									<Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-									<Input
-										placeholder="Rechercher un athlète..."
-										className="pl-10"
-										value={athleteSearch}
-										onChange={(e) => setAthleteSearch(e.target.value)}
-									/>
-								</div>
+								<p className="text-muted-foreground">
+									Recherchez un gymnaste pour consulter ses performances, son
+									club et son historique de scores en compétition.
+								</p>
 							</div>
 
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">

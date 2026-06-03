@@ -24,6 +24,7 @@ import {
 	BreadcrumbSeparator,
 } from "~/components/ui/breadcrumb";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Skeleton } from "~/components/ui/skeleton";
 
 export default function CompetitionDetailClient({
 	id,
@@ -58,11 +59,53 @@ export default function CompetitionDetailClient({
 
 	if (competition === undefined || competition === null) {
 		return (
-			<div className="flex items-center justify-center min-h-[50vh]">
-				<div className="animate-pulse flex flex-col items-center">
-					<div className="h-12 w-12 rounded-full bg-primary/20 mb-4" />
-					<div className="h-4 w-48 bg-muted rounded mb-2" />
-					<div className="h-3 w-32 bg-muted rounded" />
+			<div className="space-y-8 pb-10">
+				{/* Breadcrumb Skeleton */}
+				<div className="flex items-center space-x-2">
+					<Skeleton className="h-4 w-16" />
+					<Skeleton className="h-4 w-4" />
+					<Skeleton className="h-4 w-24" />
+					<Skeleton className="h-4 w-4" />
+					<Skeleton className="h-4 w-32" />
+				</div>
+
+				{/* Hero Card Skeleton */}
+				<Card className="overflow-hidden border-none shadow-xl bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-950">
+					<CardHeader className="pb-2">
+						<div className="space-y-4">
+							<div className="flex gap-3">
+								<Skeleton className="h-6 w-20 rounded-full" />
+								<Skeleton className="h-6 w-24 rounded-full" />
+							</div>
+							<Skeleton className="h-10 w-2/3" />
+						</div>
+					</CardHeader>
+					<CardContent>
+						<div className="flex flex-col sm:flex-row gap-4 sm:gap-8 mt-4">
+							<Skeleton className="h-6 w-48" />
+							<Skeleton className="h-6 w-32" />
+						</div>
+					</CardContent>
+				</Card>
+
+				{/* Action Grid Skeleton */}
+				<div className="space-y-4">
+					<Skeleton className="h-8 w-64 px-1" />
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+						{[1, 2, 3].map((i) => (
+							<Card key={i} className="h-full border-2">
+								<CardHeader className="pb-2">
+									<Skeleton className="w-12 h-12 rounded-2xl mb-2" />
+									<Skeleton className="h-6 w-32" />
+								</CardHeader>
+								<CardContent className="space-y-3">
+									<Skeleton className="h-4 w-full" />
+									<Skeleton className="h-4 w-2/3" />
+									<Skeleton className="h-4 w-24 pt-2" />
+								</CardContent>
+							</Card>
+						))}
+					</div>
 				</div>
 			</div>
 		);
