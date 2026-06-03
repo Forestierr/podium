@@ -49,6 +49,7 @@ export default function CompetitionDetailClient({
 		const now = new Date();
 		const start = new Date(startDate);
 		const end = new Date(endDate);
+		end.setHours(23, 59, 59, 999);
 
 		if (now < start) return "À venir";
 		if (now > end) return "Terminée";

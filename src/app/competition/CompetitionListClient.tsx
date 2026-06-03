@@ -45,6 +45,7 @@ export default function CompetitionListClient() {
 		const now = new Date();
 		const start = new Date(startDate);
 		const end = new Date(endDate);
+		end.setHours(23, 59, 59, 999);
 
 		if (now < start) return "À venir";
 		if (now > end) return "Terminée";
@@ -60,12 +61,20 @@ export default function CompetitionListClient() {
 		const now = new Date();
 		const sorted = [...competitions].sort(
 			(a, b) =>
-				new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+				new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
 		);
 
 		return {
-			upcoming: sorted.filter((comp) => new Date(comp.endDate) >= now),
-			past: sorted.filter((comp) => new Date(comp.endDate) < now),
+			upcoming: sorted.filter((comp) => {
+				const end = new Date(comp.endDate);
+				end.setHours(23, 59, 59, 999);
+				return end >= now;
+			}),
+			past: sorted.filter((comp) => {
+				const end = new Date(comp.endDate);
+				end.setHours(23, 59, 59, 999);
+				return end < now;
+			}),
 		};
 	}, [competitions]);
 
