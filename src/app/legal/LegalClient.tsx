@@ -32,8 +32,6 @@ export default function LegalClient() {
 								<br />
 								Email : livresenclasse@gmail.com
 								<br />
-								https://github.com/Forestierr
-								<br />
 								VD, Suisse
 							</p>
 						</section>
@@ -43,9 +41,13 @@ export default function LegalClient() {
 								2. Hébergement
 							</h2>
 							<p>
-								Le données du Site sont hébergés par la plateforme Convex
+								Les données du Site sont hébergées par la plateforme Convex
 								(Convex, Inc.), dont le siège social est situé à San Francisco,
-								USA. Les données sont stockées sur des serveurs sécurisés.
+								USA. Les données sont stockées sur des serveurs sécurisés. Les
+								données peuvent être traitées et stockées sur des
+								infrastructures situées en dehors de la Suisse, notamment aux
+								États-Unis, conformément aux garanties mises en place par le
+								prestataire d'hébergement.
 							</p>
 						</section>
 
@@ -56,9 +58,9 @@ export default function LegalClient() {
 							<p>
 								L&apos;ensemble des contenus présents sur le Site (textes,
 								images, graphismes, logo, icônes) est la propriété exclusive du
-								Site ou de ses partenaires. Toute reproduction, distribution ou
-								modification de ces éléments, sans l&apos;accord exprès écrit
-								est strictement interdite.
+								Site ou de ses partenaires. Toute reproduction, distribution,
+								adaptation ou modification de ces éléments sans autorisation
+								écrite préalable est strictement interdite.
 							</p>
 						</section>
 
@@ -68,10 +70,11 @@ export default function LegalClient() {
 							</h2>
 							<p>
 								Le Site s&apos;efforce d&apos;assurer l&apos;exactitude des
-								informations diffusées sur le Site. Toutefois, le Site ne
-								saurait être tenue responsable des omissions ou des lacunes dans
-								la mise à jour des résultats ou des horaires de compétition, qui
-								sont fournis à titre informatif et en temps réel.
+								informations diffusées sur le Site. Malgré tout le soin apporté
+								à leur publication, les informations diffusées sur le Site
+								peuvent contenir des erreurs ou inexactitudes. L'éditeur ne
+								garantit pas l'exhaustivité ou l'actualité permanente des
+								informations publiées.
 							</p>
 						</section>
 					</div>
