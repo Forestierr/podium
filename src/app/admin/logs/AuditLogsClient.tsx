@@ -72,8 +72,8 @@ export default function AuditLogsClient() {
 						Actions récentes
 					</CardTitle>
 				</CardHeader>
-				<CardContent>
-					<div className="rounded-md border">
+				<CardContent className="p-0 sm:p-6">
+					<div className="hidden sm:block overflow-x-auto">
 						<Table>
 							<TableHeader>
 								<TableRow>
@@ -114,8 +114,8 @@ export default function AuditLogsClient() {
 											</TableCell>
 											<TableCell>
 												<div className="flex items-center gap-2">
-													<div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center">
-														<UserIcon className="h-4 w-4 text-slate-500" />
+													<div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
+														<UserIcon className="h-4 w-4 text-muted-foreground" />
 													</div>
 													<div className="flex flex-col">
 														<span className="text-sm font-medium leading-none">
@@ -129,7 +129,7 @@ export default function AuditLogsClient() {
 											</TableCell>
 											<TableCell>{getActionBadge(log.action)}</TableCell>
 											<TableCell>
-												<span className="text-xs font-mono bg-slate-100 px-1 rounded uppercase">
+												<span className="text-xs font-mono bg-muted px-1 rounded uppercase">
 													{log.entityType}
 												</span>
 											</TableCell>
@@ -141,6 +141,66 @@ export default function AuditLogsClient() {
 								)}
 							</TableBody>
 						</Table>
+					</div>
+
+					{/* Mobile View: Card-based layout */}
+					<div className="sm:hidden divide-y divide-border">
+						{!logs ? (
+							<div className="p-8 text-center text-muted-foreground">
+								Chargement des logs...
+							</div>
+						) : logs.length === 0 ? (
+							<div className="p-8 text-center text-muted-foreground">
+								Aucun log trouvé.
+							</div>
+						) : (
+							logs.map((log) => (
+								<div key={log._id} className="p-4 space-y-4">
+									<div className="flex justify-between items-start">
+										<div className="flex flex-col">
+											<span className="text-sm font-bold">
+												{format(log.timestamp, "dd MMMM yyyy", { locale: fr })}
+											</span>
+											<span className="text-xs text-muted-foreground">
+												{format(log.timestamp, "HH:mm:ss")}
+											</span>
+										</div>
+										<span className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded uppercase">
+											{log.entityType}
+										</span>
+									</div>
+
+									<div className="flex items-center gap-3">
+										<div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+											<UserIcon className="h-5 w-5 text-muted-foreground" />
+										</div>
+										<div className="flex flex-col">
+											<span className="text-sm font-semibold">
+												{log.userName}
+											</span>
+											<span className="text-xs text-muted-foreground">
+												{log.userEmail}
+											</span>
+										</div>
+									</div>
+
+									<div className="space-y-2">
+										<div className="flex items-center gap-2">
+											<span className="text-xs text-muted-foreground">
+												Action:
+											</span>
+											{getActionBadge(log.action)}
+										</div>
+										<div className="text-sm bg-muted p-2 rounded-lg break-words">
+											<span className="text-xs font-semibold text-muted-foreground block mb-1">
+												Détails:
+											</span>
+											{log.details}
+										</div>
+									</div>
+								</div>
+							))
+						)}
 					</div>
 				</CardContent>
 			</Card>

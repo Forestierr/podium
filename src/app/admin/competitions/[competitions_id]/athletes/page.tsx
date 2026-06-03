@@ -220,8 +220,8 @@ export default function AdminGymnastsPage() {
 						/>
 					</div>
 				</CardHeader>
-				<CardContent>
-					<div className="overflow-x-auto">
+				<CardContent className="p-0 sm:p-6">
+					<div className="hidden sm:block overflow-x-auto">
 						<table className="w-full text-sm text-left">
 							<thead className="text-xs text-muted-foreground uppercase bg-muted/50">
 								<tr>
@@ -296,6 +296,61 @@ export default function AdminGymnastsPage() {
 								)}
 							</tbody>
 						</table>
+					</div>
+
+					{/* Mobile View: Card-based layout */}
+					<div className="sm:hidden divide-y divide-border">
+						{competitionGymnasts === undefined ? (
+							<div className="p-8 text-center text-muted-foreground">
+								Chargement...
+							</div>
+						) : filteredGymnasts?.length === 0 ? (
+							<div className="p-8 text-center text-muted-foreground">
+								Aucun gymnaste trouvé.
+							</div>
+						) : (
+							filteredGymnasts?.map(
+								(g: {
+									_id: Id<"gymnast">;
+									lastName: string;
+									firstName: string;
+									birthYear: string;
+									club: string;
+									category: string;
+								}) => (
+									<div key={g._id} className="p-4 space-y-3">
+										<div className="flex justify-between items-start">
+											<div className="flex items-center">
+												<div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+													<UserCircle className="h-5 w-5 text-primary" />
+												</div>
+												<div>
+													<p className="font-bold">
+														{g.lastName} {g.firstName}
+													</p>
+													<p className="text-xs text-muted-foreground">
+														{g.club} • {g.birthYear}
+													</p>
+												</div>
+											</div>
+											<span className="bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-[10px] font-medium">
+												{g.category}
+											</span>
+										</div>
+										<div className="flex justify-end">
+											<Button
+												variant="outline"
+												size="sm"
+												className="text-destructive border-destructive/20 hover:bg-destructive/5"
+												onClick={() => handleRemove(g._id)}
+											>
+												<Trash2 className="h-4 w-4 mr-2" /> Retirer
+											</Button>
+										</div>
+									</div>
+								),
+							)
+						)}
 					</div>
 				</CardContent>
 			</Card>
@@ -458,7 +513,7 @@ export default function AdminGymnastsPage() {
 						</DialogDescription>
 					</DialogHeader>
 					<div className="grid gap-4 py-4">
-						<div className="grid grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div className="grid gap-2">
 								<Label htmlFor="firstName">Prénom</Label>
 								<Input
@@ -486,7 +541,7 @@ export default function AdminGymnastsPage() {
 								/>
 							</div>
 						</div>
-						<div className="grid grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div className="grid gap-2">
 								<Label htmlFor="birthYear">Année de naissance</Label>
 								<Input

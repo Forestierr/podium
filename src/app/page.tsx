@@ -98,7 +98,7 @@ export default function App() {
 				))}
 				<Link
 					href="/about"
-					className="text-foreground hover:text-primary dark:text-foreground dark:hover:text-primary transition-colors font-medium text-sm"
+					className="text-foreground hover:text-primary self-center dark:text-foreground dark:hover:text-primary transition-colors font-medium text-sm"
 				>
 					À propos
 				</Link>

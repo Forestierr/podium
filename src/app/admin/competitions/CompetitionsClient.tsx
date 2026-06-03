@@ -16,6 +16,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "~/components/ui/card";
+import { Skeleton } from "~/components/ui/skeleton";
 
 export default function CompetitionsClient() {
 	const router = useRouter();
@@ -68,9 +69,22 @@ export default function CompetitionsClient() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 				{competitions === undefined ? (
-					<p className="col-span-full text-center py-12 text-muted-foreground italic">
-						Chargement des compétitions...
-					</p>
+					[1, 2, 3, 4, 5, 6].map((i) => (
+						<Card key={i} className="h-full flex flex-col">
+							<CardHeader className="p-6 pb-2">
+								<Skeleton className="h-10 w-10 rounded-lg mb-2" />
+								<Skeleton className="h-6 w-3/4" />
+							</CardHeader>
+							<CardContent className="p-6 pt-2 flex-1 space-y-3">
+								<Skeleton className="h-4 w-1/2" />
+								<Skeleton className="h-4 w-2/3" />
+								<Skeleton className="h-6 w-16 rounded-md pt-2" />
+							</CardContent>
+							<CardFooter className="p-6 pt-0">
+								<Skeleton className="h-10 w-full rounded-md" />
+							</CardFooter>
+						</Card>
+					))
 				) : competitions.length === 0 ? (
 					<p className="col-span-full text-center py-12 text-muted-foreground italic">
 						Aucune compétition trouvée.

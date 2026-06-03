@@ -14,11 +14,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 		competitionId: id as Id<"competition">,
 	});
 
+	const title = competition
+		? `${competition.name} | Calendrier et Résultats`
+		: "Détails Compétition";
+	const description = competition
+		? `Suivez ${competition.name} à ${competition.location} en temps réel. Découvrez les horaires, les tournus et les résultats complets sur Podium.`
+		: "Suivez la compétition en direct sur Podium.";
+
 	return {
-		title: competition?.name || "Détails Compétition",
-		description: `Suivez la compétition ${competition?.name || ""} en direct sur Podium.`,
+		title,
+		description,
+		keywords: competition
+			? [
+					competition.name,
+					competition.location,
+					competition.type,
+					"gymnastique",
+					"résultats",
+					"live",
+				]
+			: ["gymnastique", "résultats", "live"],
 		alternates: {
 			canonical: `/competition/${id}`,
+		},
+		openGraph: {
+			title,
+			description,
+			type: "website",
+			url: `/competition/${id}`,
 		},
 	};
 }
