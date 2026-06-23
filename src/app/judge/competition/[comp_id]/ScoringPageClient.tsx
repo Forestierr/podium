@@ -37,10 +37,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
 
-import { checkTolerance } from "~/lib/score";
-
+import { ContextualRulesInfo } from "~/components/ContextualRulesInfo";
+import { JudgeHelpPanel } from "~/components/JudgeHelpPanel";
 import { db } from "~/lib/db";
 import { exportOfflineScoresToPDF } from "~/lib/pdfExport";
+import { checkTolerance } from "~/lib/score";
+import { cn } from "~/lib/utils";
 
 type ActiveGymnast = {
 	id: Id<"gymnast">;
@@ -245,16 +247,57 @@ export default function ScoringPageClient({
 
 	const s1 = Number.parseFloat(scoreInput1);
 	const s2 = Number.parseFloat(scoreInput2);
-	const isToleranceOk =
-		!Number.isNaN(s1) && !Number.isNaN(s2) && checkTolerance(s1, s2);
+
+	const isST = judgePanel?.apparatus === "ST";
+	const isAverageVault =
+		isST &&
+		(activeGymnast?.category?.includes("6") ||
+			activeGymnast?.category?.includes("7"));
+
+	const isToleranceOk = (() => {
+		if (Number.isNaN(s1)) return false;
+
+		if (isST) {
+			if (isAverageVault) {
+				return !Number.isNaN(s2);
+			}
+			return true; // s2 is optional for C1-5, D/H
+		}
+
+		return !Number.isNaN(s2) && checkTolerance(s1, s2);
+	})();
 
 	useEffect(() => {
-		if (!Number.isNaN(s1) && !Number.isNaN(s2)) {
-			setAverageScore(((s1 + s2) / 2).toFixed(2));
+		const validS1 = !Number.isNaN(s1) ? s1 : 0;
+		const validS2 = !Number.isNaN(s2) ? s2 : 0;
+
+		let avg = 0;
+		if (isST) {
+			if (isAverageVault) {
+				let sum = 0;
+				let count = 0;
+				if (validS1 > 0) {
+					sum += validS1;
+					count++;
+				}
+				if (validS2 > 0) {
+					sum += validS2;
+					count++;
+				}
+				avg = count > 0 ? sum / count : 0;
+			} else {
+				avg = Math.max(validS1, validS2);
+			}
+			setAverageScore(avg > 0 ? avg.toFixed(2) : "0.00");
 		} else {
-			setAverageScore("0.00");
+			if (!Number.isNaN(s1) && !Number.isNaN(s2)) {
+				avg = (validS1 + validS2) / 2;
+				setAverageScore(avg > 0 ? avg.toFixed(2) : "0.00");
+			} else {
+				setAverageScore("0.00");
+			}
 		}
-	}, [s1, s2]);
+	}, [s1, s2, isST, isAverageVault]);
 
 	const [isOnline, setIsOnline] = useState(navigator.onLine);
 	const [hasUnsyncedScores, setHasUnsyncedScores] = useState(false);
@@ -343,9 +386,11 @@ export default function ScoringPageClient({
 		if (!activeGymnast || !judgesPanelId) return false;
 
 		const s1 = Number.parseFloat(scoreInput1);
-		const s2 = Number.parseFloat(scoreInput2);
+		const s2 = Number.isNaN(Number.parseFloat(scoreInput2))
+			? 0
+			: Number.parseFloat(scoreInput2);
 
-		if (Number.isNaN(s1) || Number.isNaN(s2) || !checkTolerance(s1, s2)) {
+		if (!isToleranceOk) {
 			toast("Score invalide ou tolérance non respectée.");
 			return false;
 		}
@@ -641,6 +686,7 @@ export default function ScoringPageClient({
 							<Badge className="bg-green-100 text-green-800 text-base px-4 py-2">
 								Session active
 							</Badge>
+							<JudgeHelpPanel />
 							{isOnline ? (
 								<Wifi className="w-5 h-5 text-green-500" />
 							) : (
@@ -650,6 +696,14 @@ export default function ScoringPageClient({
 					</div>
 				</CardHeader>
 			</Card>
+
+			{/* Contextual Info Bar */}
+			{activeGymnast && displayApparatus && (
+				<ContextualRulesInfo
+					categoryName={activeGymnast.category}
+					apparatus={displayApparatus}
+				/>
+			)}
 
 			<div className="grid lg:grid-cols-5 gap-8">
 				{/* Gymnasts List */}
@@ -735,7 +789,9 @@ export default function ScoringPageClient({
 											htmlFor="score1"
 											className="text-base font-medium mb-3 block"
 										>
-											Score Juge 1
+											{judgePanel?.apparatus === "ST"
+												? "Saut 1"
+												: "Score Juge 1"}
 										</label>
 										<Input
 											type="number"
@@ -758,7 +814,9 @@ export default function ScoringPageClient({
 											htmlFor="score2"
 											className="text-base font-medium mb-3 block"
 										>
-											Score Juge 2
+											{judgePanel?.apparatus === "ST"
+												? "Saut 2"
+												: "Score Juge 2"}
 										</label>
 										<Input
 											type="number"

@@ -38,7 +38,43 @@ export const exportOfflineScoresToPDF = (
 		const firstName = nameParts[0] || "";
 		const lastName = nameParts.slice(1).join(" ") || "";
 
-		const total = ((score.score1 + score.score2) / 2).toFixed(2);
+		let total = 0;
+		if (apparatus === "ST") {
+			const isAverageVault =
+				score.categoryName.includes("6") || score.categoryName.includes("7");
+			if (isAverageVault) {
+				const s1 = score.score1 || 0;
+				const s2 = score.score2 || 0;
+				let sum = 0;
+				let count = 0;
+				if (s1 > 0) {
+					sum += s1;
+					count++;
+				}
+				if (s2 > 0) {
+					sum += s2;
+					count++;
+				}
+				total = count > 0 ? sum / count : 0;
+			} else {
+				total = Math.max(score.score1 || 0, score.score2 || 0);
+			}
+		} else {
+			const s1 = score.score1 || 0;
+			const s2 = score.score2 || 0;
+			let sum = 0;
+			let count = 0;
+			if (s1 > 0) {
+				sum += s1;
+				count++;
+			}
+			if (s2 > 0) {
+				sum += s2;
+				count++;
+			}
+			total = count > 0 ? sum / count : 0;
+		}
+		const totalStr = total.toFixed(2);
 
 		const scoreData = [
 			score.categoryName,
@@ -46,7 +82,7 @@ export const exportOfflineScoresToPDF = (
 			firstName,
 			score.score1.toFixed(1),
 			score.score2.toFixed(1),
-			total,
+			totalStr,
 		];
 		tableRows.push(scoreData);
 	}
