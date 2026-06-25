@@ -235,7 +235,15 @@ export const updateScore = mutation({
 		const score = await ctx.db.get(scoreId);
 		if (!score) throw new Error("Score not found");
 
-		// Calculate average: Only include scores greater than 0 in the average calculation.
+		// Fetch the panel and gymnast to determine the apparatus and category
+		const panel = await ctx.db.get(score.judgesPanelId);
+		const gymnast = await ctx.db.get(score.gymnastId);
+		if (!panel || !gymnast) throw new Error("Panel or Gymnast not found");
+
+		const category = await ctx.db.get(gymnast.categoryId);
+		if (!category) throw new Error("Category not found");
+
+		let average = 0;
 		let sum = 0;
 		let count = 0;
 		if (score1 > 0) {
@@ -246,7 +254,8 @@ export const updateScore = mutation({
 			sum += score2;
 			count++;
 		}
-		const average = count > 0 ? sum / count : 0;
+		const rawAverage = count > 0 ? sum / count : 0;
+		average = Math.round(rawAverage * 100) / 100;
 
 		await ctx.db.patch(scoreId, {
 			score1,

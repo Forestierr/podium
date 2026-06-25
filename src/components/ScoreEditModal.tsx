@@ -76,7 +76,7 @@ export function ScoreEditModal({
 								htmlFor={`score1-${score._id}`}
 								className="block text-sm font-medium text-foreground dark:text-foreground-dark"
 							>
-								Score 1
+								{score.apparatus === "ST" ? "Saut 1" : "Score 1"}
 							</label>
 							<Input
 								type="number"
@@ -92,7 +92,7 @@ export function ScoreEditModal({
 								htmlFor={`score2-${score._id}`}
 								className="block text-sm font-medium text-foreground dark:text-foreground-dark mt-2"
 							>
-								Score 2
+								{score.apparatus === "ST" ? "Saut 2" : "Score 2"}
 							</label>
 							<Input
 								type="number"

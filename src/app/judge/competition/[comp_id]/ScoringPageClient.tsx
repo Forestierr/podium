@@ -37,10 +37,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { api } from "convex/_generated/api";
 import type { Doc, Id } from "convex/_generated/dataModel";
 
-import { checkTolerance } from "~/lib/score";
-
+import { ContextualRulesInfo } from "~/components/ContextualRulesInfo";
+import { JudgeHelpPanel } from "~/components/JudgeHelpPanel";
 import { db } from "~/lib/db";
 import { exportOfflineScoresToPDF } from "~/lib/pdfExport";
+import { checkTolerance } from "~/lib/score";
+import { cn } from "~/lib/utils";
 
 type ActiveGymnast = {
 	id: Id<"gymnast">;
@@ -231,30 +233,94 @@ export default function ScoringPageClient({
 		lastGymnastIds.current = gymnastIdsString;
 	}, [gymnastsData, turnus?.rotationIndex, activeGymnast, gymnastIdsString]);
 
+	const [scoreInput3, setScoreInput3] = useState("");
+	const [scoreInput4, setScoreInput4] = useState("");
+
+	const isST = judgePanel?.apparatus === "ST";
+	const isAverageVault =
+		isST &&
+		(activeGymnast?.category?.includes("6") ||
+			activeGymnast?.category?.includes("7"));
+
 	// Load scores for the active gymnast
 	useEffect(() => {
 		if (getScore) {
-			setScoreInput1(getScore.score1 > 0 ? String(getScore.score1) : "");
-			setScoreInput2(getScore.score2 > 0 ? String(getScore.score2) : "");
+			if (isAverageVault) {
+				setScoreInput1(getScore.score1 > 0 ? String(getScore.score1) : "");
+				setScoreInput2(getScore.score1 > 0 ? String(getScore.score1) : "");
+				setScoreInput3(getScore.score2 > 0 ? String(getScore.score2) : "");
+				setScoreInput4(getScore.score2 > 0 ? String(getScore.score2) : "");
+			} else {
+				setScoreInput1(getScore.score1 > 0 ? String(getScore.score1) : "");
+				setScoreInput2(getScore.score2 > 0 ? String(getScore.score2) : "");
+				setScoreInput3("");
+				setScoreInput4("");
+			}
 		} else {
 			// Reset if no score found for this gymnast/panel or if loading/null
 			setScoreInput1("");
 			setScoreInput2("");
+			setScoreInput3("");
+			setScoreInput4("");
 		}
-	}, [getScore]);
+	}, [getScore, isAverageVault]);
 
 	const s1 = Number.parseFloat(scoreInput1);
 	const s2 = Number.parseFloat(scoreInput2);
-	const isToleranceOk =
-		!Number.isNaN(s1) && !Number.isNaN(s2) && checkTolerance(s1, s2);
+	const s3 = Number.parseFloat(scoreInput3);
+	const s4 = Number.parseFloat(scoreInput4);
+
+	const isToleranceOk = (() => {
+		if (Number.isNaN(s1)) return false;
+
+		if (isAverageVault) {
+			return (
+				!Number.isNaN(s2) &&
+				checkTolerance(s1, s2) &&
+				(!Number.isNaN(s3) || !Number.isNaN(s4)
+					? !Number.isNaN(s3) && !Number.isNaN(s4) && checkTolerance(s3, s4)
+					: true)
+			);
+		}
+
+		if (isST && !isAverageVault) {
+			// C1-5: Note Juge 1 & Note Juge 2 pour le meilleur saut
+			return !Number.isNaN(s2) && checkTolerance(s1, s2);
+		}
+
+		return !Number.isNaN(s2) && checkTolerance(s1, s2);
+	})();
 
 	useEffect(() => {
-		if (!Number.isNaN(s1) && !Number.isNaN(s2)) {
-			setAverageScore(((s1 + s2) / 2).toFixed(2));
+		const validS1 = !Number.isNaN(s1) ? s1 : 0;
+		const validS2 = !Number.isNaN(s2) ? s2 : 0;
+		const validS3 = !Number.isNaN(s3) ? s3 : 0;
+		const validS4 = !Number.isNaN(s4) ? s4 : 0;
+
+		let avg = 0;
+		if (isAverageVault) {
+			if (
+				!Number.isNaN(s1) &&
+				!Number.isNaN(s2) &&
+				!Number.isNaN(s3) &&
+				!Number.isNaN(s4)
+			) {
+				const moy1 = (validS1 + validS2) / 2;
+				const moy2 = (validS3 + validS4) / 2;
+				avg = (moy1 + moy2) / 2;
+				setAverageScore(avg > 0 ? avg.toFixed(2) : "0.00");
+			} else {
+				setAverageScore("0.00");
+			}
 		} else {
-			setAverageScore("0.00");
+			if (!Number.isNaN(s1) && !Number.isNaN(s2)) {
+				avg = (validS1 + validS2) / 2;
+				setAverageScore(avg > 0 ? avg.toFixed(2) : "0.00");
+			} else {
+				setAverageScore("0.00");
+			}
 		}
-	}, [s1, s2]);
+	}, [s1, s2, s3, s4, isAverageVault]);
 
 	const [isOnline, setIsOnline] = useState(navigator.onLine);
 	const [hasUnsyncedScores, setHasUnsyncedScores] = useState(false);
@@ -342,10 +408,22 @@ export default function ScoringPageClient({
 	const handleSaveScore = async (saving: boolean) => {
 		if (!activeGymnast || !judgesPanelId) return false;
 
-		const s1 = Number.parseFloat(scoreInput1);
-		const s2 = Number.parseFloat(scoreInput2);
+		let finalS1 = 0;
+		let finalS2 = 0;
 
-		if (Number.isNaN(s1) || Number.isNaN(s2) || !checkTolerance(s1, s2)) {
+		if (isAverageVault) {
+			const validS1 = !Number.isNaN(s1) ? s1 : 0;
+			const validS2 = !Number.isNaN(s2) ? s2 : 0;
+			const validS3 = !Number.isNaN(s3) ? s3 : 0;
+			const validS4 = !Number.isNaN(s4) ? s4 : 0;
+			finalS1 = Number.parseFloat(((validS1 + validS2) / 2).toFixed(2));
+			finalS2 = Number.parseFloat(((validS3 + validS4) / 2).toFixed(2));
+		} else {
+			finalS1 = s1;
+			finalS2 = Number.isNaN(s2) ? 0 : s2;
+		}
+
+		if (!isToleranceOk) {
 			toast("Score invalide ou tolérance non respectée.");
 			return false;
 		}
@@ -357,8 +435,8 @@ export default function ScoringPageClient({
 			categoryName: activeGymnast.category,
 			judgesPanelId: judgesPanelId._id,
 			apparatus: judgesPanelId.apparatus,
-			score1: s1,
-			score2: s2,
+			score1: finalS1,
+			score2: finalS2,
 			synced: false,
 		});
 
@@ -368,8 +446,8 @@ export default function ScoringPageClient({
 				await upsertScore({
 					gymnastId: activeGymnast.id,
 					judgesPanelId: judgesPanelId._id,
-					score1: s1,
-					score2: s2,
+					score1: finalS1,
+					score2: finalS2,
 				});
 
 				// Mark the score as synced in the local DB
@@ -377,8 +455,8 @@ export default function ScoringPageClient({
 					.where({
 						gymnastId: activeGymnast.id,
 						judgesPanelId: judgesPanelId._id,
-						score1: s1,
-						score2: s2,
+						score1: finalS1,
+						score2: finalS2,
 					})
 					.modify({ synced: true });
 			} catch (error) {
@@ -641,6 +719,7 @@ export default function ScoringPageClient({
 							<Badge className="bg-green-100 text-green-800 text-base px-4 py-2">
 								Session active
 							</Badge>
+							<JudgeHelpPanel />
 							{isOnline ? (
 								<Wifi className="w-5 h-5 text-green-500" />
 							) : (
@@ -650,6 +729,14 @@ export default function ScoringPageClient({
 					</div>
 				</CardHeader>
 			</Card>
+
+			{/* Contextual Info Bar */}
+			{activeGymnast && displayApparatus && (
+				<ContextualRulesInfo
+					categoryName={activeGymnast.category}
+					apparatus={displayApparatus}
+				/>
+			)}
 
 			<div className="grid lg:grid-cols-5 gap-8">
 				{/* Gymnasts List */}
@@ -729,54 +816,147 @@ export default function ScoringPageClient({
 					<CardContent>
 						<Tabs defaultValue="scoring" className="space-y-6">
 							<TabsContent value="scoring" className="space-y-8">
-								<div className="grid md:grid-cols-2 gap-6">
-									<div>
-										<label
-											htmlFor="score1"
-											className="text-base font-medium mb-3 block"
-										>
-											Score Juge 1
-										</label>
-										<Input
-											type="number"
-											step="0.1"
-											id="score1"
-											min="0"
-											max="10"
-											placeholder="0.0"
-											value={scoreInput1}
-											onChange={(e) => {
-												setScoreInput1(e.target.value);
-											}}
-											onKeyDown={handleKeyDown}
-											className="h-14 text-lg text-center rounded-xl"
-											disabled={!activeGymnast} // Both inputs are editable by the current user
-										/>
+								{isAverageVault ? (
+									<div className="space-y-6">
+										<div className="grid md:grid-cols-2 gap-6 bg-muted/30 p-4 rounded-xl border border-border/50">
+											<div>
+												<label
+													htmlFor="score1"
+													className="text-base font-medium mb-3 block"
+												>
+													Saut 1 - Juge 1
+												</label>
+												<Input
+													type="number"
+													step="0.1"
+													id="score1"
+													min="0"
+													max="10"
+													placeholder="0.0"
+													value={scoreInput1}
+													onChange={(e) => setScoreInput1(e.target.value)}
+													onKeyDown={handleKeyDown}
+													className="h-14 text-lg text-center rounded-xl bg-background"
+													disabled={!activeGymnast}
+												/>
+											</div>
+											<div>
+												<label
+													htmlFor="score2"
+													className="text-base font-medium mb-3 block"
+												>
+													Saut 1 - Juge 2
+												</label>
+												<Input
+													type="number"
+													id="score2"
+													step="0.1"
+													min="0"
+													max="10"
+													placeholder="0.0"
+													value={scoreInput2}
+													onChange={(e) => setScoreInput2(e.target.value)}
+													onKeyDown={handleKeyDown}
+													className="h-14 text-lg text-center rounded-xl bg-background"
+													disabled={!activeGymnast}
+												/>
+											</div>
+										</div>
+										<div className="grid md:grid-cols-2 gap-6 bg-muted/30 p-4 rounded-xl border border-border/50">
+											<div>
+												<label
+													htmlFor="score3"
+													className="text-base font-medium mb-3 block"
+												>
+													Saut 2 - Juge 1
+												</label>
+												<Input
+													type="number"
+													step="0.1"
+													id="score3"
+													min="0"
+													max="10"
+													placeholder="0.0"
+													value={scoreInput3}
+													onChange={(e) => setScoreInput3(e.target.value)}
+													onKeyDown={handleKeyDown}
+													className="h-14 text-lg text-center rounded-xl bg-background"
+													disabled={!activeGymnast}
+												/>
+											</div>
+											<div>
+												<label
+													htmlFor="score4"
+													className="text-base font-medium mb-3 block"
+												>
+													Saut 2 - Juge 2
+												</label>
+												<Input
+													type="number"
+													id="score4"
+													step="0.1"
+													min="0"
+													max="10"
+													placeholder="0.0"
+													value={scoreInput4}
+													onChange={(e) => setScoreInput4(e.target.value)}
+													onKeyDown={handleKeyDown}
+													className="h-14 text-lg text-center rounded-xl bg-background"
+													disabled={!activeGymnast}
+												/>
+											</div>
+										</div>
 									</div>
-									<div>
-										<label
-											htmlFor="score2"
-											className="text-base font-medium mb-3 block"
-										>
-											Score Juge 2
-										</label>
-										<Input
-											type="number"
-											id="score2"
-											step="0.1"
-											min="0"
-											max="10"
-											placeholder="0.0"
-											value={scoreInput2}
-											onChange={(e) => {
-												setScoreInput2(e.target.value);
-											}}
-											onKeyDown={handleKeyDown}
-											className="h-14 text-lg text-center rounded-xl"
-											disabled={!activeGymnast} // Both inputs are editable by the current user
-										/>
+								) : (
+									<div className="grid md:grid-cols-2 gap-6">
+										<div>
+											<label
+												htmlFor="score1"
+												className="text-base font-medium mb-3 block"
+											>
+												Note Juge 1
+											</label>
+											<Input
+												type="number"
+												step="0.1"
+												id="score1"
+												min="0"
+												max="10"
+												placeholder="0.0"
+												value={scoreInput1}
+												onChange={(e) => {
+													setScoreInput1(e.target.value);
+												}}
+												onKeyDown={handleKeyDown}
+												className="h-14 text-lg text-center rounded-xl"
+												disabled={!activeGymnast}
+											/>
+										</div>
+										<div>
+											<label
+												htmlFor="score2"
+												className="text-base font-medium mb-3 block"
+											>
+												Note Juge 2
+											</label>
+											<Input
+												type="number"
+												id="score2"
+												step="0.1"
+												min="0"
+												max="10"
+												placeholder="0.0"
+												value={scoreInput2}
+												onChange={(e) => {
+													setScoreInput2(e.target.value);
+												}}
+												onKeyDown={handleKeyDown}
+												className="h-14 text-lg text-center rounded-xl"
+												disabled={!activeGymnast}
+											/>
+										</div>
 									</div>
-								</div>
+								)}
 								{/* Total Score Display (Average) */}
 								<Card className="bg-muted border-2 border-primary rounded-2xl">
 									<CardContent className="pt-8 pb-8">
@@ -834,6 +1014,8 @@ export default function ScoringPageClient({
 									onClick={() => {
 										setScoreInput1("");
 										setScoreInput2("");
+										setScoreInput3("");
+										setScoreInput4("");
 									}}
 								>
 									<RotateCw className="w-5 h-5 mr-2" />

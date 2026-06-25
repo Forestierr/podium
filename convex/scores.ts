@@ -51,9 +51,22 @@ export const upsertGymnastScore = mutation({
 		const userId = await getViewerId(ctx);
 		if (!userId) throw new Error("Unauthorized");
 
+		const judgePanel = await ctx.db.get(judgesPanelId);
+		const gymnast = await ctx.db.get(gymnastId);
+		if (!judgePanel || !gymnast) throw new Error("Invalid panel or gymnast");
+
+		const category = await ctx.db.get(gymnast.categoryId);
+		if (!category) throw new Error("Invalid category");
+
+		const isST = judgePanel.apparatus === "ST";
+		const isAverageVault =
+			isST && (category.name.includes("6") || category.name.includes("7"));
+
 		// Server-side validation
-		if (!checkTolerance(score1, score2)) {
-			throw new Error("Écart de notes trop important (hors tolérance)");
+		if (!isAverageVault) {
+			if (!checkTolerance(score1, score2)) {
+				throw new Error("Écart de notes trop important (hors tolérance)");
+			}
 		}
 
 		const existingScore = await ctx.db
@@ -66,7 +79,7 @@ export const upsertGymnastScore = mutation({
 			)
 			.first();
 
-		// Calculate average: Only include scores greater than 0 in the average calculation.
+		let average = 0;
 		let sum = 0;
 		let count = 0;
 		if (score1 > 0) {
@@ -77,7 +90,8 @@ export const upsertGymnastScore = mutation({
 			sum += score2;
 			count++;
 		}
-		const average = count > 0 ? sum / count : 0;
+		const rawAverage = count > 0 ? sum / count : 0;
+		average = Math.round(rawAverage * 100) / 100;
 
 		let scoreId: Id<"score">;
 		let action = "";
