@@ -66,13 +66,13 @@ describe("Vault (ST) Scores Logic", () => {
 		});
 	});
 
-	it("should calculate BEST of 2 vaults for C5", async () => {
+	it("should calculate AVERAGE of Juge 1 and Juge 2 for C5 (Best Vault already selected)", async () => {
 		await t
 			.withIdentity({ subject: adminId })
 			.mutation(api.scores.upsertGymnastScore, {
 				gymnastId: gymnastC5Id,
 				judgesPanelId: judgePanelId,
-				score1: 9.0,
+				score1: 9.3,
 				score2: 9.5,
 			});
 
@@ -81,25 +81,7 @@ describe("Vault (ST) Scores Logic", () => {
 			judgesPanelId: judgePanelId,
 		});
 
-		expect(score?.average).toBe(9.5); // Max of 9.0 and 9.5
-	});
-
-	it("should allow only one vault for C5 and use it as average", async () => {
-		await t
-			.withIdentity({ subject: adminId })
-			.mutation(api.scores.upsertGymnastScore, {
-				gymnastId: gymnastC5Id,
-				judgesPanelId: judgePanelId,
-				score1: 9.2,
-				score2: 0,
-			});
-
-		const score = await t.query(api.scores.getScoreForGymnastAndPanel, {
-			gymnastId: gymnastC5Id,
-			judgesPanelId: judgePanelId,
-		});
-
-		expect(score?.average).toBe(9.2); // Max of 9.2 and 0
+		expect(score?.average).toBe(9.4); // Average of 9.3 and 9.5
 	});
 
 	it("should calculate AVERAGE of 2 vaults for C6", async () => {

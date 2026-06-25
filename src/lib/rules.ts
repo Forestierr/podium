@@ -7,6 +7,49 @@ export type Rule = {
 };
 
 export const rules: Rule[] = [
+	// --- CATÉGORIES 1 à 4 ---
+	{
+		categoryMatch: ["C1"],
+		apparatusMatch: ["BF"],
+		requirements: ["2 éléments imposés", "2 éléments à choix"],
+	},
+	{
+		categoryMatch: ["C1", "C2", "C3", "C4"],
+		apparatusMatch: ["SOL"],
+		requirements: ["2 éléments imposés", "4 éléments à choix"],
+	},
+	{
+		categoryMatch: ["C1", "C2", "C3"],
+		apparatusMatch: ["AB"],
+		requirements: ["Exercice imposé"],
+	},
+	{
+		categoryMatch: ["C1", "C2", "C3", "C4"],
+		apparatusMatch: ["ST"],
+		requirements: ["Exercice imposé"],
+	},
+	{
+		categoryMatch: ["C1", "C2"],
+		apparatusMatch: ["BP"],
+		requirements: ["Exercice imposé"],
+	},
+	{
+		categoryMatch: ["C2", "C3", "C4"],
+		apparatusMatch: ["BF"],
+		requirements: ["2 éléments imposés", "3 éléments à choix"],
+	},
+	{
+		categoryMatch: ["C4"],
+		apparatusMatch: ["AB"],
+		requirements: ["2 éléments imposés", "3 éléments à choix"],
+	},
+	{
+		categoryMatch: ["C3", "C4"],
+		apparatusMatch: ["BP"],
+		requirements: ["2 éléments imposés", "3 éléments à choix"],
+	},
+
+	// --- CATÉGORIES 5 à 7, D/H (Règles générales) ---
 	{
 		categoryMatch: ["C5"],
 		apparatusMatch: ["ALL"],
@@ -43,11 +86,33 @@ export const rules: Rule[] = [
 			"Sortie : min. Diff 5",
 		],
 	},
+
+	// --- SPÉCIFICITÉS PAR AGRÈS (Toutes catégories libres) ---
+	{
+		categoryMatch: ["C5", "C6", "C7", "CD", "CH"],
+		apparatusMatch: ["SOL"],
+		requirements: [
+			"1 élément à ou par l'appui renversé (pos. I)",
+			"2 éléments contenant des types de rotations différentes (min. 2 sur 3)",
+		],
+	},
+	{
+		categoryMatch: ["C5", "C6", "C7", "CD", "CH"],
+		apparatusMatch: ["BP"],
+		requirements: ["1 élément tenu 2 sec."],
+	},
+	{
+		categoryMatch: ["C5", "C6", "C7", "CD", "CH"],
+		apparatusMatch: ["BF"],
+		requirements: ["Barre fixe haute : Min. 1 élément d'élan en suspension"],
+	},
+
+	// --- SPÉCIFICITÉS SAUT (ST) ---
 	{
 		categoryMatch: ["C5", "C6"],
 		apparatusMatch: ["ST"],
 		requirements: [
-			"Hauteur du caisson pour les sauts passant par l'appui : 5 à 6 éléments",
+			"Hauteur du caisson (appui) : 5 à 6 éléments",
 			"2 sauts différents doivent être montrés.",
 		],
 	},
@@ -55,7 +120,7 @@ export const rules: Rule[] = [
 		categoryMatch: ["C7"],
 		apparatusMatch: ["ST"],
 		requirements: [
-			"Hauteur du caisson pour les sauts passant par l'appui : 6 éléments",
+			"Hauteur du caisson (appui) : 6 éléments",
 			"2 sauts différents doivent être montrés.",
 		],
 	},
@@ -63,7 +128,7 @@ export const rules: Rule[] = [
 		categoryMatch: ["CD", "CH"],
 		apparatusMatch: ["ST"],
 		requirements: [
-			"Hauteur du caisson pour les sauts passant par l'appui : 5 à 6 éléments",
+			"Hauteur du caisson (appui) : 5 à 6 éléments",
 			"2 sauts différents doivent être montrés.",
 		],
 	},

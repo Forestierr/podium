@@ -244,41 +244,18 @@ export const updateScore = mutation({
 		if (!category) throw new Error("Category not found");
 
 		let average = 0;
-
-		if (panel.apparatus === "ST") {
-			const isAverageVault =
-				category.name.includes("6") || category.name.includes("7");
-			if (isAverageVault) {
-				let sum = 0;
-				let count = 0;
-				if (score1 > 0) {
-					sum += score1;
-					count++;
-				}
-				if (score2 > 0) {
-					sum += score2;
-					count++;
-				}
-				const rawAverage = count > 0 ? sum / count : 0;
-				average = Math.round(rawAverage * 100) / 100;
-			} else {
-				average = Math.max(score1 || 0, score2 || 0);
-			}
-		} else {
-			// Calculate average: Only include scores greater than 0 in the average calculation.
-			let sum = 0;
-			let count = 0;
-			if (score1 > 0) {
-				sum += score1;
-				count++;
-			}
-			if (score2 > 0) {
-				sum += score2;
-				count++;
-			}
-			const rawAverage = count > 0 ? sum / count : 0;
-			average = Math.round(rawAverage * 100) / 100;
+		let sum = 0;
+		let count = 0;
+		if (score1 > 0) {
+			sum += score1;
+			count++;
 		}
+		if (score2 > 0) {
+			sum += score2;
+			count++;
+		}
+		const rawAverage = count > 0 ? sum / count : 0;
+		average = Math.round(rawAverage * 100) / 100;
 
 		await ctx.db.patch(scoreId, {
 			score1,

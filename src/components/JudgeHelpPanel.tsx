@@ -78,7 +78,7 @@ export function JudgeHelpPanel() {
 						</TabsList>
 					</div>
 
-					<ScrollArea className="flex-1 mt-2">
+					<div className="flex-1 overflow-y-auto overflow-x-hidden mt-2">
 						<TabsContent value="deductions" className="px-4 py-2 m-0 space-y-4">
 							{filteredDeductions.length === 0 ? (
 								<p className="text-center text-muted-foreground py-8">
@@ -89,15 +89,17 @@ export function JudgeHelpPanel() {
 									{filteredDeductions.map((d) => (
 										<div
 											key={`${d.category}-${d.fault}`}
-											className="flex justify-between items-center p-3 rounded-lg border bg-card text-card-foreground shadow-sm"
+											className="flex justify-between items-center p-3 rounded-lg border bg-card text-card-foreground shadow-sm w-full"
 										>
-											<div>
-												<p className="font-semibold">{d.fault}</p>
-												<p className="text-xs text-muted-foreground">
+											<div className="flex-1 min-w-0 pr-2">
+												<p className="font-semibold break-words whitespace-normal text-sm leading-tight">
+													{d.fault}
+												</p>
+												<p className="text-xs text-muted-foreground mt-1 truncate">
 													{d.category}
 												</p>
 											</div>
-											<div className="text-destructive font-bold whitespace-nowrap ml-4">
+											<div className="text-primary font-bold whitespace-nowrap ml-2 flex-shrink-0">
 												{d.penalty}
 											</div>
 										</div>
@@ -109,7 +111,7 @@ export function JudgeHelpPanel() {
 						<TabsContent value="tolerances" className="px-4 py-2 m-0 space-y-6">
 							<div>
 								<h3 className="font-semibold mb-3">Tolérances d'écart</h3>
-								<div className="rounded-md border">
+								<div className="rounded-md border overflow-hidden">
 									<table className="w-full text-sm text-left">
 										<thead className="bg-muted">
 											<tr>
@@ -133,7 +135,7 @@ export function JudgeHelpPanel() {
 								<h3 className="font-semibold mb-3">
 									Angles (Chutes & Positions)
 								</h3>
-								<div className="rounded-md border">
+								<div className="rounded-md border overflow-hidden">
 									<table className="w-full text-sm text-left">
 										<thead className="bg-muted">
 											<tr>
@@ -145,7 +147,7 @@ export function JudgeHelpPanel() {
 											{angles.map((a) => (
 												<tr key={a.range} className="border-t">
 													<td className="p-2">{a.range}</td>
-													<td className="p-2 font-bold text-destructive">
+													<td className="p-2 font-bold text-primary">
 														{a.deduction}
 													</td>
 												</tr>
@@ -168,21 +170,131 @@ export function JudgeHelpPanel() {
 									rel="noreferrer"
 									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
 								>
-									<div className="bg-primary/10 p-2 rounded-md text-primary">
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
 										<FileText className="h-6 w-6" />
 									</div>
-									<div className="flex-1">
-										<h4 className="font-semibold">Directives 2026</h4>
-										<p className="text-xs text-muted-foreground">
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Directives 2026</h4>
+										<p className="text-xs text-muted-foreground truncate">
 											Ouvrir le PDF officiel
 										</p>
 									</div>
 								</a>
-
-								{/* Ajouter plus de documents ici si besoin */}
+								<a
+									href="/pdfs/Programme_de_competition_2026_C1-C4.pdf"
+									target="_blank"
+									rel="noreferrer"
+									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
+								>
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
+										<FileText className="h-6 w-6" />
+									</div>
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Programme de compétition C1-C4</h4>
+										<p className="text-xs text-muted-foreground truncate">
+											Ouvrir le PDF officiel
+										</p>
+									</div>
+								</a>
+								<a
+									href="/pdfs/EST_Barren_2025_Januar_df.pdf"
+									target="_blank"
+									rel="noreferrer"
+									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
+								>
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
+										<FileText className="h-6 w-6" />
+									</div>
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Tabelle - Barres parallèles</h4>
+										<p className="text-xs text-muted-foreground truncate">
+											Ouvrir le PDF officiel
+										</p>
+									</div>
+								</a>
+								<a
+									href="/pdfs/EST_Boden_2025_September.pdf"
+									target="_blank"
+									rel="noreferrer"
+									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
+								>
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
+										<FileText className="h-6 w-6" />
+									</div>
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Tabelle - Sol</h4>
+										<p className="text-xs text-muted-foreground truncate">
+											Ouvrir le PDF officiel
+										</p>
+									</div>
+								</a>
+								<a
+									href="/pdfs/EST_Reck_2025_Januar_df.pdf"
+									target="_blank"
+									rel="noreferrer"
+									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
+								>
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
+										<FileText className="h-6 w-6" />
+									</div>
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Tabelle - Barre fixe</h4>
+										<p className="text-xs text-muted-foreground truncate">
+											Ouvrir le PDF officiel
+										</p>
+									</div>
+								</a>
+								<a
+									href="/pdfs/EST_Schaukelringe_2025_September.pdf"
+									target="_blank"
+									rel="noreferrer"
+									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
+								>
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
+										<FileText className="h-6 w-6" />
+									</div>
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Tabelle - Anneaux balançants</h4>
+										<p className="text-xs text-muted-foreground truncate">
+											Ouvrir le PDF officiel
+										</p>
+									</div>
+								</a>
+								<a
+									href="/pdfs/EST_Sprung_2025_Januar_df.pdf"
+									target="_blank"
+									rel="noreferrer"
+									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
+								>
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
+										<FileText className="h-6 w-6" />
+									</div>
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Tabelle - Sauts au minitrampoline</h4>
+										<p className="text-xs text-muted-foreground truncate">
+											Ouvrir le PDF officiel
+										</p>
+									</div>
+								</a>
+								<a
+									href="/pdfs/EST_SSB_April_2018_01_df.pdf"
+									target="_blank"
+									rel="noreferrer"
+									className="flex items-center gap-3 p-4 rounded-lg border hover:bg-muted transition-colors"
+								>
+									<div className="bg-primary/10 p-2 rounded-md text-primary flex-shrink-0">
+										<FileText className="h-6 w-6" />
+									</div>
+									<div className="flex-1 min-w-0">
+										<h4 className="font-semibold truncate">Tabelle - Barres asymétriques scolaires</h4>
+										<p className="text-xs text-muted-foreground truncate">
+											Ouvrir le PDF officiel
+										</p>
+									</div>
+								</a>
 							</div>
 						</TabsContent>
-					</ScrollArea>
+					</div>
 				</Tabs>
 
 				<DrawerFooter className="pt-2">
