@@ -190,7 +190,9 @@ export function JudgeHelpPanel() {
 										<FileText className="h-6 w-6" />
 									</div>
 									<div className="flex-1 min-w-0">
-										<h4 className="font-semibold truncate">Programme de compétition C1-C4</h4>
+										<h4 className="font-semibold truncate">
+											Programme de compétition C1-C4
+										</h4>
 										<p className="text-xs text-muted-foreground truncate">
 											Ouvrir le PDF officiel
 										</p>
@@ -206,7 +208,9 @@ export function JudgeHelpPanel() {
 										<FileText className="h-6 w-6" />
 									</div>
 									<div className="flex-1 min-w-0">
-										<h4 className="font-semibold truncate">Tabelle - Barres parallèles</h4>
+										<h4 className="font-semibold truncate">
+											Tabelle - Barres parallèles
+										</h4>
 										<p className="text-xs text-muted-foreground truncate">
 											Ouvrir le PDF officiel
 										</p>
@@ -238,7 +242,9 @@ export function JudgeHelpPanel() {
 										<FileText className="h-6 w-6" />
 									</div>
 									<div className="flex-1 min-w-0">
-										<h4 className="font-semibold truncate">Tabelle - Barre fixe</h4>
+										<h4 className="font-semibold truncate">
+											Tabelle - Barre fixe
+										</h4>
 										<p className="text-xs text-muted-foreground truncate">
 											Ouvrir le PDF officiel
 										</p>
@@ -254,7 +260,9 @@ export function JudgeHelpPanel() {
 										<FileText className="h-6 w-6" />
 									</div>
 									<div className="flex-1 min-w-0">
-										<h4 className="font-semibold truncate">Tabelle - Anneaux balançants</h4>
+										<h4 className="font-semibold truncate">
+											Tabelle - Anneaux balançants
+										</h4>
 										<p className="text-xs text-muted-foreground truncate">
 											Ouvrir le PDF officiel
 										</p>
@@ -270,7 +278,9 @@ export function JudgeHelpPanel() {
 										<FileText className="h-6 w-6" />
 									</div>
 									<div className="flex-1 min-w-0">
-										<h4 className="font-semibold truncate">Tabelle - Sauts au minitrampoline</h4>
+										<h4 className="font-semibold truncate">
+											Tabelle - Sauts au minitrampoline
+										</h4>
 										<p className="text-xs text-muted-foreground truncate">
 											Ouvrir le PDF officiel
 										</p>
@@ -286,7 +296,9 @@ export function JudgeHelpPanel() {
 										<FileText className="h-6 w-6" />
 									</div>
 									<div className="flex-1 min-w-0">
-										<h4 className="font-semibold truncate">Tabelle - Barres asymétriques scolaires</h4>
+										<h4 className="font-semibold truncate">
+											Tabelle - Barres asymétriques scolaires
+										</h4>
 										<p className="text-xs text-muted-foreground truncate">
 											Ouvrir le PDF officiel
 										</p>
